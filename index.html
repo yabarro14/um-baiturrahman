@@ -120,45 +120,40 @@
       to { transform: translateX(0); opacity: 1; }
     }
 
-    /* ================= HALAMAN LOGIN (KOTAK TETAP & HIJAU ZAMRUD) ================= */
+    /* ================= HALAMAN LOGIN (KOTAK SEJAJAR KIRI & KANAN - ZAMRUD ELEGAN) ================= */
     .login-wrapper {
       min-height: 100vh;
-      width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 28px;
-      padding: 28px 20px;
+      padding: 28px 24px;
       margin: 0;
-      background: var(--bg-body);
+      background: #f1f5f9;
       flex-wrap: nowrap;
     }
     .login-visual-panel {
       position: relative;
-      flex: 0 0 540px;
-      width: 540px;
-      height: 540px;
-      min-width: 540px;
-      max-width: 540px;
-      min-height: 540px;
-      max-height: 540px;
-      border-radius: 18px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 32px;
+      width: 620px;
+      min-width: 620px;
+      max-width: 620px;
+      height: 540px;
+      min-height: 540px;
+      max-height: 540px;
+      flex: 0 0 620px;
+      padding: 36px;
+      border-radius: 20px;
       color: #ffffff;
-      background-color: #065f46;
-      background-image:
-        linear-gradient(180deg, rgba(6, 78, 59, 0.14) 0%, rgba(6, 78, 59, 0.78) 100%),
-        url('https://uyzomtmxwfvivinzxdmd.supabase.co/storage/v1/object/public/cbt-assets/GERBANG.jpg');
-      background-repeat: no-repeat;
-      background-position: center center;
-      background-size: cover;
-      overflow: hidden;
-      border: 2px solid #047857;
+      background:
+        linear-gradient(180deg, rgba(6, 78, 59, 0.14) 0%, rgba(4, 120, 87, 0.72) 100%),
+        url('https://uyzomtmxwfvivinzxdmd.supabase.co/storage/v1/object/public/cbt-assets/GERBANG.jpg') no-repeat center center / cover;
+      background-color: #047857;
       box-shadow: 0 18px 40px rgba(6, 78, 59, 0.22);
-      flex-shrink: 0;
+      border: 2px solid #059669;
+      overflow: hidden;
     }
     .login-visual-badge {
       display: inline-flex;
@@ -167,7 +162,7 @@
       width: fit-content;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(6, 78, 59, 0.72);
+      background: rgba(6, 78, 59, 0.65);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(167, 243, 208, 0.45);
@@ -175,37 +170,33 @@
       font-weight: 600;
       letter-spacing: 0.4px;
       margin-bottom: 14px;
-      position: relative;
-      z-index: 2;
     }
     .login-glass-card {
-      background: rgba(6, 78, 59, 0.68);
+      background: rgba(6, 78, 59, 0.58);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(167, 243, 208, 0.35);
       border-radius: 16px;
       padding: 22px 24px;
       width: 100%;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
-      position: relative;
-      z-index: 2;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
     }
     .login-glass-card h1 {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
       line-height: 1.25;
       margin-bottom: 8px;
       color: #ffffff;
     }
     .login-glass-card p {
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.55;
       color: rgba(255, 255, 255, 0.94);
       margin: 0;
     }
     .login-visual-meta {
       display: flex;
-      gap: 14px;
+      gap: 18px;
       margin-top: 16px;
       font-size: 12px;
       color: #d1fae5;
@@ -217,52 +208,49 @@
       gap: 6px;
     }
     .login-form-panel {
-      flex: 0 0 540px;
-      width: 540px;
-      height: 540px;
-      min-width: 540px;
-      max-width: 540px;
-      min-height: 540px;
-      max-height: 540px;
-      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at top right, rgba(52, 211, 153, 0.28), transparent 55%),
-        linear-gradient(155deg, #064e3b 0%, #047857 55%, #065f46 100%);
-      border: 2px solid #064e3b;
-      box-shadow: 0 18px 40px rgba(6, 78, 59, 0.22);
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 420px;
+      min-width: 420px;
+      max-width: 420px;
+      height: 540px;
+      min-height: 540px;
+      max-height: 540px;
+      flex: 0 0 420px;
+      padding: 26px 24px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, #065f46 0%, #047857 52%, #064e3b 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 18px 40px rgba(6, 78, 59, 0.24);
+      overflow-y: auto;
     }
     .login-card {
       background: #ffffff;
       width: 100%;
-      max-width: 410px;
+      max-width: 372px;
       border-radius: 16px;
-      box-shadow: 0 14px 30px rgba(6, 78, 59, 0.24);
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.16);
       border: 1px solid #a7f3d0;
-      padding: 22px 24px 20px;
+      padding: 24px 22px 20px;
       text-align: center;
     }
     .login-logo-ring {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 10px;
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 12px;
       border-radius: 50%;
-      padding: 4px;
+      padding: 5px;
       background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-      border: 2px solid #34d399;
+      border: 2px solid #059669;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.16);
+      box-shadow: 0 6px 16px rgba(4, 120, 87, 0.18);
     }
     .login-logo {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       object-fit: contain;
       margin: 0;
       display: block;
@@ -271,7 +259,7 @@
       background: #ffffff;
     }
     .login-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: var(--primary-dark);
       margin-bottom: 2px;
@@ -280,11 +268,11 @@
     .login-subtitle {
       font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .login-card .form-group {
       text-align: left;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
     .login-card .form-group label {
       font-size: 12px;
@@ -308,11 +296,11 @@
       box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
     }
     .login-submit-btn {
-      padding: 10.5px !important;
+      padding: 11px !important;
       font-size: 14px !important;
       font-weight: 700 !important;
       border-radius: 10px !important;
-      margin-top: 4px;
+      margin-top: 6px;
       background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
       box-shadow: 0 8px 18px rgba(4, 120, 87, 0.24);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -323,7 +311,7 @@
     }
     .login-helper-box {
       margin-top: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
@@ -335,21 +323,41 @@
       align-items: flex-start;
       gap: 8px;
     }
-    @media (max-width: 1160px) {
+    @media (max-width: 1120px) {
       .login-wrapper {
-        flex-direction: column;
+        flex-wrap: wrap;
         gap: 20px;
-        padding: 20px 14px;
       }
       .login-visual-panel,
       .login-form-panel {
-        flex: 0 0 auto;
-        width: min(500px, calc(100vw - 28px));
-        height: min(500px, calc(100vw - 28px));
+        width: 100%;
         min-width: 0;
-        max-width: 500px;
-        min-height: 0;
-        max-height: 500px;
+        max-width: 620px;
+        height: 540px;
+        min-height: 540px;
+        max-height: 540px;
+        flex: 0 0 auto;
+      }
+    }
+    @media (max-width: 680px) {
+      .login-wrapper {
+        padding: 16px 12px;
+        gap: 16px;
+      }
+      .login-visual-panel {
+        height: 360px;
+        min-height: 360px;
+        max-height: 360px;
+        padding: 20px;
+      }
+      .login-form-panel {
+        height: 540px;
+        min-height: 540px;
+        max-height: 540px;
+        padding: 20px 14px;
+      }
+      .login-glass-card h1 {
+        font-size: 20px;
       }
     }
 
@@ -1288,7 +1296,6 @@
        1. VIEW: HALAMAN LOGIN (GURU & SISWA)
        ===================================================================== -->
   <div id="loginView" class="login-wrapper">
-    <div class="login-box-container">
     <!-- Panel Kiri: Visual Gerbang Madrasah & Glassmorphism -->
     <div class="login-visual-panel">
       <div class="login-visual-badge">
@@ -1339,7 +1346,6 @@
           <span>Gunakan akun <strong>Admin/Guru</strong> untuk mengelola ujian atau <strong>NIS/Username Siswa</strong> untuk mengikuti ujian.</span>
         </div>
       </div>
-    </div>
     </div>
   </div>
 
@@ -8939,28 +8945,4 @@
       document.getElementById('runnerExamTitle').textContent = `[PREVIEW SISWA] ${title} (${subjectName})`;
       document.getElementById('runnerStudentIdentity').textContent = `Mode Pratinjau Guru: ${STATE.session.FullName} — Jawaban simulasi tidak disimpan`;
       document.getElementById('runnerCountdownText').textContent = 'PREVIEW';
-      document.getElementById('autoSaveIndicator').innerHTML = '<i class="fa-solid fa-eye"></i> Mode Preview Guru (Simulasi Lokal)';
-      const cheatBadge = document.getElementById('cheatWarningBadge');
-      if (cheatBadge) cheatBadge.classList.add('hidden');
-
-      const finBtn = document.getElementById('btnRunnerFinishExam');
-      if (finBtn) {
-        finBtn.disabled = false;
-        finBtn.className = 'btn btn-danger btn-block';
-        finBtn.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Tutup Preview & Kembali ke Dashboard';
-      }
-
-      renderCurrentExamQuestion();
-      renderExamNavGrid();
-      showToast('Mode Preview Siswa aktif. Anda dapat mencoba memilih jawaban dan navigasi soal.', 'info');
-    }
-
-    function exitTeacherExamPreview() {
-      STATE.examRunner.isPreview = false;
-      document.getElementById('examRunnerView').classList.add('hidden');
-      document.getElementById('teacherAppView').classList.remove('hidden');
-    }
-
-  </script>
-</body>
-</html>
+      document.getElementById('autoSaveIndicator').innerHTML = '<i 
