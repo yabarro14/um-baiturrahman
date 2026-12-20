@@ -128,18 +128,23 @@
       justify-content: center;
       padding: 32px 24px;
       margin: 0;
+      overflow-x: auto;
       background:
         radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), transparent 45%),
         radial-gradient(circle at bottom right, rgba(4, 120, 87, 0.35), transparent 50%),
         linear-gradient(135deg, #064e3b 0%, #047857 48%, #022c22 100%);
     }
     .login-box-container {
-      width: 100%;
+      width: 1060px;
+      min-width: 1060px;
       max-width: 1060px;
+      height: 590px;
       min-height: 590px;
+      max-height: 590px;
+      flex-shrink: 0;
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      border-radius: 24px;
+      grid-template-columns: 589px 471px;
+      border-radius: 0;
       overflow: hidden;
       background: #ffffff;
       box-shadow: 0 28px 65px rgba(2, 44, 34, 0.48), 0 0 0 1px rgba(110, 231, 183, 0.22);
@@ -313,32 +318,7 @@
       align-items: flex-start;
       gap: 8px;
     }
-    @media (max-width: 960px) {
-      .login-wrapper {
-        padding: 18px 14px;
-      }
-      .login-box-container {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        border-radius: 18px;
-      }
-      .login-visual-panel {
-        min-height: 230px;
-        padding: 24px 20px;
-      }
-      .login-glass-card {
-        padding: 18px;
-      }
-      .login-glass-card h1 {
-        font-size: 20px;
-      }
-      .login-form-panel {
-        padding: 24px 16px 28px;
-      }
-      .login-card {
-        padding: 26px 20px 22px;
-      }
-    }
+    /* Ukuran kotak login & gambar gerbang dikunci agar tidak berubah di semua ukuran layar */
 
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
