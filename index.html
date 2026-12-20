@@ -123,12 +123,13 @@
     /* ================= HALAMAN LOGIN (SPLIT-SCREEN MODERN) ================= */
     .login-wrapper {
       min-height: 100vh;
+      width: 100vw;
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      background: linear-gradient(135deg, #022c22 0%, #064e3b 45%, #047857 100%);
+      grid-template-columns: 1.25fr minmax(340px, 420px);
+      background: #022c22;
       padding: 0;
       margin: 0;
-      perspective: 1400px;
+      gap: 0;
       overflow: hidden;
     }
     .login-visual-panel {
@@ -138,16 +139,13 @@
       justify-content: flex-end;
       padding: 48px;
       color: #ffffff;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
       background: url('https://uyzomtmxwfvivinzxdmd.supabase.co/storage/v1/object/public/cbt-assets/GERBANG.jpg') no-repeat center center / cover;
       overflow: hidden;
-      transform-origin: center center;
-      transform: perspective(1200px) rotateY(14deg);
-      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.45);
-      border-right: 1px solid rgba(255, 255, 255, 0.16);
       z-index: 2;
-      transition: transform 0.5s ease;
-    
-      background-position: 18% center;}
+    }
     @media (max-width: 900px) {
       .login-visual-panel {
         transform: none;
@@ -1248,89 +1246,53 @@
       body.printing-custom-area .card { border: none !important; padding: 0 !important; }
     }
 
-    /* === PENYESUAIAN LOGIN KOTAK & GERBANG MIRING TIPIS (TEKS TETAP TEGAK) === */
+    /* === GAMBAR KIRI FULL KE TEPI (TANPA GAP / MIRING) === */
     .login-wrapper {
       display: grid !important;
-      grid-template-columns: 1.25fr minmax(330px, 390px) !important;
-      gap: 20px !important;
-      padding: 20px !important;
-      perspective: 1400px !important;
+      grid-template-columns: 1.25fr minmax(340px, 420px) !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      width: 100vw !important;
+      min-height: 100vh !important;
+      perspective: none !important;
       align-items: stretch !important;
-      max-width: 1240px !important;
-      margin: 0 auto !important;
       overflow: hidden !important;
     }
     .login-visual-panel {
-      transform: perspective(1300px) rotateY(7deg) !important;
-      transform-origin: left center !important;
-      border-radius: 22px !important;
-      border: 2px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 18px 18px 40px rgba(0, 0, 0, 0.30) !important;
-      background-position: 18% center !important;
-      backface-visibility: hidden !important;
+      transform: none !important;
+      -webkit-transform: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100vh !important;
+      background-position: center center !important;
+      background-size: cover !important;
     }
-    .login-visual-panel > * {
-      transform: perspective(1300px) rotateY(-7deg) !important;
-      transform-origin: left center !important;
-    }
+    .login-visual-panel > *,
     .login-glass-card {
-      transform: perspective(1300px) rotateY(-7deg) !important;
-      -webkit-transform: perspective(1300px) rotateY(-7deg) !important;
+      transform: none !important;
+      -webkit-transform: none !important;
     }
     .login-form-panel {
-      border-radius: 22px !important;
-      border: 2px solid rgba(255, 255, 255, 0.22) !important;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28) !important;
-      padding: 16px 14px !important;
-    }
-    .login-form-panel .login-card {
-      max-width: 365px !important;
-      padding: 20px 22px !important;
-      border-radius: 18px !important;
-    }
-    .login-form-panel .login-brand-logo {
-      width: 48px !important;
-      height: 48px !important;
-      border-radius: 13px !important;
-    }
-    .login-form-panel .login-title {
-      font-size: 18px !important;
-    }
-    .login-form-panel .login-subtitle {
-      font-size: 12px !important;
-    }
-    .login-form-panel .form-group {
-      margin-bottom: 10px !important;
-    }
-    .login-form-panel .form-control {
-      padding: 9px 11px !important;
-      font-size: 13px !important;
-    }
-    .login-form-panel .btn-primary,
-    .login-form-panel .btn-login {
-      padding: 10px 14px !important;
-      font-size: 13.5px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 24px 20px !important;
     }
     @media (max-width: 960px) {
       .login-wrapper {
         grid-template-columns: 1fr !important;
-        gap: 16px !important;
-        padding: 16px !important;
+        gap: 0 !important;
+        padding: 0 !important;
       }
       .login-visual-panel {
-        transform: none !important;
-        background-position: 20% center !important;
-      }
-      .login-visual-panel > *,
-      .login-glass-card {
-        transform: none !important;
-        -webkit-transform: none !important;
-      }
-      .login-form-panel .login-card {
-        max-width: 410px !important;
+        min-height: 260px !important;
       }
     }
-
   </style>
 </head>
 <body>
