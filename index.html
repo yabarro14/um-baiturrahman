@@ -1248,29 +1248,34 @@
       body.printing-custom-area .card { border: none !important; padding: 0 !important; }
     }
 
-    /* === PENYESUAIAN LOGIN KOTAK & GERBANG TEGAK === */
+    /* === PENYESUAIAN LOGIN KOTAK & GERBANG MIRING TIPIS (TEKS TETAP TEGAK) === */
     .login-wrapper {
       display: grid !important;
       grid-template-columns: 1.25fr minmax(330px, 390px) !important;
       gap: 20px !important;
       padding: 20px !important;
-      perspective: none !important;
+      perspective: 1400px !important;
       align-items: stretch !important;
       max-width: 1240px !important;
       margin: 0 auto !important;
+      overflow: hidden !important;
     }
     .login-visual-panel {
-      transform: none !important;
-      perspective: none !important;
+      transform: perspective(1300px) rotateY(7deg) !important;
+      transform-origin: left center !important;
       border-radius: 22px !important;
       border: 2px solid rgba(255, 255, 255, 0.28) !important;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28) !important;
+      box-shadow: 18px 18px 40px rgba(0, 0, 0, 0.30) !important;
       background-position: 18% center !important;
+      backface-visibility: hidden !important;
+    }
+    .login-visual-panel > * {
+      transform: perspective(1300px) rotateY(-7deg) !important;
+      transform-origin: left center !important;
     }
     .login-glass-card {
-      transform: none !important;
-      -webkit-transform: none !important;
-      perspective: none !important;
+      transform: perspective(1300px) rotateY(-7deg) !important;
+      -webkit-transform: perspective(1300px) rotateY(-7deg) !important;
     }
     .login-form-panel {
       border-radius: 22px !important;
@@ -1315,6 +1320,11 @@
       .login-visual-panel {
         transform: none !important;
         background-position: 20% center !important;
+      }
+      .login-visual-panel > *,
+      .login-glass-card {
+        transform: none !important;
+        -webkit-transform: none !important;
       }
       .login-form-panel .login-card {
         max-width: 410px !important;
