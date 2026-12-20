@@ -123,7 +123,7 @@
     /* ================= HALAMAN LOGIN ================= */
     .login-wrapper {
       min-height: 100vh;
-      background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #0d9488 100%);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.72) 0%, rgba(4, 120, 87, 0.65) 52%, rgba(13, 148, 136, 0.65) 100%), url('https://uyzomtmxwfvivinzxdmd.supabase.co/storage/v1/object/public/cbt-assets/GERBANG.jpg') no-repeat center center / cover;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -7942,7 +7942,7 @@
           <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:8px;">
             <img src="${escapeHtml(s.SCHOOL_LOGO || '')}" style="width:42px; height:42px; object-fit:contain;">
             <div style="text-align:center; flex:1;">
-              <div style="font-weight:800; font-size:12px;">KARTU PESERTA UJIAN MADRASAH</div>
+              <div style="font-weight:800; font-size:12px;">KARTU PESERTA UJIAN CBT</div>
               <div style="font-weight:700; font-size:11px;">${escapeHtml(s.SCHOOL_NAME || '')}</div>
               <div style="font-size:10px;">TP ${escapeHtml(s.ACADEMIC_YEAR || '')} - Semester ${escapeHtml(s.SEMESTER || '')}</div>
             </div>
@@ -8107,7 +8107,7 @@
                 Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCountText}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesText}</strong>. Dengan Keterangan : <strong>${absentReasonsText}</strong>
               </div>
               <div>
-                Telah dimulai <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode mapel <strong>${subjectCodeText}</strong>**)
+                Telah dimulai <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
               </div>
             </div>
            <p style="margin-bottom:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
