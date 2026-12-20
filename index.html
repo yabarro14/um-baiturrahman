@@ -1249,79 +1249,74 @@
     }
 
     /* === PERINTAH 1, 2, 3: FULL BG HIJAU + GERBANG MIRING MENGHADAP LOGIN + TEKS TETAP TEGAK === */
-    .login-wrapper {
-      display: grid !important;
-      grid-template-columns: 1.22fr minmax(340px, 410px) !important;
-      gap: 24px !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-height: 100vh !important;
-      margin: 0 !important;
-      padding: 28px 36px !important;
-      align-items: center !important;
-      background:
-        radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), transparent 45%),
-        radial-gradient(circle at bottom right, rgba(2, 44, 34, 0.7), transparent 55%),
-        linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%) !important;
-      perspective: 1500px !important;
-      overflow: hidden !important;
-    }
-    .login-visual-panel {
-      position: relative !important;
-      min-height: calc(100vh - 56px) !important;
-      border-radius: 22px !important;
-      border: 2px solid rgba(255, 255, 255, 0.28) !important;
-      transform-origin: right center !important;
-      transform: perspective(1500px) rotateY(14deg) !important;
-      transform-style: preserve-3d !important;
-      box-shadow: 24px 18px 55px rgba(0, 0, 0, 0.42) !important;
-      background-position: 18% center !important;
-      transition: transform 0.35s ease !important;
-    }
-    .login-visual-panel .login-visual-badge,
-    .login-visual-panel .login-glass-card,
-    .login-visual-panel .login-glass-card *,
-    .login-visual-panel .login-visual-meta {
-      transform: perspective(1500px) rotateY(-14deg) !important;
-      transform-origin: center center !important;
-    }
-    .login-form-panel {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      padding: 12px 8px !important;
-    }
-    .login-form-panel .login-card {
-      max-width: 375px !important;
-      padding: 24px 24px !important;
-      border-radius: 18px !important;
-    }
-    @media (max-width: 960px) {
-      .login-wrapper {
-        grid-template-columns: 1fr !important;
-        gap: 16px !important;
-        padding: 16px !important;
-        perspective: none !important;
-      }
-      .login-visual-panel {
-        min-height: 240px !important;
-        transform: none !important;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important;
-      }
-      .login-visual-panel .login-visual-badge,
-      .login-visual-panel .login-glass-card,
-      .login-visual-panel .login-glass-card *,
-      .login-visual-panel .login-visual-meta {
-        transform: none !important;
-      }
-      .login-form-panel .login-card {
-        max-width: 410px !important;
-      }
-    }
-  </style>
-</head>
-<body>
+.login-wrapper {
+  display: grid !important;
+  grid-template-columns: 1.22fr minmax(340px, 410px) !important;
+  gap: 32px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 28px 36px !important;
+  align-items: center !important;
+  background:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.25), transparent 45%),
+    radial-gradient(circle at bottom right, rgba(2, 44, 34, 0.7), transparent 55%),
+    linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%) !important;
+  perspective: 1500px !important;
+  overflow: hidden !important;
+}
+.login-visual-panel {
+  position: relative !important;
+  min-height: calc(100vh - 56px) !important;
+  border-radius: 22px !important;
+  border: 2px solid rgba(255, 255, 255, 0.28) !important;
+  transform-origin: right center !important;
+  transform: rotateY(10deg) !important;
+  transform-style: preserve-3d !important;
+  box-shadow: 24px 18px 55px rgba(0, 0, 0, 0.42) !important;
+  background-position: 18% center !important;
+  transition: transform 0.35s ease !important;
+}
+.login-visual-panel .login-visual-badge,
+.login-visual-panel .login-glass-card,
+.login-visual-panel .login-visual-meta {
+  transform: rotateY(-10deg) !important;
+  transform-origin: center center !important;
+}
+.login-form-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 12px 8px !important;
+}
+.login-form-panel .login-card {
+  max-width: 375px !important;
+  padding: 24px 24px !important;
+  border-radius: 18px !important;
+}
+@media (max-width: 960px) {
+  .login-wrapper {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    padding: 16px !important;
+    perspective: none !important;
+  }
+  .login-visual-panel {
+    min-height: 240px !important;
+    transform: none !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important;
+  }
+  .login-visual-panel .login-visual-badge,
+  .login-visual-panel .login-glass-card,
+  .login-visual-panel .login-visual-meta {
+    transform: none !important;
+  }
+  .login-form-panel .login-card {
+    max-width: 410px !important;
+  }
+}
 
   <!-- OVERLAY LOADING -->
   <div id="loadingOverlay" class="hidden">
