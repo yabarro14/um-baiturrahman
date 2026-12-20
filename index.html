@@ -4252,7 +4252,60 @@
             th, td { border: 1px solid #000; padding: 7px; text-align: left; }
             code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
             @media print { .no-print-btn { display: none !important; } body { margin: 0; } }
-          </style>
+          
+/* === GAMBAR KIRI FULL KE TEPI SESUAI TANDA PANAH === */
+.login-wrapper {
+  display: grid !important;
+  grid-template-columns: 1.25fr minmax(340px, 420px) !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  width: 100vw !important;
+  min-height: 100vh !important;
+  perspective: none !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+
+.login-visual-panel {
+  transform: none !important;
+  -webkit-transform: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100vh !important;
+  background-position: center center !important;
+  background-size: cover !important;
+}
+
+.login-visual-panel > *,
+.login-glass-card {
+  transform: none !important;
+  -webkit-transform: none !important;
+}
+
+.login-form-panel {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 24px 20px !important;
+}
+
+@media (max-width: 960px) {
+  .login-wrapper {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+  .login-visual-panel {
+    min-height: 260px !important;
+  }
+}
+
+</style>
         </head>
         <body>
           <div class="no-print-btn" style="margin-bottom:14px; text-align:right;">
