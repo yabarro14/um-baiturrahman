@@ -2787,17 +2787,8 @@
             </div>
 
             <div id="monitoringCameraPanel" class="hidden">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--text-muted); margin-bottom:12px; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-                <div>
-                  <i class="fa-solid fa-circle-info"></i> Default: foto snapshot <strong>tetap sama sejak tangkapan pertama</strong>, keterangan waktu diperbarui otomatis setiap <strong>10 detik</strong>.
-                </div>
-                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--primary-dark); cursor:pointer; background:#ecfdf5; padding:5px 10px; border-radius:8px; border:1px solid #a7f3d0;">
-                  <input type="checkbox" id="chkForceSnapRefresh10s" onchange="toggleLiveSnapRefreshMode()">
-                  Ubah foto snapshot setiap 10 detik
-                </label>
-              </div>
               <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
-                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>30 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
+                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>10 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
               </div>
               <div id="liveSnapshotGrid" class="live-snap-grid">
                 <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>
@@ -4124,9 +4115,6 @@
 
     async function handleLogout() {
       _cheatListenerActive = false;
-      if (typeof stopStudentLiveCameraSnapshot === 'function') {
-        stopStudentLiveCameraSnapshot();
-      }
       if (STATE.examRunner.timerInterval) {
         clearInterval(STATE.examRunner.timerInterval);
       }
@@ -4185,9 +4173,6 @@
         document.getElementById('teacherAppView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
         document.getElementById('studentDashboardView').classList.remove('hidden');
-        if (typeof activateStudentCameraOnLogin === 'function') {
-          activateStudentCameraOnLogin();
-        }
         loadStudentDashboard();
       }
     }
@@ -6866,10 +6851,6 @@
 
     function promptStartExam(examId, hasToken, isResume) {
       if (isResume) {
-        if (isLiveCamEnabledForExam(examId)) {
-          const preStuId = (STATE.session && STATE.session.RefID) || (STATE.session && STATE.session.Username) || '';
-          startStudentLiveCameraSnapshot(examId, preStuId);
-        }
         launchExamSession(examId, '');
         return;
       }
@@ -7903,7 +7884,7 @@
       `; }).join('');
       const camPanel = document.getElementById('monitoringCameraPanel');
       if (camPanel && !camPanel.classList.contains('hidden')) {
-        renderLiveSnapshotGrid('TICK_10S');
+        renderLiveSnapshotGrid(false);
       }
     }
 
@@ -9942,8 +9923,6 @@
     /* ================= LIVE SNAPSHOT KAMERA ENGINE ================= */
     let _studentCamStream = null;
     let _studentCamInterval = null;
-    let _studentCamStream = null;
-    let _studentCamContext = { examId: '', studentId: '', seq: 0, lastFrameHash: '', freezeStrikes: 0 };
     let _monCamRefreshInterval = null;
 
     function isLiveCamEnabledForExam(examId) {
@@ -9955,107 +9934,30 @@
       return true;
     }
 
-    function computeCanvasFrameSignature(canvas) {
-      try {
-        const ctx = canvas.getContext('2d');
-        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let hash = 2166136261;
-        for (let i = 0; i < data.length; i += 64) {
-          hash ^= data[i];
-          hash = Math.imul(hash, 16777619);
-          hash ^= data[i + 1];
-          hash = Math.imul(hash, 16777619);
-          hash ^= data[i + 2];
-          hash = Math.imul(hash, 16777619);
-        }
-        return (hash >>> 0).toString(16);
-      } catch (e) {
-        return String(Date.now());
-      }
-    }
-
-    async function ensureStudentLiveCamPreviewElements() {
-      let box = document.getElementById('studentLiveCamPreviewBox');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'studentLiveCamPreviewBox';
-        box.className = 'hidden';
-        box.innerHTML = `
-          <div class="cam-preview-label"><span class="live-dot"></span> Kamera Aktif (10s)</div>
-          <video id="studentLiveCamVideo" autoplay playsinline muted></video>
-          <canvas id="studentLiveCamCanvas" class="hidden"></canvas>
-        `;
-        document.body.appendChild(box);
-      }
-      return box;
-    }
-
-    async function activateStudentCameraOnLogin() {
-      if (!STATE.session || STATE.session.Role === 'GURU') return;
-      const stuId = STATE.session.RefID || STATE.session.Username || 'STUDENT';
-      const activeExam = (STATE.master && Array.isArray(STATE.master.exams))
-        ? (STATE.master.exams.find(e => e.Status === 'Aktif') || STATE.master.exams[0])
-        : null;
-      const exId = activeExam ? activeExam.ExamID : 'LOGIN_SESSION';
-      await startStudentLiveCameraSnapshot(exId, stuId);
-    }
-
     async function startStudentLiveCameraSnapshot(examId, studentId) {
-      const targetExamId = examId || _studentCamContext.examId || 'ACTIVE_EXAM';
-      const targetStudentId = studentId || _studentCamContext.studentId || (STATE.session && (STATE.session.RefID || STATE.session.Username)) || 'STUDENT';
-
-      // Jika stream sudah aktif dan track masih hidup, cukup perbarui konteks ujian/token tanpa mematikan kamera
-      if (_studentCamStream && _studentCamStream.getTracks().some(t => t.readyState === 'live')) {
-        _studentCamContext.examId = String(targetExamId);
-        _studentCamContext.studentId = String(targetStudentId);
-        const box = await ensureStudentLiveCamPreviewElements();
-        const video = document.getElementById('studentLiveCamVideo');
-        if (video && video.srcObject !== _studentCamStream) {
-          video.srcObject = _studentCamStream;
-          await video.play().catch(() => {});
-        }
-        if (box) box.classList.remove('hidden');
-        if (!_studentCamInterval) {
-          _studentCamInterval = setInterval(() => {
-            captureAndUploadLiveSnapshot(_studentCamContext.examId, _studentCamContext.studentId);
-          }, 10000);
-        }
-        setTimeout(() => captureAndUploadLiveSnapshot(_studentCamContext.examId, _studentCamContext.studentId), 500);
-        return;
-      }
-
       stopStudentLiveCameraSnapshot();
-      _studentCamContext = {
-        examId: String(targetExamId),
-        studentId: String(targetStudentId),
-        seq: 0,
-        lastFrameHash: '',
-        freezeStrikes: 0
-      };
-
       const badge = document.getElementById('runnerCameraBadge');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (typeof showToast === 'function') showToast('Browser tidak mendukung akses kamera.', 'warning');
         return;
       }
-
       try {
         _studentCamStream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
           audio: false
         });
-        const box = await ensureStudentLiveCamPreviewElements();
         const video = document.getElementById('studentLiveCamVideo');
         if (video) {
           video.srcObject = _studentCamStream;
           await video.play().catch(() => {});
         }
-        if (box) box.classList.remove('hidden');
-        if (badge) badge.classList.remove('hidden');
+        const previewBox = document.getElementById('studentLiveCamPreviewBox');
+        if (previewBox) previewBox.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
 
-        setTimeout(() => captureAndUploadLiveSnapshot(_studentCamContext.examId, _studentCamContext.studentId), 700);
+        setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
         _studentCamInterval = setInterval(() => {
-          captureAndUploadLiveSnapshot(_studentCamContext.examId, _studentCamContext.studentId);
+          captureAndUploadLiveSnapshot(examId, studentId);
         }, 10000);
       } catch (err) {
         if (badge) badge.classList.add('hidden');
@@ -10082,129 +9984,52 @@
       if (badge) badge.classList.add('hidden');
     }
 
-    async function restartCameraStreamIfFrozen() {
-      try {
-        if (_studentCamStream) {
-          _studentCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-          _studentCamStream = null;
-        }
-        _studentCamStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
-          audio: false
-        });
-        const video = document.getElementById('studentLiveCamVideo');
-        if (video) {
-          video.srcObject = _studentCamStream;
-          await video.play().catch(() => {});
-        }
-        _studentCamContext.freezeStrikes = 0;
-        _studentCamContext.lastFrameHash = '';
-      } catch (e) {}
-    }
-
     async function captureAndUploadLiveSnapshot(examId, studentId) {
-      const targetExamId = examId || _studentCamContext.examId;
-      const targetStudentId = studentId || _studentCamContext.studentId;
-      if (!_studentCamStream || !targetExamId || !targetStudentId) return;
-
+      if (!_studentCamStream || !examId || !studentId) return;
       const video = document.getElementById('studentLiveCamVideo');
-      let canvas = document.getElementById('studentLiveCamCanvas');
-      if (!video) return;
-      if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.id = 'studentLiveCamCanvas';
-        canvas.className = 'hidden';
-        document.body.appendChild(canvas);
-      }
-
-      if (video.paused || video.ended) {
+      const canvas = document.getElementById('studentLiveCamCanvas');
+      if (!video || !canvas) return;
+      if (video.paused) {
         await video.play().catch(() => {});
       }
       if (video.readyState < 2) return;
-
       const ctx = canvas.getContext('2d');
       canvas.width = 320;
       canvas.height = 240;
-      ctx.save();
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
-      ctx.restore();
-
-      // Anti-freeze: deteksi jika frame identik berulang kali (kamera macet/membeku)
-      const sig = computeCanvasFrameSignature(canvas);
-      if (sig === _studentCamContext.lastFrameHash) {
-        _studentCamContext.freezeStrikes++;
-        if (_studentCamContext.freezeStrikes >= 2) {
-          await restartCameraStreamIfFrozen();
-          return;
-        }
-      } else {
-        _studentCamContext.freezeStrikes = 0;
-        _studentCamContext.lastFrameHash = sig;
-      }
-
-      _studentCamContext.seq++;
-      const nowLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       try {
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.72));
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.65));
         if (!blob) return;
-        const arrBuf = await blob.arrayBuffer();
-        const bytes = new Uint8Array(arrBuf);
         const cfg = getSupabaseConfig();
-        const safeStu = String(targetStudentId).replace(/[^a-zA-Z0-9_-]/g, '_');
-        const safeExam = String(targetExamId).replace(/[^a-zA-Z0-9_-]/g, '_');
-        // Slot rotasi 10 detik (0..5) + timestamp unik agar snapshot wajah selalu berganti & tidak tersangkut cache
-        const slot = _studentCamContext.seq % 6;
-        const objectPath = `snapshots/${safeExam}_${safeStu}_s${slot}.jpg`;
-        const upResp = await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${objectPath}`, {
+        const safeExam = String(examId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(studentId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const fname = `live_snap_${safeExam}_${safeStu}.jpg`;
+        await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
           method: 'POST',
           headers: {
             'apikey': cfg.key,
             'Authorization': `Bearer ${cfg.key}`,
             'Content-Type': 'image/jpeg',
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            'x-upsert': 'true'
+            'x-upsert': 'true',
+            'cache-control': '0'
           },
-          body: new Blob([bytes], { type: 'image/jpeg' })
+          body: blob
         });
-        if (!upResp.ok) return;
-        const publicUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}?seq=${_studentCamContext.seq}&t=${Date.now()}`;
-
-        // Simpan peta snapshot terbaru secara lokal & ke backend bila tersedia
-        window._studentLatestSnapshots = window._studentLatestSnapshots || {};
-        window._studentLatestSnapshots[String(targetStudentId)] = {
-          url: publicUrl,
-          seq: _studentCamContext.seq,
-          capturedAt: nowLabel,
-          ts: Date.now()
-        };
-
-        try {
-          if (typeof callSupabaseRpc === 'function' && STATE.token) {
-            await callSupabaseRpc('saveStudentSnapshot', [STATE.token, {
-              examId: targetExamId,
-              studentId: targetStudentId,
-              snapshotUrl: publicUrl,
-              seq: _studentCamContext.seq,
-              capturedAt: nowLabel
-            }]);
-          }
-        } catch (e) {}
       } catch (e) {}
     }
 
     function switchMonitoringSubTab(mode) {
-      const isCam = mode === 'CAMERA';
-      const btnT = document.getElementById('btnMonSubTable');
-      const btnC = document.getElementById('btnMonSubCamera');
-      const pnlT = document.getElementById('monitoringTablePanel');
-      const pnlC = document.getElementById('monitoringCameraPanel');
+      const isCam = (mode === 'CAMERA');
+      const btnTbl = document.getElementById('btnMonSubTable');
+      const btnCam = document.getElementById('btnMonSubCamera');
+      const pnlTbl = document.getElementById('monitoringTablePanel');
+      const pnlCam = document.getElementById('monitoringCameraPanel');
       const btnRef = document.getElementById('btnRefreshLiveSnapshots');
-      if (btnT) btnT.classList.toggle('active', !isCam);
-      if (btnC) btnC.classList.toggle('active', isCam);
-      if (pnlT) pnlT.classList.toggle('hidden', isCam);
-      if (pnlC) pnlC.classList.toggle('hidden', !isCam);
+
+      if (btnTbl) btnTbl.classList.toggle('active', !isCam);
+      if (btnCam) btnCam.classList.toggle('active', isCam);
+      if (pnlTbl) pnlTbl.classList.toggle('hidden', isCam);
+      if (pnlCam) pnlCam.classList.toggle('hidden', !isCam);
       if (btnRef) btnRef.classList.toggle('hidden', !isCam);
 
       if (_monCamRefreshInterval) {
@@ -10215,84 +10040,62 @@
         renderLiveSnapshotGrid(true);
         _monCamRefreshInterval = setInterval(() => {
           const tabMon = document.getElementById('tabMonitoring');
-          if (!tabMon || tabMon.classList.contains('hidden') || !pnlC || pnlC.classList.contains('hidden')) {
+          if (!tabMon || tabMon.classList.contains('hidden') || !pnlCam || pnlCam.classList.contains('hidden')) {
             clearInterval(_monCamRefreshInterval);
             _monCamRefreshInterval = null;
             return;
           }
-          renderLiveSnapshotGrid('TICK_10S');
+          renderLiveSnapshotGrid(false);
         }, 10000);
       }
     }
 
-    window._liveSnapAutoTimer = window._liveSnapAutoTimer || null;
-
-    function ensureLiveSnapAutoInterval() {
-      if (window._liveSnapAutoTimer) return;
-      window._liveSnapAutoTimer = setInterval(() => {
-        const camPanel = document.getElementById('monitoringCameraPanel');
-        const tabMon = document.getElementById('tabMonitoring');
-        if (!camPanel || !tabMon || tabMon.classList.contains('hidden') || camPanel.classList.contains('hidden')) {
-          return;
-        }
-        renderLiveSnapshotGrid('TICK_10S');
-      }, 10000);
-    }
-
     function renderLiveSnapshotGrid(forceToast) {
-      ensureLiveSnapAutoInterval();
       const grid = document.getElementById('liveSnapshotGrid');
       if (!grid) return;
       const list = window._monitoringFilteredCache || window._monitoringCache || [];
-      const examId = (document.getElementById('monitoringExamSelect') && document.getElementById('monitoringExamSelect').value) || 'ACTIVE_EXAM';
-      const cfg = getSupabaseConfig();
-      const snapCache = window._studentLatestSnapshots || {};
-      const tickBucket = Math.floor(Date.now() / 10000);
-
-      if (!list.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>';
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta ujian sesuai filter saat ini.</div>';
         return;
       }
-
-      grid.innerHTML = list.map((m, idx) => {
-        const stuId = m.StudentID || m.NIS || ('STU_' + idx);
-        const safeStu = String(stuId).replace(/[^a-zA-Z0-9_-]/g, '_');
-        const safeExam = String(m.ExamID || examId).replace(/[^a-zA-Z0-9_-]/g, '_');
-        const cached = snapCache[String(stuId)];
-        const slot = (cached && typeof cached.seq === 'number') ? (cached.seq % 6) : (tickBucket % 6);
-        const imgSrc = (cached && cached.url)
-          ? (cached.url.split('?')[0] + `?seq=${cached.seq}&tick=${tickBucket}&r=${Math.random().toString(36).slice(2,7)}`)
-          : `${cfg.url}/storage/v1/object/public/${cfg.bucket}/snapshots/${safeExam}_${safeStu}_s${slot}.jpg?tick=${tickBucket}`;
-        const timeText = (cached && cached.capturedAt) ? cached.capturedAt : new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
+      let cfg;
+      try { cfg = getSupabaseConfig(); } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--danger);">Konfigurasi Supabase Storage belum siap.</div>';
+        return;
+      }
+      const ts = Date.now();
+      grid.innerHTML = list.map(m => {
+        const safeExam = String(m.ExamID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(m.StudentID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}&r=${Math.random().toString(36).slice(2,6)}`;
+        const statusColor = m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow';
         return `
           <div class="live-snap-card">
-            <div class="live-snap-img-wrap" onclick="openSnapshotLightbox('${escapeHtml(imgSrc)}', '${escapeHtml(m.StudentName || '')}')">
-              <span class="live-snap-badge"><span class="live-dot"></span> ${escapeHtml(timeText)}</span>
-              <img src="${escapeHtml(imgSrc)}" alt="Snapshot ${escapeHtml(m.StudentName || '')}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-              <div class="live-snap-placeholder" style="display:none;">Menunggu snapshot kamera siswa...</div>
+            <div class="live-snap-img-wrap" onclick="window.open('${imgUrl}', '_blank')" title="Klik untuk memperbesar snapshot">
+              <img src="${imgUrl}" alt="Snapshot ${escapeHtml(m.StudentName)}"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="live-snap-placeholder" style="display:none; flex-direction:column; align-items:center; gap:6px;">
+                <i class="fa-solid fa-video-slash" style="font-size:24px; opacity:0.6;"></i>
+                <span>Belum ada snapshot</span>
+              </div>
+              <span class="live-snap-badge"><span class="live-dot"></span> ${escapeHtml(m.Status === 'IN_PROGRESS' ? 'LIVE' : m.Status)}</span>
             </div>
             <div class="live-snap-info">
-              <div style="font-weight:700;">${escapeHtml(m.StudentName || '-')}</div>
-              <div style="color:var(--text-muted);">NIS: ${escapeHtml(m.NIS || '-')} • ${escapeHtml(m.ClassName || '-')}</div>
-              <div><span class="badge ${m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow'}">${escapeHtml(m.Status || 'AKTIF')}</span></div>
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.StudentName)}</div>
+              <div style="color:var(--text-muted); font-size:11px;">NIS: ${escapeHtml(m.NIS)} • ${escapeHtml(m.ClassName)}</div>
+              <div style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.ExamTitle)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span class="badge ${statusColor}">${escapeHtml(m.Status)}</span>
+                ${m.CheatCount > 0 ? `<span class="badge badge-red">${m.CheatCount}x Pelanggaran</span>` : '<span class="badge badge-green">Aman</span>'}
+              </div>
             </div>
           </div>
         `;
       }).join('');
-
-      if (forceToast === true && typeof showToast === 'function') {
-        showToast('Snapshot kamera diperbarui (rotasi otomatis tiap 10 detik).', 'info');
+      if (forceToast && typeof showToast === 'function') {
+        showToast('Live Snapshot Kamera diperbarui.', 'info');
       }
     }
-
-    function openSnapshotLightbox(url, studentName) {
-      if (!url || typeof openUniversalModal !== 'function') return;
-      const body = `<div style="text-align:center;"><img src="${escapeHtml(url)}" style="max-width:100%; max-height:70vh; border-radius:10px; border:1px solid var(--border);"></div>`;
-      const footer = `<button class="btn btn-primary" onclick="closeUniversalModal()">Tutup</button>`;
-      openUniversalModal('Snapshot Kamera: ' + escapeHtml(studentName || 'Peserta'), body, footer, true);
-    }
-
   </script>
 </body>
 </html>
