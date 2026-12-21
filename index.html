@@ -8224,43 +8224,50 @@
     }
     /* ================= v5.2: DAFTAR SISWA, HAPUS HISTORI, BERHENTI PAKSA, BACKUP/RESTORE, IMPOR MASTER, RESET MASSAL, LUPA PASSWORD ================= */
     async function fetchStudentsForModalFallback() {
-      if (window._fetchingModalStudents) return [];
-      window._fetchingModalStudents = true;
-      try {
-        // 1. Coba lewat RPC backend yang sudah ada (getStudents)
-        if (typeof callBackend === 'function' && STATE.token) {
-          try {
-            const res = await callBackend('getStudents', [STATE.token], null);
-            const list = (res && Array.isArray(res.students)) ? res.students : (Array.isArray(res) ? res : []);
-            if (list.length > 0) return list;
-          } catch (e) {}
-        }
-        // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
-        if (typeof getSupabaseConfig === 'function') {
-          const cfg = getSupabaseConfig();
-          if (cfg && cfg.url && cfg.key) {
-            for (const tbl of ['students', 'cbt_students']) {
-              try {
-                const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
-                  headers: {
-                    'apikey': cfg.key,
-                    'Authorization': `Bearer ${cfg.key}`
+      if (window._fetchingModalStudentsPromise) return window._fetchingModalStudentsPromise;
+      window._fetchingModalStudentsPromise = (async () => {
+        try {
+          // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+          if (typeof callBackend === 'function' && STATE && STATE.token) {
+            try {
+              const res = await callBackend('getStudents', [STATE.token], null);
+              const list = (res && Array.isArray(res.students))
+                ? res.students
+                : (res && Array.isArray(res.data))
+                  ? res.data
+                  : (Array.isArray(res) ? res : []);
+              if (list.length > 0) return list;
+            } catch (e) {}
+          }
+          // 2. Fallback langsung ke Supabase REST API (pakai getSupabaseConfig jika tersedia)
+          if (typeof getSupabaseConfig === 'function') {
+            const cfg = getSupabaseConfig();
+            if (cfg && cfg.url && cfg.key) {
+              const baseUrl = String(cfg.url).replace(/\/+$/, '');
+              for (const tbl of ['students', 'cbt_students']) {
+                try {
+                  const resp = await fetch(`${baseUrl}/rest/v1/${tbl}?select=*`, {
+                    headers: {
+                      'apikey': cfg.key,
+                      'Authorization': `Bearer ${cfg.key}`
+                    }
+                  });
+                  if (resp.ok) {
+                    const rows = await resp.json();
+                    if (Array.isArray(rows) && rows.length > 0) return rows;
                   }
-                });
-                if (resp.ok) {
-                  const rows = await resp.json();
-                  if (Array.isArray(rows) && rows.length > 0) return rows;
-                }
-              } catch (e) {}
+                } catch (e) {}
+              }
             }
           }
+        } catch (e) {
+          console.error('Gagal mengambil fallback daftar siswa:', e);
+        } finally {
+          window._fetchingModalStudentsPromise = null;
         }
-      } catch (e) {
-        console.error('Gagal mengambil fallback daftar siswa:', e);
-      } finally {
-        window._fetchingModalStudents = false;
-      }
-      return [];
+        return [];
+      })();
+      return window._fetchingModalStudentsPromise;
     }
 
     function renderModalStudentChecklist(kind) {
