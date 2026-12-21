@@ -8224,50 +8224,87 @@
     }
     /* ================= v5.2: DAFTAR SISWA, HAPUS HISTORI, BERHENTI PAKSA, BACKUP/RESTORE, IMPOR MASTER, RESET MASSAL, LUPA PASSWORD ================= */
     async function fetchStudentsForModalFallback() {
-      if (window._fetchingModalStudentsPromise) return window._fetchingModalStudentsPromise;
-      window._fetchingModalStudentsPromise = (async () => {
-        try {
-          // 1. Coba lewat RPC backend yang sudah ada (getStudents)
-          if (typeof callBackend === 'function' && STATE && STATE.token) {
-            try {
-              const res = await callBackend('getStudents', [STATE.token], null);
-              const list = (res && Array.isArray(res.students))
-                ? res.students
-                : (res && Array.isArray(res.data))
-                  ? res.data
-                  : (Array.isArray(res) ? res : []);
-              if (list.length > 0) return list;
-            } catch (e) {}
-          }
-          // 2. Fallback langsung ke Supabase REST API (pakai getSupabaseConfig jika tersedia)
-          if (typeof getSupabaseConfig === 'function') {
-            const cfg = getSupabaseConfig();
-            if (cfg && cfg.url && cfg.key) {
-              const baseUrl = String(cfg.url).replace(/\/+$/, '');
-              for (const tbl of ['students', 'cbt_students']) {
-                try {
-                  const resp = await fetch(`${baseUrl}/rest/v1/${tbl}?select=*`, {
-                    headers: {
-                      'apikey': cfg.key,
-                      'Authorization': `Bearer ${cfg.key}`
-                    }
-                  });
-                  if (resp.ok) {
-                    const rows = await resp.json();
-                    if (Array.isArray(rows) && rows.length > 0) return rows;
+      if (window._fetchingModalStudents) return [];
+      window._fetchingModalStudents = true;
+      try {
+        // 0. Ambil dari cache DOM/tabel Menu Admin (Data Siswa) jika sudah pernah dirender
+        if (Array.isArray(window._allStudentsCache) && window._allStudentsCache.length > 0) {
+          return window._allStudentsCache;
+        }
+        const adminRows = Array.from(document.querySelectorAll('#tblStudents tbody tr, #studentsTable tbody tr, table[data-entity="students"] tbody tr'));
+        if (adminRows.length > 0) {
+          const parsed = adminRows.map(tr => {
+            const cells = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
+            if (cells.length >= 2) {
+              return {
+                StudentID: tr.dataset.id || cells[0],
+                NIS: cells[0],
+                FullName: cells[1],
+                ClassName: cells[2] || ''
+              };
+            }
+            return null;
+          }).filter(Boolean);
+          if (parsed.length > 0) return parsed;
+        }
+        // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+        if (typeof callBackend === 'function' && STATE.token) {
+          try {
+            const res = await callBackend('getStudents', [STATE.token], null);
+            const list = (res && Array.isArray(res.students)) ? res.students : (Array.isArray(res) ? res : []);
+            if (list.length > 0) return list;
+          } catch (e) {}
+        }
+        // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
+        if (typeof getSupabaseConfig === 'function') {
+          const cfg = getSupabaseConfig();
+          if (cfg && cfg.url && cfg.key) {
+            for (const tbl of ['students', 'cbt_students']) {
+              try {
+                const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
+                  headers: {
+                    'apikey': cfg.key,
+                    'Authorization': `Bearer ${cfg.key}`
                   }
-                } catch (e) {}
-              }
+                });
+                if (resp.ok) {
+                  const rows = await resp.json();
+                  if (Array.isArray(rows) && rows.length > 0) return rows;
+                }
+              } catch (e) {}
             }
           }
-        } catch (e) {
-          console.error('Gagal mengambil fallback daftar siswa:', e);
-        } finally {
-          window._fetchingModalStudentsPromise = null;
         }
-        return [];
-      })();
-      return window._fetchingModalStudentsPromise;
+      } catch (e) {
+        console.error('Gagal mengambil fallback daftar siswa:', e);
+      } finally {
+        window._fetchingModalStudents = false;
+      }
+      return [];
+    }
+
+    function _normalizeStudentClassKey(val) {
+      return String(val || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^(kelas|kls|class)\s+/i, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function _getStudentClassId(s) {
+      return String(s.ClassID || s.class_id || s.ClassId || s.classId || '').trim();
+    }
+
+    function _getStudentClassName(s) {
+      return String(s.ClassName || s.class_name || s.Class || s.class || '').trim();
+    }
+
+    function _getStudentId(s) {
+      return String(s.StudentID || s.student_id || s.StudentId || s.NIS || s.nis || '').trim();
+    }
+
+    function _getStudentName(s) {
+      return String(s.FullName || s.full_name || s.Name || s.name || s.NIS || '-').trim();
     }
 
     function renderModalStudentChecklist(kind) {
@@ -8287,18 +8324,20 @@
       }
       wrapper.classList.remove('hidden');
 
-      const studentsSource = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
+      let studentsSource = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
         ? STATE.master.students
         : (Array.isArray(window._allStudentsCache) ? window._allStudentsCache : []);
 
-      // Jika login sebagai Guru dan data siswa belum ter-load, ambil otomatis dari server
+      // Jika data siswa belum ada di STATE.master.students, coba ambil dari cache/DOM Admin atau server
       if (studentsSource.length === 0) {
         if (countEl) countEl.textContent = '...';
         box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat daftar siswa...</div>';
         fetchStudentsForModalFallback().then(list => {
           if (Array.isArray(list) && list.length > 0) {
             window._allStudentsCache = list;
-            if (STATE.master) STATE.master.students = list;
+            if (STATE.master && (!Array.isArray(STATE.master.students) || STATE.master.students.length === 0)) {
+              STATE.master.students = list;
+            }
             renderModalStudentChecklist(kind);
           } else {
             if (countEl) countEl.textContent = '0';
@@ -8311,11 +8350,21 @@
       window._allStudentsCache = studentsSource;
 
       const selectedClsSet = new Set(selectedCls.map(v => v.toLowerCase()));
-      const selectedClsNames = new Set(
-        (STATE.master.classes || [])
-          .filter(c => selectedClsSet.has(String(c.ClassID || '').trim().toLowerCase()))
-          .map(c => String(c.ClassName || '').trim().toLowerCase())
-      );
+      const selectedClsNormSet = new Set(selectedCls.map(v => _normalizeStudentClassKey(v)));
+      const classesList = (STATE.master && Array.isArray(STATE.master.classes)) ? STATE.master.classes : [];
+      const selectedClsNames = new Set();
+      const selectedClsNormNames = new Set();
+      classesList.forEach(c => {
+        const cid = String(c.ClassID || c.class_id || '').trim().toLowerCase();
+        const cname = String(c.ClassName || c.class_name || '').trim();
+        if ((cid && selectedClsSet.has(cid)) || (cname && selectedClsNormSet.has(_normalizeStudentClassKey(cname)))) {
+          if (cid) selectedClsSet.add(cid);
+          if (cname) {
+            selectedClsNames.add(cname.toLowerCase());
+            selectedClsNormNames.add(_normalizeStudentClassKey(cname));
+          }
+        }
+      });
 
       const exclSet = isExam
         ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set())
@@ -8323,20 +8372,23 @@
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
       const allStus = studentsSource.filter(s => {
-        const sid = String(s.ClassID || s.class_id || '').trim().toLowerCase();
-        const sname = String(s.ClassName || s.class_name || '').trim().toLowerCase();
-        return (sid && selectedClsSet.has(sid)) || (sname && selectedClsNames.has(sname));
+        const sid = _getStudentClassId(s).toLowerCase();
+        const sname = _getStudentClassName(s).toLowerCase();
+        const snorm = _normalizeStudentClassKey(sname);
+        return (sid && selectedClsSet.has(sid))
+          || (sname && selectedClsNames.has(sname))
+          || (snorm && (selectedClsNormSet.has(snorm) || selectedClsNormNames.has(snorm)));
       });
 
       const visibleStus = allStus.filter(s => {
         if (!q) return true;
-        const fullName = String(s.FullName || s.full_name || '').toLowerCase();
+        const fullName = _getStudentName(s).toLowerCase();
         const nis = String(s.NIS || s.nis || '').toLowerCase();
-        const clsName = String(s.ClassName || s.class_name || '').toLowerCase();
+        const clsName = _getStudentClassName(s).toLowerCase();
         return fullName.includes(q) || nis.includes(q) || clsName.includes(q);
       });
 
-      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID || s.student_id || s.NIS || ''))).length;
+      const activeCnt = allStus.filter(s => !exclSet.has(_getStudentId(s))).length;
       if (countEl) countEl.textContent = activeCnt + ' / ' + allStus.length;
 
       if (visibleStus.length === 0) {
@@ -8345,9 +8397,9 @@
       }
 
       box.innerHTML = visibleStus.map(s => {
-        const stuId = String(s.StudentID || s.student_id || s.NIS || '');
-        const stuName = String(s.FullName || s.full_name || s.NIS || '-');
-        const stuClass = String(s.ClassName || s.class_name || '');
+        const stuId = _getStudentId(s);
+        const stuName = _getStudentName(s);
+        const stuClass = _getStudentClassName(s);
         const checked = !exclSet.has(stuId);
         return `<label style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer;">
           <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(stuId)}', this.checked)">
@@ -8369,11 +8421,20 @@
     function toggleAllModalStudents(kind, checkAll) {
       const isExam = (kind === 'exam');
       const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
-      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value));
+      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value).trim().toLowerCase());
+      const selectedClsNorm = new Set(selectedCls.map(v => _normalizeStudentClassKey(v)));
       const setObj = isExam ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
-      (STATE.master.students || []).filter(s => selectedCls.includes(String(s.ClassID))).forEach(s => {
-        if (checkAll) setObj.delete(String(s.StudentID));
-        else setObj.add(String(s.StudentID));
+      const source = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
+        ? STATE.master.students
+        : (Array.isArray(window._allStudentsCache) ? window._allStudentsCache : []);
+      source.filter(s => {
+        const cid = _getStudentClassId(s).toLowerCase();
+        const cname = _normalizeStudentClassKey(_getStudentClassName(s));
+        return selectedCls.includes(cid) || selectedClsNorm.has(cname);
+      }).forEach(s => {
+        const sid = _getStudentId(s);
+        if (checkAll) setObj.delete(sid);
+        else setObj.add(sid);
       });
       renderModalStudentChecklist(kind);
     }
