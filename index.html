@@ -1208,42 +1208,197 @@
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
     }
 
-    /* Dark mode variable overrides */
+    /* ================= FULL THEME & DARK MODE SYNC ================= */
+    :root {
+      --surface-subtle: #f8fafc;
+      --surface-elevated: #ffffff;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --theme-accent-soft: color-mix(in srgb, var(--primary) 12%, var(--bg-card));
+      --theme-accent-border: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
     html[data-theme-mode="dark"] {
-      --bg-body: #0f172a;
-      --bg-card: #1e293b;
+      --bg-body: #0b1120;
+      --bg-card: #162032;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --border: #334155;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+      --border: #2c3b52;
+      --surface-subtle: #111a2b;
+      --surface-elevated: #1e293b;
+      --input-bg: #0f172a;
+      --input-border: #334155;
+      --primary-light: color-mix(in srgb, var(--primary) 24%, #162032);
+      --success-light: rgba(22, 163, 74, 0.2);
+      --warning-light: rgba(217, 119, 6, 0.22);
+      --danger-light: rgba(220, 38, 38, 0.22);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.65);
     }
-    html[data-theme-mode="dark"] body {
+
+    /* Base & Layout Surfaces */
+    body {
       background-color: var(--bg-body);
       color: var(--text-main);
     }
-    html[data-theme-mode="dark"] .card,
-    html[data-theme-mode="dark"] .modal-content,
-    html[data-theme-mode="dark"] .toast,
-    html[data-theme-mode="dark"] .topbar,
-    html[data-theme-mode="dark"] .sidebar,
-    html[data-theme-mode="dark"] input,
-    html[data-theme-mode="dark"] select,
-    html[data-theme-mode="dark"] textarea {
+    .sidebar {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .topbar,
+    .card,
+    .stat-card,
+    .modal-box,
+    .modal-content,
+    .toast,
+    .question-stage,
+    .question-nav-panel,
+    .fs-lock-box,
+    .login-card {
       background-color: var(--bg-card);
       color: var(--text-main);
       border-color: var(--border);
     }
-    html[data-theme-mode="dark"] table th {
-      background-color: #0f172a;
-      color: #cbd5e1;
+    .modal-footer,
+    .toolbar-filter > label[style*="background"],
+    #tabSettings .form-grid[style*="background:#f8fafc"],
+    #mdlOptionsCard,
+    #mdlManualQuestionsBox,
+    .editor-opt-row,
+    .option-choice-card:hover {
+      background-color: var(--surface-subtle) !important;
+      border-color: var(--border) !important;
+    }
+    .option-choice-card.selected {
+      background-color: var(--primary-light) !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* Form Controls */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    select,
+    textarea,
+    .form-control {
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      border-color: var(--input-border);
+    }
+    .form-group label {
+      color: var(--text-main);
+    }
+
+    /* Tables & Tiles */
+    .table-responsive {
+      border-color: var(--border);
+      background-color: var(--bg-card);
+    }
+    table.data-table th,
+    table th {
+      background-color: var(--surface-subtle);
+      color: var(--text-main);
       border-color: var(--border);
     }
-    html[data-theme-mode="dark"] table td {
+    table.data-table td,
+    table td {
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    table.data-table tr:hover td {
+      background-color: var(--theme-accent-soft);
+    }
+    .print-menu-tile {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .print-menu-tile.is-active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+    .btn-outline {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--surface-subtle);
+      border-color: var(--primary);
+    }
+
+    /* Exam Runner */
+    .exam-runner-wrapper {
+      background-color: var(--bg-body);
+    }
+    .exam-header {
+      background: var(--primary-dark);
+    }
+    .q-num-btn {
+      background-color: var(--surface-elevated);
+      color: var(--text-main);
       border-color: var(--border);
     }
 
+    /* Theme switcher active states in dark mode */
+    html[data-theme-mode="dark"] .theme-mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Exempt printable / official paper documents from dark inversion */
+    #printArea,
+    #printArea *,
+    .print-card-grid,
+    .print-card-grid *,
+    .exam-card-item,
+    .exam-card-item *,
+    .berita-acara-a4-sheet,
+    .berita-acara-a4-sheet *,
+    .daftar-hadir-a4-sheet,
+    .daftar-hadir-a4-sheet * {
+      color-scheme: light;
+    }
+    #printArea,
+    .exam-card-item,
+    .berita-acara-a4-sheet,
+    .daftar-hadir-a4-sheet {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #0f172a;
+    }
+    #printArea table th,
+    .daftar-hadir-table th {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    #printArea table td,
+    .daftar-hadir-table td {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    /* Keep explicit status/alert badges & images readable */
+    .exam-timer-box,
+    #cheatAlertToast,
+    .btn-danger,
+    .btn-primary,
+    .btn-success,
+    .btn-warning {
+      color: #ffffff;
+    }
+    img,
+    .q-image-preview,
+    .login-logo,
+    .topbar-logo-2,
+    #sidebarLogo1,
+    #studentTopLogo {
+      filter: none !important;
+    }
 
     /* ================= KOTAK MENU CETAK (COMPACT TILES) ================= */
     .print-menu-tiles-grid {
@@ -9229,20 +9384,51 @@
   <script>
     (function() {
       const THEME_PALETTES = {
-        hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669' },
-        biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb' },
-        ungu:   { primary: '#7c3aed', dark: '#5b21b6', light: '#ede9fe', secondary: '#8b5cf6' },
-        teal:   { primary: '#0f766e', dark: '#115e59', light: '#ccfbf1', secondary: '#14b8a6' },
-        oranye: { primary: '#ea580c', dark: '#9a3412', light: '#ffedd5', secondary: '#f97316' },
-        merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48' }
+        hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669', grad: 'linear-gradient(135deg, #064e3b 0%, #047857 52%, #0d9488 100%)' },
+        biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb', grad: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 52%, #0284c7 100%)' },
+        ungu:   { primary: '#7c3aed', dark: '#4c1d95', light: '#ede9fe', secondary: '#8b5cf6', grad: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 52%, #9333ea 100%)' },
+        teal:   { primary: '#0f766e', dark: '#134e4a', light: '#ccfbf1', secondary: '#14b8a6', grad: 'linear-gradient(135deg, #134e4a 0%, #0f766e 52%, #0891b2 100%)' },
+        oranye: { primary: '#ea580c', dark: '#7c2d12', light: '#ffedd5', secondary: '#f97316', grad: 'linear-gradient(135deg, #7c2d12 0%, #ea580c 52%, #d97706 100%)' },
+        merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48', grad: 'linear-gradient(135deg, #881337 0%, #be123c 52%, #dc2626 100%)' }
       };
 
-      window.toggleThemePanel = function(forceState) {
+      function syncThemeAccentSurfaces(palette) {
+        const loginWrapper = document.querySelector('.login-wrapper');
+        if (loginWrapper) loginWrapper.style.background = palette.grad;
+
+        const studentBanner = document.querySelector('#studentDashboardView .card[style*="linear-gradient"]');
+        if (studentBanner) studentBanner.style.background = palette.grad;
+
+        const tokenCard = document.querySelector('#monTokenStatusBadge')?.closest('.card');
+        if (tokenCard) {
+          const isDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
+          tokenCard.style.background = isDark
+            ? `linear-gradient(135deg, ${palette.dark}55, var(--bg-card))`
+            : `linear-gradient(135deg, ${palette.light}, #ffffff)`;
+          tokenCard.style.borderColor = palette.primary;
+        }
+
+        const backupCard = document.querySelector('#tabBackup .card');
+        if (backupCard) {
+          const isDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
+          backupCard.style.background = isDark
+            ? `linear-gradient(135deg, var(--surface-subtle), ${palette.dark}44)`
+            : `linear-gradient(135deg, #f8fafc, ${palette.light})`;
+          backupCard.style.borderColor = palette.primary;
+        }
+
+        let metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (!metaTheme) {
+          metaTheme = document.createElement('meta');
+          metaTheme.name = 'theme-color';
+          document.head.appendChild(metaTheme);
+        }
+        metaTheme.content = document.documentElement.getAttribute('data-theme-mode') === 'dark' ? '#0b1120' : palette.dark;
+      }
+
+      window.toggleThemePanel = function() {
         const panel = document.getElementById('themePanel');
-        if (!panel) return;
-        if (typeof forceState === 'boolean') {
-          panel.classList.toggle('hidden', !forceState);
-        } else {
+        if (panel) {
           panel.classList.toggle('hidden');
         }
       };
@@ -9250,6 +9436,7 @@
       window.setThemeColor = function(colorKey) {
         const palette = THEME_PALETTES[colorKey] || THEME_PALETTES.hijau;
         const root = document.documentElement;
+        root.setAttribute('data-theme-color', colorKey);
         root.style.setProperty('--primary', palette.primary);
         root.style.setProperty('--primary-dark', palette.dark);
         root.style.setProperty('--primary-light', palette.light);
@@ -9259,6 +9446,7 @@
         document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-theme-color') === colorKey);
         });
+        syncThemeAccentSurfaces(palette);
       };
 
       window.setThemeMode = function(mode) {
@@ -9270,9 +9458,11 @@
         const darkBtn = document.getElementById('themeModeDark');
         if (lightBtn) lightBtn.classList.toggle('active', finalMode === 'light');
         if (darkBtn) darkBtn.classList.toggle('active', finalMode === 'dark');
+
+        const colorKey = localStorage.getItem('siapus_theme_color') || 'hijau';
+        syncThemeAccentSurfaces(THEME_PALETTES[colorKey] || THEME_PALETTES.hijau);
       };
 
-      // Tutup panel jika klik di luar widget
       document.addEventListener('click', function(e) {
         const widget = document.getElementById('themeSwitcherWidget');
         const panel = document.getElementById('themePanel');
@@ -9281,245 +9471,11 @@
         }
       });
 
-      // Muat preferensi tema tersimpan
       const savedColor = localStorage.getItem('siapus_theme_color') || 'hijau';
       const savedMode = localStorage.getItem('siapus_theme_mode') || 'light';
       window.setThemeColor(savedColor);
       window.setThemeMode(savedMode);
     })();
-  
-    /* ================= TAMBAHAN MENU CETAK: JADWAL, DENAH RUANG, DAFTAR NAMA / RUANG ================= */
-    function _getStudentsForRoom(roomObj) {
-      const allStudents = (STATE.master && STATE.master.students) ? STATE.master.students : [];
-      if (!roomObj) return allStudents.slice().sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
-      const allowedClasses = roomObj.ClassIDs ? String(roomObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
-      const excludedIds = roomObj.ExcludedStudentIDs ? String(roomObj.ExcludedStudentIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
-      return allStudents.filter(st => {
-        if (allowedClasses.length > 0 && !allowedClasses.includes(String(st.ClassID))) return false;
-        if (excludedIds.includes(String(st.StudentID))) return false;
-        return true;
-      }).sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
-    }
-
-    function _renderPrintSignBlock() {
-      const chk = document.getElementById('printIncludePrincipalSign');
-      if (!chk || !chk.checked) return '';
-      const s = STATE.settings || {};
-      const city = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : '') || s.SCHOOL_CITY || '';
-      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      return `
-        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:12px; page-break-inside:avoid;">
-          <div style="text-align:center; width:240px;">
-            <div>${city ? escapeHtml(city) + ', ' : ''}${escapeHtml(dateStr)}</div>
-            <div>Mengetahui, Kepala Madrasah</div>
-            <div style="height:56px;"></div>
-            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
-            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function generateExamSchedulePreview() {
-      const clsFilter = document.getElementById('printSchedClassSelect') ? document.getElementById('printSchedClassSelect').value : '';
-      const noteText = document.getElementById('printSchedNote') ? document.getElementById('printSchedNote').value.trim() : '';
-      const clsMap = {};
-      (STATE.master.classes || []).forEach(c => { clsMap[String(c.ClassID)] = c.ClassName; });
-
-      let exams = (STATE.master.exams || []).slice();
-      if (clsFilter) {
-        exams = exams.filter(ex => {
-          const cids = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-          return cids.length === 0 || cids.includes(String(clsFilter));
-        });
-      }
-      exams.sort((a, b) => {
-        const d = String(a.ExamDate || '').localeCompare(String(b.ExamDate || ''));
-        return d !== 0 ? d : String(a.StartTime || '').localeCompare(String(b.StartTime || ''));
-      });
-
-      const s = STATE.settings || {};
-      const tz = s.TIMEZONE || 'WIB';
-      const clsLabel = clsFilter ? (clsMap[clsFilter] || clsFilter) : 'Semua Kelas';
-      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
-        ? renderDocumentLetterheadHtml('JADWAL PELAKSANAAN UJIAN')
-        : `<h2 style="text-align:center;">JADWAL PELAKSANAAN UJIAN</h2>`;
-
-      const rowsHtml = exams.length === 0
-        ? '<tr><td colspan="7" style="text-align:center; padding:14px;">Belum ada jadwal ujian.</td></tr>'
-        : exams.map((ex, i) => {
-            const cNames = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean).map(id => clsMap[id] || id).join(', ') || 'Semua Kelas';
-            return `
-              <tr>
-                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.ExamDate || '-')}</td>
-                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(ex.StartTime || '-')} - ${escapeHtml(ex.EndTime || '-')} ${escapeHtml(tz)}</td>
-                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td>
-                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.SubjectName || '-')}</td>
-                <td style="border:1px solid #000; padding:6px;">${escapeHtml(cNames)}</td>
-                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(String(ex.DurationMinutes || 60))} Menit</td>
-              </tr>
-            `;
-          }).join('');
-
-      const htmlOut = `
-        <div style="background:#fff; color:#000; padding:14px;">
-          ${kopHtml}
-          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <div><strong>Kelas:</strong> ${escapeHtml(clsLabel)}</div>
-            <div><strong>Tahun Pelajaran:</strong> ${escapeHtml(s.ACADEMIC_YEAR || '-')} (${escapeHtml(s.SEMESTER || '-')})</div>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
-            <thead>
-              <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
-                <th style="border:1px solid #000; padding:6px; width:95px;">Tanggal</th>
-                <th style="border:1px solid #000; padding:6px; width:130px; text-align:center;">Waktu</th>
-                <th style="border:1px solid #000; padding:6px;">Nama Ujian</th>
-                <th style="border:1px solid #000; padding:6px;">Mata Pelajaran</th>
-                <th style="border:1px solid #000; padding:6px;">Kelas Peserta</th>
-                <th style="border:1px solid #000; padding:6px; width:80px; text-align:center;">Durasi</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          ${noteText ? `<div style="margin-top:12px; font-size:11.5px;"><strong>Catatan:</strong> ${escapeHtml(noteText)}</div>` : ''}
-          ${_renderPrintSignBlock()}
-        </div>
-      `;
-
-      document.getElementById('printArea').innerHTML = htmlOut;
-      document.getElementById('printPreviewWrapper').classList.remove('hidden');
-      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function generateRoomFloorPlanPreview() {
-      const roomId = document.getElementById('printFloorRoomSelect') ? document.getElementById('printFloorRoomSelect').value : '';
-      const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('printFloorCols')?.value || '4', 10)));
-      const orderMode = document.getElementById('printFloorOrder') ? document.getElementById('printFloorOrder').value : 'ZIGZAG';
-      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
-      const roomObj = rooms.find(r => String(r.RoomID) === String(roomId)) || null;
-      const roomTitle = roomObj ? roomObj.RoomName : 'Semua Ruang';
-      const students = _getStudentsForRoom(roomObj);
-
-      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
-        ? renderDocumentLetterheadHtml('DENAH TEMPAT DUDUK RUANG UJIAN')
-        : `<h2 style="text-align:center;">DENAH TEMPAT DUDUK RUANG UJIAN</h2>`;
-
-      const rows = Math.ceil(students.length / cols);
-      let gridCellsHtml = '';
-      if (students.length === 0) {
-        gridCellsHtml = '<div style="text-align:center; padding:24px; border:1px dashed #94a3b8;">Belum ada siswa pada ruang ini.</div>';
-      } else {
-        const seatMatrix = [];
-        for (let r = 0; r < rows; r++) {
-          const rowItems = students.slice(r * cols, (r + 1) * cols);
-          while (rowItems.length < cols) rowItems.push(null);
-          if (orderMode === 'ZIGZAG' && r % 2 === 1) rowItems.reverse();
-          seatMatrix.push(rowItems);
-        }
-        gridCellsHtml = `
-          <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:10px; margin-top:12px;">
-            ${seatMatrix.map((rowItems, rIdx) => rowItems.map((st, cIdx) => {
-              if (!st) {
-                return `<div style="border:1px dashed #cbd5e1; border-radius:6px; padding:10px; min-height:68px; text-align:center; color:#94a3b8; font-size:11px; display:flex; align-items:center; justify-content:center;">Kosong</div>`;
-              }
-              const seatNo = (rIdx * cols) + (orderMode === 'ZIGZAG' && rIdx % 2 === 1 ? (cols - cIdx) : (cIdx + 1));
-              return `
-                <div style="border:1.5px solid #0f172a; border-radius:6px; padding:8px; min-height:68px; background:#fff; page-break-inside:avoid;">
-                  <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:2px;">KURSI #${seatNo}</div>
-                  <div style="font-size:11px; font-weight:700; line-height:1.25;">${escapeHtml(st.FullName)}</div>
-                  <div style="font-size:10px; color:#334155; margin-top:2px;">${escapeHtml(st.NIS || '-')} • ${escapeHtml(st.ClassName || '-')}</div>
-                </div>
-              `;
-            }).join('')).join('')}
-          </div>
-        `;
-      }
-
-      const htmlOut = `
-        <div style="background:#fff; color:#000; padding:14px;">
-          ${kopHtml}
-          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <div><strong>Ruang Ujian:</strong> ${escapeHtml(roomTitle)}</div>
-            <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa | <strong>Urutan:</strong> ${orderMode === 'ZIGZAG' ? 'Zig-Zag' : 'Per Baris'}</div>
-          </div>
-          <div style="border:2px solid #0f172a; background:#f8fafc; text-align:center; font-weight:800; font-size:12px; padding:8px; border-radius:6px; letter-spacing:1px;">
-            MEJA PENGAWAS / PAPAN TULIS
-          </div>
-          ${gridCellsHtml}
-          ${_renderPrintSignBlock()}
-        </div>
-      `;
-
-      document.getElementById('printArea').innerHTML = htmlOut;
-      document.getElementById('printPreviewWrapper').classList.remove('hidden');
-      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function generateRoomRosterPreview() {
-      const roomId = document.getElementById('printRosterRoomSelect') ? document.getElementById('printRosterRoomSelect').value : '';
-      const customTitle = document.getElementById('printRosterTitle') ? document.getElementById('printRosterTitle').value.trim() : '';
-      const docTitle = customTitle || 'DAFTAR NAMA PESERTA PER RUANG';
-      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
-
-      let targetRooms = [];
-      if (roomId) {
-        const found = rooms.find(r => String(r.RoomID) === String(roomId));
-        if (found) targetRooms = [found];
-      } else if (rooms.length > 0) {
-        targetRooms = rooms.slice();
-      } else {
-        targetRooms = [{ RoomID: '', RoomName: 'Semua Peserta', ClassIDs: '', ExcludedStudentIDs: '', Capacity: 0 }];
-      }
-
-      const sectionsHtml = targetRooms.map((rm, rIdx) => {
-        const students = _getStudentsForRoom(rm);
-        const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
-          ? renderDocumentLetterheadHtml(docTitle)
-          : `<h2 style="text-align:center;">${escapeHtml(docTitle)}</h2>`;
-
-        const rowsHtml = students.length === 0
-          ? '<tr><td colspan="5" style="text-align:center; padding:12px;">Belum ada siswa pada ruang ini.</td></tr>'
-          : students.map((st, i) => `
-              <tr>
-                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS || '-')}</td>
-                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NISN || '-')}</td>
-                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(st.FullName || '-')}</strong></td>
-                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
-              </tr>
-            `).join('');
-
-        return `
-          <div style="background:#fff; color:#000; padding:14px; ${rIdx > 0 ? 'page-break-before:always; margin-top:20px; border-top:2px dashed #cbd5e1;' : ''}">
-            ${kopHtml}
-            <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <div><strong>Ruang Ujian:</strong> ${escapeHtml(rm.RoomName)}</div>
-              <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa${rm.Capacity ? ' (Kapasitas: ' + rm.Capacity + ')' : ''}</div>
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
-              <thead>
-                <tr style="background:#f1f5f9;">
-                  <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
-                  <th style="border:1px solid #000; padding:6px; width:110px;">NIS</th>
-                  <th style="border:1px solid #000; padding:6px; width:120px;">NISN</th>
-                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
-                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-            ${_renderPrintSignBlock()}
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('printArea').innerHTML = sectionsHtml;
-      document.getElementById('printPreviewWrapper').classList.remove('hidden');
-      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
   </script>
 
 
