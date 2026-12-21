@@ -1531,6 +1531,36 @@
       align-items: center;
       gap: 6px;
     }
+    #studentLiveCamPreviewBox {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      width: 156px;
+      background: #0f172a;
+      border: 2px solid #22c55e;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+      z-index: 950;
+    }
+    #studentLiveCamPreviewBox .cam-preview-label {
+      background: rgba(15, 23, 42, 0.88);
+      color: #dcfce7;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #studentLiveCamPreviewBox video {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+      background: #0f172a;
+    }
   </style>
 </head>
 <body>
@@ -6857,6 +6887,10 @@
         }
       }
       closeUniversalModal();
+      if (isLiveCamEnabledForExam(examId)) {
+        const preStuId = (STATE.session && STATE.session.RefID) || (STATE.session && STATE.session.Username) || '';
+        startStudentLiveCameraSnapshot(examId, preStuId);
+      }
       launchExamSession(examId, tokenVal);
     }
 
@@ -9878,7 +9912,10 @@
     }
   </script>
 
-  <video id="studentLiveCamVideo" autoplay playsinline muted class="hidden"></video>
+  <div id="studentLiveCamPreviewBox" class="hidden">
+    <div class="cam-preview-label"><span class="live-dot"></span> Live Kamera</div>
+    <video id="studentLiveCamVideo" autoplay playsinline muted></video>
+  </div>
   <canvas id="studentLiveCamCanvas" width="320" height="240" class="hidden"></canvas>
   <script>
     /* ================= LIVE SNAPSHOT KAMERA ENGINE ================= */
@@ -9912,6 +9949,8 @@
           video.srcObject = _studentCamStream;
           await video.play().catch(() => {});
         }
+        const previewBox = document.getElementById('studentLiveCamPreviewBox');
+        if (previewBox) previewBox.classList.remove('hidden');
         if (badge) badge.classList.remove('hidden');
 
         setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
@@ -9937,6 +9976,8 @@
       }
       const video = document.getElementById('studentLiveCamVideo');
       if (video) video.srcObject = null;
+      const previewBox = document.getElementById('studentLiveCamPreviewBox');
+      if (previewBox) previewBox.classList.add('hidden');
       const badge = document.getElementById('runnerCameraBadge');
       if (badge) badge.classList.add('hidden');
     }
