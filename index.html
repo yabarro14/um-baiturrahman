@@ -290,18 +290,15 @@
     }
     .sidebar-brand img,
     #sidebarLogo1 {
-      width: auto;
-      max-width: 140px;
-      height: 54px;
-      min-height: 0;
-      max-height: 56px;
-      border-radius: 8px;
-      background: transparent !important;
-      background-color: transparent !important;
-      padding: 0 !important;
-      margin: 0 auto !important;
-      box-shadow: none !important;
-      border: none !important;
+      width: 46px;
+      height: 46px;
+      max-width: 46px;
+      min-height: 46px;
+      max-height: 46px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 4px;
+      margin: 0 auto;
       object-fit: contain;
       display: block;
     }
@@ -3424,13 +3421,10 @@
     const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
     function makeSidebarLogoBackgroundTransparent(imgEl) {
       if (!imgEl) return;
-      imgEl.style.setProperty('background', 'transparent', 'important');
-      imgEl.style.setProperty('background-color', 'transparent', 'important');
-      imgEl.style.setProperty('border-radius', '0', 'important');
-      imgEl.style.setProperty('padding', '0', 'important');
-      imgEl.style.setProperty('width', '100%', 'important');
-      imgEl.style.setProperty('max-width', '100%', 'important');
-      imgEl.style.setProperty('height', 'auto', 'important');
+      imgEl.style.setProperty('width', '46px', 'important');
+      imgEl.style.setProperty('max-width', '46px', 'important');
+      imgEl.style.setProperty('height', '46px', 'important');
+      imgEl.style.setProperty('max-height', '46px', 'important');
       imgEl.style.setProperty('object-fit', 'contain', 'important');
       if (typeof fitSidebarLogoToAvailableSpace === 'function') {
         requestAnimationFrame(fitSidebarLogoToAvailableSpace);
@@ -3553,11 +3547,11 @@
       if (!sidebar || !brandBox || !logoImg) return;
       brandBox.style.minHeight = '76px';
       brandBox.style.padding = '14px 16px';
-      logoImg.style.setProperty('width', 'auto', 'important');
-      logoImg.style.setProperty('max-width', '140px', 'important');
-      logoImg.style.setProperty('height', '54px', 'important');
-      logoImg.style.setProperty('min-height', '0', 'important');
-      logoImg.style.setProperty('max-height', '56px', 'important');
+      logoImg.style.setProperty('width', '46px', 'important');
+      logoImg.style.setProperty('max-width', '46px', 'important');
+      logoImg.style.setProperty('height', '46px', 'important');
+      logoImg.style.setProperty('min-height', '46px', 'important');
+      logoImg.style.setProperty('max-height', '46px', 'important');
       logoImg.style.setProperty('object-fit', 'contain', 'important');
     }
     window.addEventListener('resize', fitSidebarLogoToAvailableSpace);
