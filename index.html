@@ -1519,18 +1519,7 @@
       flex-direction: column;
       gap: 4px;
     }
-    #runnerCameraBadge {
-      font-size: 12px;
-      background: rgba(22, 163, 74, 0.22);
-      color: #dcfce7;
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    #runnerCameraBadge { display: none !important; }
     #runnerCameraBadge {
       display: none !important;
     }
@@ -1538,14 +1527,14 @@
       position: fixed;
       bottom: 16px;
       right: 16px;
-      width: 164px;
-      height: 123px;
+      width: 136px;
+      height: 102px;
       border-radius: 12px;
-      overflow: hidden;
       border: 2px solid var(--primary);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
       background: #0f172a;
-      z-index: 9995;
+      z-index: 9500;
       pointer-events: none;
     }
     #studentLiveCamPreviewBox .cam-preview-label {
@@ -9949,7 +9938,7 @@
       return Boolean(tokenEntered);
     }
 
-    async function startStudentLiveCameraSnapshot(examId, studentId) {
+    async function startStudentLiveCameraSnapshot(examId, studentId) { const _pb = document.getElementById("studentLiveCamPreviewBox"); if (_pb) _pb.classList.remove("hidden");
       stopStudentLiveCameraSnapshot();
       const badge = document.getElementById('runnerCameraBadge');
       if (badge) badge.classList.add('hidden');
@@ -9985,7 +9974,7 @@
       }
     }
 
-    function stopStudentLiveCameraSnapshot() {
+    function stopStudentLiveCameraSnapshot() { const _pb = document.getElementById("studentLiveCamPreviewBox"); if (_pb) _pb.classList.add("hidden");
       if (_studentCamInterval) {
         clearInterval(_studentCamInterval);
         _studentCamInterval = null;
