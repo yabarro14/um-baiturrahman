@@ -2787,6 +2787,15 @@
             </div>
 
             <div id="monitoringCameraPanel" class="hidden">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--text-muted); margin-bottom:12px; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
+                <div>
+                  <i class="fa-solid fa-circle-info"></i> Default: foto snapshot <strong>tetap sama sejak tangkapan pertama</strong>, keterangan waktu diperbarui otomatis setiap <strong>10 detik</strong>.
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--primary-dark); cursor:pointer; background:#ecfdf5; padding:5px 10px; border-radius:8px; border:1px solid #a7f3d0;">
+                  <input type="checkbox" id="chkForceSnapRefresh10s" onchange="toggleLiveSnapRefreshMode()">
+                  Ubah foto snapshot setiap 10 detik
+                </label>
+              </div>
               <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
                 <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>30 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
               </div>
@@ -6851,6 +6860,10 @@
 
     function promptStartExam(examId, hasToken, isResume) {
       if (isResume) {
+        if (isLiveCamEnabledForExam(examId)) {
+          const preStuId = (STATE.session && STATE.session.RefID) || (STATE.session && STATE.session.Username) || '';
+          startStudentLiveCameraSnapshot(examId, preStuId);
+        }
         launchExamSession(examId, '');
         return;
       }
@@ -7884,7 +7897,7 @@
       `; }).join('');
       const camPanel = document.getElementById('monitoringCameraPanel');
       if (camPanel && !camPanel.classList.contains('hidden')) {
-        renderLiveSnapshotGrid(false);
+        renderLiveSnapshotGrid('TICK_10S');
       }
     }
 
@@ -9934,6 +9947,31 @@
       return true;
     }
 
+    const LIVE_CAM_CACHE = {
+      lockedSnapshots: {},
+      rotateEvery10s: false
+    };
+
+    function getLiveCamKey(examId, studentId) {
+      return `${String(examId || '')}_${String(studentId || '')}`;
+    }
+
+    function updateLiveCamCaptionMeta(examId, studentId, statusText) {
+      const key = getLiveCamKey(examId, studentId);
+      const record = LIVE_CAM_CACHE.lockedSnapshots[key];
+      const nowStr = new Date().toLocaleTimeString('id-ID');
+      if (record) {
+        record.tickCount = (record.tickCount || 0) + 1;
+        record.metaUpdatedAt = nowStr;
+        if (statusText) record.statusText = statusText;
+      }
+      const metaEl = document.getElementById('studentLiveCamMeta') || document.getElementById('runnerCameraBadge');
+      if (metaEl && record) {
+        metaEl.textContent = `${statusText || 'Pemantauan aktif'} • Diperbarui ${nowStr} (Siklus #${record.tickCount})`;
+      }
+      return record;
+    }
+
     async function startStudentLiveCameraSnapshot(examId, studentId) {
       stopStudentLiveCameraSnapshot();
       const badge = document.getElementById('runnerCameraBadge');
@@ -9953,12 +9991,12 @@
         }
         const previewBox = document.getElementById('studentLiveCamPreviewBox');
         if (previewBox) previewBox.classList.remove('hidden');
-        if (badge) badge.classList.add('hidden');
+        if (badge) badge.classList.remove('hidden');
 
-        setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
+        setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId, true), 800);
         _studentCamInterval = setInterval(() => {
-          captureAndUploadLiveSnapshot(examId, studentId);
-        }, 30000);
+          captureAndUploadLiveSnapshot(examId, studentId, false);
+        }, 10000);
       } catch (err) {
         if (badge) badge.classList.add('hidden');
         if (typeof showToast === 'function') {
@@ -9984,8 +10022,16 @@
       if (badge) badge.classList.add('hidden');
     }
 
-    async function captureAndUploadLiveSnapshot(examId, studentId) {
+    async function captureAndUploadLiveSnapshot(examId, studentId, forceInitial = false) {
       if (!_studentCamStream || !examId || !studentId) return;
+      const key = getLiveCamKey(examId, studentId);
+      const existing = LIVE_CAM_CACHE.lockedSnapshots[key];
+
+      if (existing && !forceInitial && !LIVE_CAM_CACHE.rotateEvery10s) {
+        updateLiveCamCaptionMeta(examId, studentId, 'Snapshot terkunci');
+        return;
+      }
+
       const video = document.getElementById('studentLiveCamVideo');
       const canvas = document.getElementById('studentLiveCamCanvas');
       if (!video || !canvas) return;
@@ -9998,6 +10044,17 @@
       canvas.height = 240;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        const nowStr = new Date().toLocaleTimeString('id-ID');
+        LIVE_CAM_CACHE.lockedSnapshots[key] = {
+          dataUrl,
+          capturedAt: existing ? existing.capturedAt : nowStr,
+          metaUpdatedAt: nowStr,
+          tickCount: existing ? (existing.tickCount || 0) + 1 : 1,
+          statusText: LIVE_CAM_CACHE.rotateEvery10s ? 'Snapshot diperbarui (10s)' : 'Snapshot awal terkunci'
+        };
+        updateLiveCamCaptionMeta(examId, studentId);
+
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.65));
         if (!blob) return;
         const cfg = getSupabaseConfig();
@@ -10045,12 +10102,37 @@
             _monCamRefreshInterval = null;
             return;
           }
-          renderLiveSnapshotGrid(false);
+          renderLiveSnapshotGrid('TICK_10S');
         }, 30000);
       }
     }
 
+    window._liveSnapLockMap = window._liveSnapLockMap || {};
+    window._liveSnapAutoTimer = window._liveSnapAutoTimer || null;
+    window._liveSnapForceRefreshEach10s = false;
+
+    function toggleLiveSnapRefreshMode() {
+      const chk = document.getElementById('chkForceSnapRefresh10s');
+      window._liveSnapForceRefreshEach10s = Boolean(chk && chk.checked);
+      renderLiveSnapshotGrid(true);
+    }
+
+    function ensureLiveSnapAutoInterval() {
+      if (window._liveSnapAutoTimer) return;
+      window._liveSnapAutoTimer = setInterval(() => {
+        const camPanel = document.getElementById('monitoringCameraPanel');
+        const monTab = document.getElementById('tabMonitoring');
+        const teacherView = document.getElementById('teacherAppView');
+        if (!camPanel || !monTab || !teacherView) return;
+        if (teacherView.classList.contains('hidden') || monTab.classList.contains('hidden') || camPanel.classList.contains('hidden')) {
+          return;
+        }
+        renderLiveSnapshotGrid('TICK_10S');
+      }, 10000);
+    }
+
     function renderLiveSnapshotGrid(forceToast) {
+      ensureLiveSnapAutoInterval();
       const grid = document.getElementById('liveSnapshotGrid');
       if (!grid) return;
       const list = window._monitoringFilteredCache || window._monitoringCache || [];
@@ -10063,14 +10145,32 @@
         grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--danger);">Konfigurasi Supabase Storage belum siap.</div>';
         return;
       }
-      const ts = Date.now();
+      const now = Date.now();
+      const nowLabel = new Date(now).toLocaleTimeString('id-ID', { hour12: false });
+      const forceEach10s = Boolean(window._liveSnapForceRefreshEach10s);
+
       grid.innerHTML = list.map(m => {
         const safeExam = String(m.ExamID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeStu = String(m.StudentID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}&r=${Math.random().toString(36).slice(2,6)}`;
+        const key = `${safeExam}_${safeStu}`;
+        const baseUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg`;
+
+        if (!window._liveSnapLockMap[key]) {
+          window._liveSnapLockMap[key] = {
+            lockedTs: now,
+            firstCapturedAt: nowLabel,
+            url: `${baseUrl}?t=${now}&lock=1`
+          };
+        } else if (forceEach10s && (forceToast === 'TICK_10S' || forceToast === true)) {
+          window._liveSnapLockMap[key].url = `${baseUrl}?t=${now}&r=${Math.random().toString(36).slice(2,6)}`;
+        }
+
+        const snapMeta = window._liveSnapLockMap[key];
+        const imgUrl = snapMeta.url;
         const statusColor = m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow';
+        const modeNote = forceEach10s ? 'Foto diperbarui tiap 10 dtk' : ('Foto terkunci sejak ' + snapMeta.firstCapturedAt);
         return `
-          <div class="live-snap-card">
+          <div class="live-snap-card" data-snap-key="${escapeHtml(key)}">
             <div class="live-snap-img-wrap" onclick="window.open('${imgUrl}', '_blank')" title="Klik untuk memperbesar snapshot">
               <img src="${imgUrl}" alt="Snapshot ${escapeHtml(m.StudentName)}"
                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -10084,16 +10184,19 @@
               <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.StudentName)}</div>
               <div style="color:var(--text-muted); font-size:11px;">NIS: ${escapeHtml(m.NIS)} • ${escapeHtml(m.ClassName)}</div>
               <div style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.ExamTitle)}</div>
+              <div class="live-snap-meta-time" style="color:var(--primary-dark); font-size:10.5px; font-weight:600;">Update: ${escapeHtml(nowLabel)} • ${escapeHtml(modeNote)}</div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
                 <span class="badge ${statusColor}">${escapeHtml(m.Status)}</span>
-                ${m.CheatCount > 0 ? `<span class="badge badge-red">${m.CheatCount}x Pelanggaran</span>` : '<span class="badge badge-green">Aman</span>'}
+                <span style="font-size:11px; color:${m.CheatCount > 0 ? 'var(--danger)' : 'var(--text-muted)'}; font-weight:700;">
+                  <i class="fa-solid fa-shield"></i> ${m.CheatCount || 0}x
+                </span>
               </div>
             </div>
           </div>
         `;
       }).join('');
-      if (forceToast && typeof showToast === 'function') {
-        showToast('Live Snapshot Kamera diperbarui.', 'info');
+      if (forceToast === true && typeof showToast === 'function') {
+        showToast(forceEach10s ? 'Mode aktif: foto snapshot diperbarui setiap 10 detik.' : 'Mode aktif: foto snapshot pertama dikunci, keterangan diperbarui tiap 10 detik.', 'info');
       }
     }
   </script>
