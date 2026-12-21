@@ -124,44 +124,85 @@
     }
 
     /* ================= HALAMAN LOGIN ================= */
+
+    /* ================= LOGIN SPLIT LAYOUT (TEMA WARNA SINKRON) ================= */
     .login-wrapper {
       min-height: 100vh;
-      background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #0d9488 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .login-card {
-      background: #fff;
+    .login-shell {
       width: 100%;
-      max-width: 430px;
-      border-radius: 18px;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      border-radius: 20px;
+      overflow: hidden;
       box-shadow: var(--shadow-lg);
+      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .login-left-panel {
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      background: transparent;
+    }
+    .login-left-illustration {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+    }
+    .login-left-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .login-left-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 330px;
+    }
+    .login-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
       padding: 36px 32px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
-    .login-logo {
-      width: 76px;
-      height: 76px;
-      object-fit: contain;
-      margin: 0 auto 14px;
-      display: block;
-      border-radius: 14px;
-      padding: 6px;
-      background: var(--primary-light);
+    @media (max-width: 820px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        max-width: 450px;
+      }
+      .login-left-panel {
+        padding: 26px 22px;
+      }
+      .login-card {
+        padding: 28px 22px;
+      }
     }
-    .login-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-    .login-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 26px;
-    }
+
 
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
@@ -1208,197 +1249,42 @@
       box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
     }
 
-    /* ================= FULL THEME & DARK MODE SYNC ================= */
-    :root {
-      --surface-subtle: #f8fafc;
-      --surface-elevated: #ffffff;
-      --input-bg: #ffffff;
-      --input-border: #cbd5e1;
-      --theme-accent-soft: color-mix(in srgb, var(--primary) 12%, var(--bg-card));
-      --theme-accent-border: color-mix(in srgb, var(--primary) 35%, var(--border));
-    }
+    /* Dark mode variable overrides */
     html[data-theme-mode="dark"] {
-      --bg-body: #0b1120;
-      --bg-card: #162032;
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --border: #2c3b52;
-      --surface-subtle: #111a2b;
-      --surface-elevated: #1e293b;
-      --input-bg: #0f172a;
-      --input-border: #334155;
-      --primary-light: color-mix(in srgb, var(--primary) 24%, #162032);
-      --success-light: rgba(22, 163, 74, 0.2);
-      --warning-light: rgba(217, 119, 6, 0.22);
-      --danger-light: rgba(220, 38, 38, 0.22);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
-      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
-      --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.65);
+      --border: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
-
-    /* Base & Layout Surfaces */
-    body {
+    html[data-theme-mode="dark"] body {
       background-color: var(--bg-body);
       color: var(--text-main);
     }
-    .sidebar {
-      background: var(--primary-dark);
-      color: #ffffff;
-    }
-    .nav-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-    .topbar,
-    .card,
-    .stat-card,
-    .modal-box,
-    .modal-content,
-    .toast,
-    .question-stage,
-    .question-nav-panel,
-    .fs-lock-box,
-    .login-card {
+    html[data-theme-mode="dark"] .card,
+    html[data-theme-mode="dark"] .modal-content,
+    html[data-theme-mode="dark"] .toast,
+    html[data-theme-mode="dark"] .topbar,
+    html[data-theme-mode="dark"] .sidebar,
+    html[data-theme-mode="dark"] input,
+    html[data-theme-mode="dark"] select,
+    html[data-theme-mode="dark"] textarea {
       background-color: var(--bg-card);
       color: var(--text-main);
       border-color: var(--border);
     }
-    .modal-footer,
-    .toolbar-filter > label[style*="background"],
-    #tabSettings .form-grid[style*="background:#f8fafc"],
-    #mdlOptionsCard,
-    #mdlManualQuestionsBox,
-    .editor-opt-row,
-    .option-choice-card:hover {
-      background-color: var(--surface-subtle) !important;
-      border-color: var(--border) !important;
-    }
-    .option-choice-card.selected {
-      background-color: var(--primary-light) !important;
-      border-color: var(--primary) !important;
-    }
-
-    /* Form Controls */
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
-    select,
-    textarea,
-    .form-control {
-      background-color: var(--input-bg);
-      color: var(--text-main);
-      border-color: var(--input-border);
-    }
-    .form-group label {
-      color: var(--text-main);
-    }
-
-    /* Tables & Tiles */
-    .table-responsive {
-      border-color: var(--border);
-      background-color: var(--bg-card);
-    }
-    table.data-table th,
-    table th {
-      background-color: var(--surface-subtle);
-      color: var(--text-main);
+    html[data-theme-mode="dark"] table th {
+      background-color: #0f172a;
+      color: #cbd5e1;
       border-color: var(--border);
     }
-    table.data-table td,
-    table td {
-      border-color: var(--border);
-      color: var(--text-main);
-    }
-    table.data-table tr:hover td {
-      background-color: var(--theme-accent-soft);
-    }
-    .print-menu-tile {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border-color: var(--border);
-    }
-    .print-menu-tile.is-active {
-      background-color: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--text-main);
-    }
-    .btn-outline {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border-color: var(--border);
-    }
-    .btn-outline:hover:not(:disabled) {
-      background-color: var(--surface-subtle);
-      border-color: var(--primary);
-    }
-
-    /* Exam Runner */
-    .exam-runner-wrapper {
-      background-color: var(--bg-body);
-    }
-    .exam-header {
-      background: var(--primary-dark);
-    }
-    .q-num-btn {
-      background-color: var(--surface-elevated);
-      color: var(--text-main);
+    html[data-theme-mode="dark"] table td {
       border-color: var(--border);
     }
 
-    /* Theme switcher active states in dark mode */
-    html[data-theme-mode="dark"] .theme-mode-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    /* Exempt printable / official paper documents from dark inversion */
-    #printArea,
-    #printArea *,
-    .print-card-grid,
-    .print-card-grid *,
-    .exam-card-item,
-    .exam-card-item *,
-    .berita-acara-a4-sheet,
-    .berita-acara-a4-sheet *,
-    .daftar-hadir-a4-sheet,
-    .daftar-hadir-a4-sheet * {
-      color-scheme: light;
-    }
-    #printArea,
-    .exam-card-item,
-    .berita-acara-a4-sheet,
-    .daftar-hadir-a4-sheet {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
-      border-color: #0f172a;
-    }
-    #printArea table th,
-    .daftar-hadir-table th {
-      background-color: #f1f5f9 !important;
-      color: #0f172a !important;
-    }
-    #printArea table td,
-    .daftar-hadir-table td {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
-    }
-
-    /* Keep explicit status/alert badges & images readable */
-    .exam-timer-box,
-    #cheatAlertToast,
-    .btn-danger,
-    .btn-primary,
-    .btn-success,
-    .btn-warning {
-      color: #ffffff;
-    }
-    img,
-    .q-image-preview,
-    .login-logo,
-    .topbar-logo-2,
-    #sidebarLogo1,
-    #studentTopLogo {
-      filter: none !important;
-    }
 
     /* ================= KOTAK MENU CETAK (COMPACT TILES) ================= */
     .print-menu-tiles-grid {
@@ -1442,151 +1328,6 @@
     .print-menu-panels > .print-menu-panel > .card {
       margin-bottom: 14px;
     }
-  
-    /* ================= SPLIT LOGIN KIRI (CUSTOM) & KANAN (TETAP) ================= */
-    .login-wrapper {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%) !important;
-      padding: 24px;
-    }
-    .login-split-shell {
-      width: 100%;
-      max-width: 1060px;
-      min-height: 580px;
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    .login-visual-pane {
-      padding: 44px 38px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #ffffff;
-      background: linear-gradient(145deg, rgba(6, 78, 59, 0.35) 0%, rgba(4, 120, 87, 0.18) 100%);
-      position: relative;
-    }
-    .login-visual-default {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
-    .login-visual-mock {
-      width: 240px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #0f172a;
-      border-radius: 16px;
-      padding: 18px 20px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22);
-      border: 2px solid rgba(255, 255, 255, 0.65);
-    }
-    .login-visual-mock-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .login-visual-dots {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .login-visual-dots span {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 2px solid var(--primary);
-      display: block;
-    }
-    .login-visual-bars {
-      flex: 1;
-      margin-left: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .login-visual-bars i {
-      display: block;
-      height: 7px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      font-style: normal;
-    }
-    .login-visual-bars i:first-child {
-      background: var(--primary);
-      width: 90%;
-    }
-    .login-visual-chip {
-      background: var(--primary-dark);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 7px;
-      letter-spacing: 0.5px;
-    }
-    .login-visual-stand {
-      width: 78px;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.72);
-      margin: 0 auto;
-      border-radius: 0 0 8px 8px;
-    }
-    .login-visual-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #ffffff;
-    }
-    .login-visual-desc {
-      font-size: 14px;
-      line-height: 1.65;
-      color: rgba(255, 255, 255, 0.9);
-      max-width: 390px;
-    }
-    .login-custom-banner-img {
-      width: 100%;
-      max-width: 470px;
-      max-height: 440px;
-      object-fit: contain;
-      border-radius: 16px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
-    }
-    .login-wrapper .login-card {
-      max-width: none;
-      width: 100%;
-      border-radius: 0;
-      box-shadow: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 40px 36px;
-    }
-    @media (max-width: 900px) {
-      .login-split-shell {
-        grid-template-columns: 1fr;
-        max-width: 480px;
-      }
-      .login-visual-pane {
-        padding: 28px 22px;
-      }
-      .login-visual-mock {
-        width: 195px;
-        padding: 14px 16px;
-      }
-      .login-visual-title {
-        font-size: 21px;
-      }
-    }
-
   </style>
 </head>
 <body>
@@ -1616,62 +1357,42 @@
        1. VIEW: HALAMAN LOGIN (GURU & SISWA)
        ===================================================================== -->
   <div id="loginView" class="login-wrapper">
-    <div class="login-split-shell">
-      <div class="login-visual-pane" id="loginLeftVisualPane">
-        <img id="loginCustomLeftImage" class="login-custom-banner-img hidden" alt="Gambar Kustom Login">
-        <div id="loginDefaultVisual" class="login-visual-default">
-          <div>
-            <div class="login-visual-mock">
-              <div class="login-visual-mock-top">
-                <div style="display:flex; align-items:center; width:100%;">
-                  <div class="login-visual-dots">
-                    <span></span>
-                    <span></span>
-                  </div>
-                  <div class="login-visual-bars">
-                    <i></i>
-                    <i style="width:72%;"></i>
-                    <i style="width:55%;"></i>
-                  </div>
-                </div>
-                <span class="login-visual-chip">CBT</span>
-              </div>
-            </div>
-            <div class="login-visual-stand"></div>
-          </div>
-          <div class="login-visual-title">SIAP-US MADRASAH</div>
-          <div class="login-visual-desc">Platform Asesmen Berbasis Komputer Modern, Aman, &amp; Terintegrasi untuk Madrasah.</div>
-        </div>
+    <div class="login-shell">
+      <div id="loginLeftPanel" class="login-left-panel">
+        <img id="loginLeftImage" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 250'%3E%3Crect x='75' y='14' width='270' height='162' rx='18' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.45)' stroke-width='3'/%3E%3Crect x='93' y='30' width='234' height='130' rx='12' fill='%23f8fafc'/%3E%3Crect x='113' y='49' width='122' height='13' rx='6.5' fill='%23059669'/%3E%3Crect x='113' y='73' width='194' height='9' rx='4.5' fill='%23cbd5e1'/%3E%3Crect x='113' y='90' width='156' height='9' rx='4.5' fill='%23cbd5e1'/%3E%3Ccircle cx='123' cy='124' r='9' fill='%2310b981'/%3E%3Crect x='142' y='119' width='96' height='10' rx='5' fill='%2364748b'/%3E%3Ccircle cx='123' cy='146' r='9' fill='none' stroke='%2394a3b8' stroke-width='2.5'/%3E%3Crect x='142' y='141' width='112' height='10' rx='5' fill='%2394a3b8'/%3E%3Crect x='250' y='117' width='62' height='34' rx='10' fill='%23047857'/%3E%3Ctext x='281' y='139' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='12' font-weight='700'%3ECBT 6.0%3C/text%3E%3Crect x='168' y='184' width='84' height='13' rx='6.5' fill='rgba(255,255,255,0.72)'/%3E%3C/svg%3E" alt="Ilustrasi Menu Login" class="login-left-illustration">
+        <div id="loginLeftTitle" class="login-left-title">CBT Pro v6.0</div>
+        <div id="loginLeftDesc" class="login-left-desc">Platform Asesmen Berbasis Komputer Modern, Aman, &amp; Terintegrasi untuk SD, SMP, SMA, dan SMK.</div>
       </div>
       <div class="login-card">
-      <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" class="login-logo">
-      <div id="loginSchoolName" class="login-title">SIAP-US MADRASAH</div>
-      <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
+        <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" class="login-logo">
+        <div id="loginSchoolName" class="login-title">SIAP-US MADRASAH</div>
+        <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
 
-      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-        <div class="form-group">
-          <label><i class="fa-solid fa-user"></i> Username Admin/Guru atau NIS Siswa</label>
-          <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username atau NIS" required autocomplete="username">
-        </div>
-        <div class="form-group">
-          <label><i class="fa-solid fa-lock"></i> Password</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
-          <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label><i class="fa-solid fa-user"></i> Username Admin/Guru atau NIS Siswa</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username atau NIS" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
+          </button>
+        </form>
+        <button type="button" class="btn btn-outline btn-block" style="padding:10px; font-size:14px; margin-top:10px; border-color:var(--primary); color:var(--primary);" onclick="openStudentQrScanner()">
+          <i class="fa-solid fa-qrcode"></i> Login dengan QR Siswa
         </button>
-      </form>
-      <button type="button" class="btn btn-outline btn-block" style="padding:10px; font-size:14px; margin-top:10px; border-color:var(--primary); color:var(--primary);" onclick="openStudentQrScanner()">
-        <i class="fa-solid fa-qrcode"></i> Login dengan QR Siswa
-      </button>
-      <div style="margin-top:12px; text-align:center;">
-        <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
-          <i class="fa-solid fa-key"></i> Lupa Password Admin?
-        </button>
-      </div>
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
+            <i class="fa-solid fa-key"></i> Lupa Password Admin?
+          </button>
+        </div>
 
-      <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
-        Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
+        <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
+        </div>
       </div>
     </div>
   </div>
@@ -1934,23 +1655,23 @@
                   <input type="file" id="setLetterheadFileInput" class="form-control" accept="image/*">
                 </div>
               </div>
-              <div class="form-group">
-                <label>Unggah Logo Baru dari Komputer (PNG/JPG - Tersimpan Otomatis ke Supabase Storage)</label>
-                <input type="file" id="setLogoFileInput" class="form-control" accept="image/*">
-              <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border); margin-top:14px;">
-                <label for="setLoginLeftImageFileInput" style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                  <i class="fa-solid fa-image"></i> Upload Gambar Samping Kiri Menu Login (Custom)
+              <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border);">
+                <label for="loginLeftImageFileInput" style="display:flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-image"></i> Upload / Ganti Gambar Sebelah Kiri Menu Login
                 </label>
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                  <input type="file" id="setLoginLeftImageFileInput" class="form-control" accept="image/*" onchange="handleLoginLeftImageUpload(event)" style="flex:1; min-width:220px;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <input type="file" id="loginLeftImageFileInput" class="form-control" accept="image/*" onchange="handleLoginLeftImageUpload(event)" style="flex:1; min-width:220px;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="resetLoginLeftImage()">
-                    <i class="fa-solid fa-rotate-left"></i> Reset Default
+                    <i class="fa-solid fa-rotate-left"></i> Reset ke Default CBT Pro v6.0
                   </button>
                 </div>
                 <small style="color:var(--text-muted); display:block; margin-top:6px;">
-                  Gambar ini tampil di sebelah kiri menu login. Sebelum di-upload, tampilan kiri tetap memakai ilustrasi default seperti contoh.
+                  Khusus tampil di sisi kiri halaman login. Sebelum di-custom, tampil ilustrasi default CBT Pro v6.0.
                 </small>
               </div>
+              <div class="form-group">
+                <label>Unggah Logo Baru dari Komputer (PNG/JPG - Tersimpan Otomatis ke Supabase Storage)</label>
+                <input type="file" id="setLogoFileInput" class="form-control" accept="image/*">
               </div>
               <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border);">
                 <label for="sidebarLogoFileInput" style="display:flex; align-items:center; gap:6px;">
@@ -3937,8 +3658,80 @@
       } catch (e) {}
     });
 
+
+    const LOGIN_LEFT_IMAGE_STORAGE_KEY = 'CBT_PRO_LOGIN_LEFT_IMAGE';
+    const DEFAULT_LOGIN_LEFT_IMAGE = document.getElementById('loginLeftImage') ? document.getElementById('loginLeftImage').getAttribute('src') : '';
+
+    function applySavedLoginLeftImage() {
+      const imgEl = document.getElementById('loginLeftImage');
+      if (!imgEl) return;
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverImg = (cfg && cfg.loginLeftImg) ? cfg.loginLeftImg : '';
+      let localImg = '';
+      try { localImg = localStorage.getItem(LOGIN_LEFT_IMAGE_STORAGE_KEY) || ''; } catch (e) {}
+      const effectiveImg = serverImg || localImg || imgEl.dataset.defaultSrc || imgEl.getAttribute('src');
+      if (!imgEl.dataset.defaultSrc) imgEl.dataset.defaultSrc = imgEl.getAttribute('src');
+      if (effectiveImg) imgEl.src = effectiveImg;
+    }
+
+    async function handleLoginLeftImageUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (PNG, JPG, WEBP, SVG) untuk menu login.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      try {
+        showLoading('Mengunggah gambar menu login...');
+        const fileData = await readFileAsBase64(file);
+        let uploadedUrl = '';
+        try {
+          uploadedUrl = await uploadBase64ToSupabase(fileData.base64, fileData.mimeType || 'image/png', 'login_left_');
+        } catch (e) {
+          uploadedUrl = 'data:' + (fileData.mimeType || 'image/png') + ';base64,' + fileData.base64;
+        }
+        try {
+          const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+          cfg.loginLeftImg = uploadedUrl;
+          if (STATE.token && typeof persistV51Config === 'function') {
+            await persistV51Config(cfg, null);
+          }
+        } catch (e) {}
+        try { localStorage.setItem(LOGIN_LEFT_IMAGE_STORAGE_KEY, uploadedUrl); } catch (e) {}
+        const imgEl = document.getElementById('loginLeftImage');
+        if (imgEl) imgEl.src = uploadedUrl;
+        hideLoading();
+        showToast('Gambar sebelah kiri menu login berhasil diperbarui!', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mengunggah gambar login: ' + (err && err.message ? err.message : String(err)), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function resetLoginLeftImage() {
+      try {
+        try { localStorage.removeItem(LOGIN_LEFT_IMAGE_STORAGE_KEY); } catch (e) {}
+        try {
+          const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+          delete cfg.loginLeftImg;
+          if (STATE.token && typeof persistV51Config === 'function') {
+            await persistV51Config(cfg, 'Mengembalikan gambar login ke default...');
+          }
+        } catch (e) {}
+        const imgEl = document.getElementById('loginLeftImage');
+        if (imgEl && imgEl.dataset.defaultSrc) imgEl.src = imgEl.dataset.defaultSrc;
+        showToast('Gambar menu login dikembalikan ke default CBT Pro v6.0.', 'success');
+      } catch (err) {
+        showToast('Gagal mereset gambar login.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', applySavedLoginLeftImage);
+
     function applySchoolBranding() {
-      applyLoginLeftVisual();
       const s = STATE.settings || {};
       const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
       const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
@@ -3947,6 +3740,7 @@
       document.getElementById('loginSchoolLogo').src = logo;
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
+      applySavedLoginLeftImage();
 
       const cfgSide = (typeof parseV51Config === 'function') ? parseV51Config() : {};
       const serverSideLogo = (cfgSide && cfgSide.sideLogo) ? cfgSide.sideLogo : '';
@@ -9571,51 +9365,20 @@
   <script>
     (function() {
       const THEME_PALETTES = {
-        hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669', grad: 'linear-gradient(135deg, #064e3b 0%, #047857 52%, #0d9488 100%)' },
-        biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb', grad: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 52%, #0284c7 100%)' },
-        ungu:   { primary: '#7c3aed', dark: '#4c1d95', light: '#ede9fe', secondary: '#8b5cf6', grad: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 52%, #9333ea 100%)' },
-        teal:   { primary: '#0f766e', dark: '#134e4a', light: '#ccfbf1', secondary: '#14b8a6', grad: 'linear-gradient(135deg, #134e4a 0%, #0f766e 52%, #0891b2 100%)' },
-        oranye: { primary: '#ea580c', dark: '#7c2d12', light: '#ffedd5', secondary: '#f97316', grad: 'linear-gradient(135deg, #7c2d12 0%, #ea580c 52%, #d97706 100%)' },
-        merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48', grad: 'linear-gradient(135deg, #881337 0%, #be123c 52%, #dc2626 100%)' }
+        hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669' },
+        biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb' },
+        ungu:   { primary: '#7c3aed', dark: '#5b21b6', light: '#ede9fe', secondary: '#8b5cf6' },
+        teal:   { primary: '#0f766e', dark: '#115e59', light: '#ccfbf1', secondary: '#14b8a6' },
+        oranye: { primary: '#ea580c', dark: '#9a3412', light: '#ffedd5', secondary: '#f97316' },
+        merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48' }
       };
 
-      function syncThemeAccentSurfaces(palette) {
-        const loginWrapper = document.querySelector('.login-wrapper');
-        if (loginWrapper) loginWrapper.style.background = palette.grad;
-
-        const studentBanner = document.querySelector('#studentDashboardView .card[style*="linear-gradient"]');
-        if (studentBanner) studentBanner.style.background = palette.grad;
-
-        const tokenCard = document.querySelector('#monTokenStatusBadge')?.closest('.card');
-        if (tokenCard) {
-          const isDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
-          tokenCard.style.background = isDark
-            ? `linear-gradient(135deg, ${palette.dark}55, var(--bg-card))`
-            : `linear-gradient(135deg, ${palette.light}, #ffffff)`;
-          tokenCard.style.borderColor = palette.primary;
-        }
-
-        const backupCard = document.querySelector('#tabBackup .card');
-        if (backupCard) {
-          const isDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
-          backupCard.style.background = isDark
-            ? `linear-gradient(135deg, var(--surface-subtle), ${palette.dark}44)`
-            : `linear-gradient(135deg, #f8fafc, ${palette.light})`;
-          backupCard.style.borderColor = palette.primary;
-        }
-
-        let metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (!metaTheme) {
-          metaTheme = document.createElement('meta');
-          metaTheme.name = 'theme-color';
-          document.head.appendChild(metaTheme);
-        }
-        metaTheme.content = document.documentElement.getAttribute('data-theme-mode') === 'dark' ? '#0b1120' : palette.dark;
-      }
-
-      window.toggleThemePanel = function() {
+      window.toggleThemePanel = function(forceState) {
         const panel = document.getElementById('themePanel');
-        if (panel) {
+        if (!panel) return;
+        if (typeof forceState === 'boolean') {
+          panel.classList.toggle('hidden', !forceState);
+        } else {
           panel.classList.toggle('hidden');
         }
       };
@@ -9623,7 +9386,6 @@
       window.setThemeColor = function(colorKey) {
         const palette = THEME_PALETTES[colorKey] || THEME_PALETTES.hijau;
         const root = document.documentElement;
-        root.setAttribute('data-theme-color', colorKey);
         root.style.setProperty('--primary', palette.primary);
         root.style.setProperty('--primary-dark', palette.dark);
         root.style.setProperty('--primary-light', palette.light);
@@ -9633,7 +9395,6 @@
         document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-theme-color') === colorKey);
         });
-        syncThemeAccentSurfaces(palette);
       };
 
       window.setThemeMode = function(mode) {
@@ -9645,11 +9406,9 @@
         const darkBtn = document.getElementById('themeModeDark');
         if (lightBtn) lightBtn.classList.toggle('active', finalMode === 'light');
         if (darkBtn) darkBtn.classList.toggle('active', finalMode === 'dark');
-
-        const colorKey = localStorage.getItem('siapus_theme_color') || 'hijau';
-        syncThemeAccentSurfaces(THEME_PALETTES[colorKey] || THEME_PALETTES.hijau);
       };
 
+      // Tutup panel jika klik di luar widget
       document.addEventListener('click', function(e) {
         const widget = document.getElementById('themeSwitcherWidget');
         const panel = document.getElementById('themePanel');
@@ -9658,11 +9417,245 @@
         }
       });
 
+      // Muat preferensi tema tersimpan
       const savedColor = localStorage.getItem('siapus_theme_color') || 'hijau';
       const savedMode = localStorage.getItem('siapus_theme_mode') || 'light';
       window.setThemeColor(savedColor);
       window.setThemeMode(savedMode);
     })();
+  
+    /* ================= TAMBAHAN MENU CETAK: JADWAL, DENAH RUANG, DAFTAR NAMA / RUANG ================= */
+    function _getStudentsForRoom(roomObj) {
+      const allStudents = (STATE.master && STATE.master.students) ? STATE.master.students : [];
+      if (!roomObj) return allStudents.slice().sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+      const allowedClasses = roomObj.ClassIDs ? String(roomObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      const excludedIds = roomObj.ExcludedStudentIDs ? String(roomObj.ExcludedStudentIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      return allStudents.filter(st => {
+        if (allowedClasses.length > 0 && !allowedClasses.includes(String(st.ClassID))) return false;
+        if (excludedIds.includes(String(st.StudentID))) return false;
+        return true;
+      }).sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+    }
+
+    function _renderPrintSignBlock() {
+      const chk = document.getElementById('printIncludePrincipalSign');
+      if (!chk || !chk.checked) return '';
+      const s = STATE.settings || {};
+      const city = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : '') || s.SCHOOL_CITY || '';
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      return `
+        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:12px; page-break-inside:avoid;">
+          <div style="text-align:center; width:240px;">
+            <div>${city ? escapeHtml(city) + ', ' : ''}${escapeHtml(dateStr)}</div>
+            <div>Mengetahui, Kepala Madrasah</div>
+            <div style="height:56px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateExamSchedulePreview() {
+      const clsFilter = document.getElementById('printSchedClassSelect') ? document.getElementById('printSchedClassSelect').value : '';
+      const noteText = document.getElementById('printSchedNote') ? document.getElementById('printSchedNote').value.trim() : '';
+      const clsMap = {};
+      (STATE.master.classes || []).forEach(c => { clsMap[String(c.ClassID)] = c.ClassName; });
+
+      let exams = (STATE.master.exams || []).slice();
+      if (clsFilter) {
+        exams = exams.filter(ex => {
+          const cids = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+          return cids.length === 0 || cids.includes(String(clsFilter));
+        });
+      }
+      exams.sort((a, b) => {
+        const d = String(a.ExamDate || '').localeCompare(String(b.ExamDate || ''));
+        return d !== 0 ? d : String(a.StartTime || '').localeCompare(String(b.StartTime || ''));
+      });
+
+      const s = STATE.settings || {};
+      const tz = s.TIMEZONE || 'WIB';
+      const clsLabel = clsFilter ? (clsMap[clsFilter] || clsFilter) : 'Semua Kelas';
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('JADWAL PELAKSANAAN UJIAN')
+        : `<h2 style="text-align:center;">JADWAL PELAKSANAAN UJIAN</h2>`;
+
+      const rowsHtml = exams.length === 0
+        ? '<tr><td colspan="7" style="text-align:center; padding:14px;">Belum ada jadwal ujian.</td></tr>'
+        : exams.map((ex, i) => {
+            const cNames = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean).map(id => clsMap[id] || id).join(', ') || 'Semua Kelas';
+            return `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.ExamDate || '-')}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(ex.StartTime || '-')} - ${escapeHtml(ex.EndTime || '-')} ${escapeHtml(tz)}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.SubjectName || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(cNames)}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(String(ex.DurationMinutes || 60))} Menit</td>
+              </tr>
+            `;
+          }).join('');
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Kelas:</strong> ${escapeHtml(clsLabel)}</div>
+            <div><strong>Tahun Pelajaran:</strong> ${escapeHtml(s.ACADEMIC_YEAR || '-')} (${escapeHtml(s.SEMESTER || '-')})</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:6px; width:95px;">Tanggal</th>
+                <th style="border:1px solid #000; padding:6px; width:130px; text-align:center;">Waktu</th>
+                <th style="border:1px solid #000; padding:6px;">Nama Ujian</th>
+                <th style="border:1px solid #000; padding:6px;">Mata Pelajaran</th>
+                <th style="border:1px solid #000; padding:6px;">Kelas Peserta</th>
+                <th style="border:1px solid #000; padding:6px; width:80px; text-align:center;">Durasi</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${noteText ? `<div style="margin-top:12px; font-size:11.5px;"><strong>Catatan:</strong> ${escapeHtml(noteText)}</div>` : ''}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomFloorPlanPreview() {
+      const roomId = document.getElementById('printFloorRoomSelect') ? document.getElementById('printFloorRoomSelect').value : '';
+      const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('printFloorCols')?.value || '4', 10)));
+      const orderMode = document.getElementById('printFloorOrder') ? document.getElementById('printFloorOrder').value : 'ZIGZAG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+      const roomObj = rooms.find(r => String(r.RoomID) === String(roomId)) || null;
+      const roomTitle = roomObj ? roomObj.RoomName : 'Semua Ruang';
+      const students = _getStudentsForRoom(roomObj);
+
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('DENAH TEMPAT DUDUK RUANG UJIAN')
+        : `<h2 style="text-align:center;">DENAH TEMPAT DUDUK RUANG UJIAN</h2>`;
+
+      const rows = Math.ceil(students.length / cols);
+      let gridCellsHtml = '';
+      if (students.length === 0) {
+        gridCellsHtml = '<div style="text-align:center; padding:24px; border:1px dashed #94a3b8;">Belum ada siswa pada ruang ini.</div>';
+      } else {
+        const seatMatrix = [];
+        for (let r = 0; r < rows; r++) {
+          const rowItems = students.slice(r * cols, (r + 1) * cols);
+          while (rowItems.length < cols) rowItems.push(null);
+          if (orderMode === 'ZIGZAG' && r % 2 === 1) rowItems.reverse();
+          seatMatrix.push(rowItems);
+        }
+        gridCellsHtml = `
+          <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:10px; margin-top:12px;">
+            ${seatMatrix.map((rowItems, rIdx) => rowItems.map((st, cIdx) => {
+              if (!st) {
+                return `<div style="border:1px dashed #cbd5e1; border-radius:6px; padding:10px; min-height:68px; text-align:center; color:#94a3b8; font-size:11px; display:flex; align-items:center; justify-content:center;">Kosong</div>`;
+              }
+              const seatNo = (rIdx * cols) + (orderMode === 'ZIGZAG' && rIdx % 2 === 1 ? (cols - cIdx) : (cIdx + 1));
+              return `
+                <div style="border:1.5px solid #0f172a; border-radius:6px; padding:8px; min-height:68px; background:#fff; page-break-inside:avoid;">
+                  <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:2px;">KURSI #${seatNo}</div>
+                  <div style="font-size:11px; font-weight:700; line-height:1.25;">${escapeHtml(st.FullName)}</div>
+                  <div style="font-size:10px; color:#334155; margin-top:2px;">${escapeHtml(st.NIS || '-')} • ${escapeHtml(st.ClassName || '-')}</div>
+                </div>
+              `;
+            }).join('')).join('')}
+          </div>
+        `;
+      }
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Ruang Ujian:</strong> ${escapeHtml(roomTitle)}</div>
+            <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa | <strong>Urutan:</strong> ${orderMode === 'ZIGZAG' ? 'Zig-Zag' : 'Per Baris'}</div>
+          </div>
+          <div style="border:2px solid #0f172a; background:#f8fafc; text-align:center; font-weight:800; font-size:12px; padding:8px; border-radius:6px; letter-spacing:1px;">
+            MEJA PENGAWAS / PAPAN TULIS
+          </div>
+          ${gridCellsHtml}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomRosterPreview() {
+      const roomId = document.getElementById('printRosterRoomSelect') ? document.getElementById('printRosterRoomSelect').value : '';
+      const customTitle = document.getElementById('printRosterTitle') ? document.getElementById('printRosterTitle').value.trim() : '';
+      const docTitle = customTitle || 'DAFTAR NAMA PESERTA PER RUANG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+
+      let targetRooms = [];
+      if (roomId) {
+        const found = rooms.find(r => String(r.RoomID) === String(roomId));
+        if (found) targetRooms = [found];
+      } else if (rooms.length > 0) {
+        targetRooms = rooms.slice();
+      } else {
+        targetRooms = [{ RoomID: '', RoomName: 'Semua Peserta', ClassIDs: '', ExcludedStudentIDs: '', Capacity: 0 }];
+      }
+
+      const sectionsHtml = targetRooms.map((rm, rIdx) => {
+        const students = _getStudentsForRoom(rm);
+        const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+          ? renderDocumentLetterheadHtml(docTitle)
+          : `<h2 style="text-align:center;">${escapeHtml(docTitle)}</h2>`;
+
+        const rowsHtml = students.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; padding:12px;">Belum ada siswa pada ruang ini.</td></tr>'
+          : students.map((st, i) => `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NISN || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(st.FullName || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
+              </tr>
+            `).join('');
+
+        return `
+          <div style="background:#fff; color:#000; padding:14px; ${rIdx > 0 ? 'page-break-before:always; margin-top:20px; border-top:2px dashed #cbd5e1;' : ''}">
+            ${kopHtml}
+            <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div><strong>Ruang Ujian:</strong> ${escapeHtml(rm.RoomName)}</div>
+              <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa${rm.Capacity ? ' (Kapasitas: ' + rm.Capacity + ')' : ''}</div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
+                  <th style="border:1px solid #000; padding:6px; width:110px;">NIS</th>
+                  <th style="border:1px solid #000; padding:6px; width:120px;">NISN</th>
+                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
+                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            ${_renderPrintSignBlock()}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = sectionsHtml;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
   </script>
 
 
@@ -9675,93 +9668,6 @@
         panel.classList.toggle('hidden', panel.id !== panelId);
       });
     }
-
-    const LOGIN_LEFT_IMG_STORAGE_KEY = 'CBT_PRO_LOGIN_LEFT_IMAGE';
-
-    function getEffectiveLoginLeftImageUrl() {
-      try {
-        const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
-        if (cfg && cfg.loginLeftImg) return cfg.loginLeftImg;
-      } catch (e) {}
-      try {
-        return localStorage.getItem(LOGIN_LEFT_IMG_STORAGE_KEY) || '';
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function applyLoginLeftVisual() {
-      const imgEl = document.getElementById('loginCustomLeftImage');
-      const defEl = document.getElementById('loginDefaultVisual');
-      if (!imgEl || !defEl) return;
-      const url = getEffectiveLoginLeftImageUrl();
-      if (url) {
-        imgEl.src = url;
-        imgEl.classList.remove('hidden');
-        defEl.classList.add('hidden');
-      } else {
-        imgEl.removeAttribute('src');
-        imgEl.classList.add('hidden');
-        defEl.classList.remove('hidden');
-      }
-    }
-
-    async function handleLoginLeftImageUpload(event) {
-      const file = event && event.target && event.target.files ? event.target.files[0] : null;
-      if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) {
-        showToast('Pilih file gambar (PNG, JPG, WEBP) untuk gambar menu login.', 'warning');
-        event.target.value = '';
-        return;
-      }
-      try {
-        showLoading('Mengunggah gambar menu login...');
-        const fileData = await readFileAsBase64(file);
-        let uploadedUrl = '';
-        try {
-          uploadedUrl = await uploadBase64ToSupabase(fileData.base64, fileData.mimeType || 'image/png', 'login_left_');
-        } catch (e) {
-          uploadedUrl = 'data:' + (fileData.mimeType || 'image/png') + ';base64,' + fileData.base64;
-        }
-        try {
-          const cfg = parseV51Config();
-          cfg.loginLeftImg = uploadedUrl;
-          await persistV51Config(cfg, null);
-        } catch (e) {}
-        try { localStorage.setItem(LOGIN_LEFT_IMG_STORAGE_KEY, uploadedUrl); } catch (e) {}
-        applyLoginLeftVisual();
-        hideLoading();
-        showToast('Gambar sebelah kiri menu login berhasil diperbarui!', 'success');
-      } catch (err) {
-        hideLoading();
-        showToast('Gagal mengunggah gambar login: ' + ((err && err.message) ? err.message : String(err)), 'error');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    async function resetLoginLeftImage() {
-      try {
-        showLoading('Mengembalikan tampilan kiri login ke default...');
-        try { localStorage.removeItem(LOGIN_LEFT_IMG_STORAGE_KEY); } catch (e) {}
-        try {
-          const cfg = parseV51Config();
-          delete cfg.loginLeftImg;
-          await persistV51Config(cfg, null);
-        } catch (e) {}
-        const inp = document.getElementById('setLoginLeftImageFileInput');
-        if (inp) inp.value = '';
-        applyLoginLeftVisual();
-        hideLoading();
-        showToast('Gambar kiri login dikembalikan ke tampilan default.', 'success');
-      } catch (err) {
-        hideLoading();
-        showToast('Gagal mereset gambar login.', 'error');
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', applyLoginLeftVisual);
-
   </script>
 </body>
 </html>
