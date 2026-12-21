@@ -1340,6 +1340,9 @@
         <button class="nav-btn" data-tab="tabSettings" onclick="switchTeacherTab('tabSettings')">
           <i class="fa-solid fa-school"></i> Identitas Madrasah
         </button>
+        <button class="nav-btn" data-tab="tabBackup" onclick="switchTeacherTab('tabBackup')">
+          <i class="fa-solid fa-database"></i> Backup &amp; Restore
+        </button>
 
         <div class="nav-section-label">Data Master</div>
         <button class="nav-btn" data-tab="tabTeachers" onclick="switchTeacherTab('tabTeachers')">
@@ -1586,8 +1589,18 @@
               </div>
             </form>
           </div>
+        </section>
+
+        <!-- ==================== TAB BACKUP & RESTORE ==================== -->
+        <section id="tabBackup" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Backup &amp; Restore Database</h1>
+              <p>Ekspor dan pulihkan seluruh data aplikasi dalam format JSON Universal v5.2.</p>
+            </div>
+          </div>
           <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
-          <div class="card" style="margin-top:20px; border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
+          <div class="card" style="border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
             <div class="card-header">
               <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
             </div>
@@ -3687,7 +3700,7 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
-        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
+        const adminOnlyTabs = ['tabSettings', 'tabBackup', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
           if (isProctor) {
