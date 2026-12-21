@@ -1531,17 +1531,19 @@
       align-items: center;
       gap: 6px;
     }
+    #runnerCameraBadge {
+      display: none !important;
+    }
     #studentLiveCamPreviewBox {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      width: 156px;
-      background: #0f172a;
-      border: 2px solid #22c55e;
-      border-radius: 10px;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
-      z-index: 950;
+      z-index: -1;
     }
     #studentLiveCamPreviewBox .cam-preview-label {
       background: rgba(15, 23, 42, 0.88);
@@ -2786,7 +2788,7 @@
 
             <div id="monitoringCameraPanel" class="hidden">
               <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
-                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>10 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
+                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>30 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
               </div>
               <div id="liveSnapshotGrid" class="live-snap-grid">
                 <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>
@@ -3039,9 +3041,6 @@
         <div id="runnerStudentIdentity" style="font-size:12px; color:#a7f3d0;">Peserta: -</div>
       </div>
       <div style="display:flex; align-items:center; gap:14px;">
-        <div id="runnerCameraBadge" class="hidden">
-          <span class="live-dot"></span> Kamera Aktif
-        </div>
         <div id="cheatWarningBadge" class="hidden" style="font-size:12px; background:#fef3c7; color:#92400e; font-weight:700; padding:6px 12px; border-radius:8px;">
           <i class="fa-solid fa-triangle-exclamation"></i> Peringatan Pindah Tab: <span id="cheatBadgeCount">0</span>x
         </div>
@@ -9913,7 +9912,7 @@
   </script>
 
   <div id="studentLiveCamPreviewBox" class="hidden">
-    <div class="cam-preview-label"><span class="live-dot"></span> Live Kamera</div>
+    <div class="cam-preview-label"><span class="live-dot"></span> Live Kamera (10s)</div>
     <video id="studentLiveCamVideo" autoplay playsinline muted></video>
   </div>
   <canvas id="studentLiveCamCanvas" width="320" height="240" class="hidden"></canvas>
@@ -9951,7 +9950,7 @@
         }
         const previewBox = document.getElementById('studentLiveCamPreviewBox');
         if (previewBox) previewBox.classList.remove('hidden');
-        if (badge) badge.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
 
         setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
         _studentCamInterval = setInterval(() => {
@@ -9982,33 +9981,53 @@
       if (badge) badge.classList.add('hidden');
     }
 
+    let _snapshotUploadInFlight = false;
+    let _snapshotSeq = 0;
+
     async function captureAndUploadLiveSnapshot(examId, studentId) {
+      if (_snapshotUploadInFlight) return;
       if (!_studentCamStream || !examId || !studentId) return;
       const video = document.getElementById('studentLiveCamVideo');
       const canvas = document.getElementById('studentLiveCamCanvas');
-      if (!video || !canvas || video.readyState < 2) return;
-      const ctx = canvas.getContext('2d');
-      canvas.width = 320;
-      canvas.height = 240;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (!video || !canvas) return;
+      if (video.paused || video.ended) {
+        await video.play().catch(() => {});
+      }
+      if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+      _snapshotUploadInFlight = true;
       try {
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.65));
+        const ctx = canvas.getContext('2d', { willReadFrequently: false });
+        canvas.width = 320;
+        canvas.height = 240;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.68));
         if (!blob) return;
+
         const cfg = getSupabaseConfig();
         const safeExam = String(examId).replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeStu = String(studentId).replace(/[^a-zA-Z0-9_-]/g, '_');
         const fname = `live_snap_${safeExam}_${safeStu}.jpg`;
+        _snapshotSeq += 1;
+
         await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
           method: 'POST',
           headers: {
             'apikey': cfg.key,
             'Authorization': `Bearer ${cfg.key}`,
             'Content-Type': 'image/jpeg',
-            'x-upsert': 'true'
+            'x-upsert': 'true',
+            'cache-control': 'no-cache, no-store, must-revalidate, max-age=0',
+            'x-snapshot-seq': String(_snapshotSeq)
           },
           body: blob
         });
       } catch (e) {}
+      finally {
+        _snapshotUploadInFlight = false;
+      }
     }
 
     function switchMonitoringSubTab(mode) {
@@ -10060,7 +10079,7 @@
       grid.innerHTML = list.map(m => {
         const safeExam = String(m.ExamID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeStu = String(m.StudentID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}`;
+        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}&s=${_snapshotSeq}&r=${Math.random().toString(36).slice(2,8)}`;
         const statusColor = m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow';
         return `
           <div class="live-snap-card">
