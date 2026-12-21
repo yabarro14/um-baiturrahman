@@ -1536,14 +1536,15 @@
     }
     #studentLiveCamPreviewBox {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 2px;
-      height: 2px;
-      opacity: 0.01;
-      pointer-events: none;
+      bottom: 16px;
+      right: 16px;
+      width: 190px;
+      border-radius: 12px;
       overflow: hidden;
-      z-index: -1;
+      border: 2px solid #16a34a;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+      background: #0f172a;
+      z-index: 9990;
     }
     #studentLiveCamPreviewBox .cam-preview-label {
       background: rgba(15, 23, 42, 0.88);
@@ -9958,7 +9959,7 @@
         setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
         _studentCamInterval = setInterval(() => {
           captureAndUploadLiveSnapshot(examId, studentId);
-        }, 10000);
+        }, 30000);
       } catch (err) {
         if (badge) badge.classList.add('hidden');
         if (typeof showToast === 'function') {
@@ -10046,7 +10047,7 @@
             return;
           }
           renderLiveSnapshotGrid(false);
-        }, 10000);
+        }, 30000);
       }
     }
 
