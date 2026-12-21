@@ -2530,6 +2530,65 @@
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
               </button>
             </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-calendar-days" style="color:var(--primary);"></i> Cetak Jadwal Ujian</div>
+              <div class="form-group">
+                <label>Filter Kelas (Opsional)</label>
+                <select id="printSchedClassSelect" class="form-control">
+                  <option value="">-- Semua Kelas --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Judul / Keterangan Tambahan (Opsional)</label>
+                <input type="text" id="printSchedNote" class="form-control" placeholder="Contoh: Peserta hadir 15 menit sebelum ujian dimulai.">
+              </div>
+              <button class="btn btn-primary btn-block" onclick="generateExamSchedulePreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Jadwal Ujian
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-table-cells-large" style="color:var(--success);"></i> Cetak Denah Ruang Ujian</div>
+              <div class="form-group">
+                <label>Pilih Ruang Ujian</label>
+                <select id="printFloorRoomSelect" class="form-control">
+                  <option value="">-- Pilih Ruang --</option>
+                </select>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Jumlah Kolom Meja</label>
+                  <input type="number" id="printFloorCols" class="form-control" value="4" min="1" max="10">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Urutan Kursi</label>
+                  <select id="printFloorOrder" class="form-control">
+                    <option value="ZIGZAG">Zig-Zag</option>
+                    <option value="ROW">Per Baris</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-success btn-block" onclick="generateRoomFloorPlanPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Denah Ruang
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-users-rectangle" style="color:var(--warning);"></i> Cetak Daftar Nama / Ruang</div>
+              <div class="form-group">
+                <label>Pilih Ruang Ujian</label>
+                <select id="printRosterRoomSelect" class="form-control">
+                  <option value="">-- Semua Ruang --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Judul Dokumen (Opsional)</label>
+                <input type="text" id="printRosterTitle" class="form-control" placeholder="DAFTAR NAMA PESERTA PER RUANG">
+              </div>
+              <button class="btn btn-warning btn-block" onclick="generateRoomRosterPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Nama / Ruang
+              </button>
+            </div>
           </div>
 
           <div id="printPreviewWrapper" class="card hidden">
@@ -3863,6 +3922,23 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
+
+      const schedCls = document.getElementById('printSchedClassSelect');
+      if (schedCls) schedCls.innerHTML = clsFilter.innerHTML;
+      const cfgRoomsPrint = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+      const roomOptsHtml = cfgRoomsPrint.map(r => `<option value="${escapeHtml(r.RoomID)}">${escapeHtml(r.RoomName)}</option>`).join('');
+      const floorRm = document.getElementById('printFloorRoomSelect');
+      if (floorRm) {
+        const curFr = floorRm.value;
+        floorRm.innerHTML = '<option value="">-- Pilih Ruang --</option>' + roomOptsHtml;
+        if (curFr) floorRm.value = curFr;
+      }
+      const rosterRm = document.getElementById('printRosterRoomSelect');
+      if (rosterRm) {
+        const curRr = rosterRm.value;
+        rosterRm.innerHTML = '<option value="">-- Semua Ruang --</option>' + roomOptsHtml;
+        if (curRr) rosterRm.value = curRr;
+      }
     }
 
     /* ================= PENGATURAN IDENTITAS MADRASAH ================= */
@@ -9178,6 +9254,239 @@
       window.setThemeColor(savedColor);
       window.setThemeMode(savedMode);
     })();
+  
+    /* ================= TAMBAHAN MENU CETAK: JADWAL, DENAH RUANG, DAFTAR NAMA / RUANG ================= */
+    function _getStudentsForRoom(roomObj) {
+      const allStudents = (STATE.master && STATE.master.students) ? STATE.master.students : [];
+      if (!roomObj) return allStudents.slice().sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+      const allowedClasses = roomObj.ClassIDs ? String(roomObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      const excludedIds = roomObj.ExcludedStudentIDs ? String(roomObj.ExcludedStudentIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      return allStudents.filter(st => {
+        if (allowedClasses.length > 0 && !allowedClasses.includes(String(st.ClassID))) return false;
+        if (excludedIds.includes(String(st.StudentID))) return false;
+        return true;
+      }).sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+    }
+
+    function _renderPrintSignBlock() {
+      const chk = document.getElementById('printIncludePrincipalSign');
+      if (!chk || !chk.checked) return '';
+      const s = STATE.settings || {};
+      const city = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : '') || s.SCHOOL_CITY || '';
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      return `
+        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:12px; page-break-inside:avoid;">
+          <div style="text-align:center; width:240px;">
+            <div>${city ? escapeHtml(city) + ', ' : ''}${escapeHtml(dateStr)}</div>
+            <div>Mengetahui, Kepala Madrasah</div>
+            <div style="height:56px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateExamSchedulePreview() {
+      const clsFilter = document.getElementById('printSchedClassSelect') ? document.getElementById('printSchedClassSelect').value : '';
+      const noteText = document.getElementById('printSchedNote') ? document.getElementById('printSchedNote').value.trim() : '';
+      const clsMap = {};
+      (STATE.master.classes || []).forEach(c => { clsMap[String(c.ClassID)] = c.ClassName; });
+
+      let exams = (STATE.master.exams || []).slice();
+      if (clsFilter) {
+        exams = exams.filter(ex => {
+          const cids = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+          return cids.length === 0 || cids.includes(String(clsFilter));
+        });
+      }
+      exams.sort((a, b) => {
+        const d = String(a.ExamDate || '').localeCompare(String(b.ExamDate || ''));
+        return d !== 0 ? d : String(a.StartTime || '').localeCompare(String(b.StartTime || ''));
+      });
+
+      const s = STATE.settings || {};
+      const tz = s.TIMEZONE || 'WIB';
+      const clsLabel = clsFilter ? (clsMap[clsFilter] || clsFilter) : 'Semua Kelas';
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('JADWAL PELAKSANAAN UJIAN')
+        : `<h2 style="text-align:center;">JADWAL PELAKSANAAN UJIAN</h2>`;
+
+      const rowsHtml = exams.length === 0
+        ? '<tr><td colspan="7" style="text-align:center; padding:14px;">Belum ada jadwal ujian.</td></tr>'
+        : exams.map((ex, i) => {
+            const cNames = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean).map(id => clsMap[id] || id).join(', ') || 'Semua Kelas';
+            return `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.ExamDate || '-')}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(ex.StartTime || '-')} - ${escapeHtml(ex.EndTime || '-')} ${escapeHtml(tz)}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.SubjectName || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(cNames)}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(String(ex.DurationMinutes || 60))} Menit</td>
+              </tr>
+            `;
+          }).join('');
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Kelas:</strong> ${escapeHtml(clsLabel)}</div>
+            <div><strong>Tahun Pelajaran:</strong> ${escapeHtml(s.ACADEMIC_YEAR || '-')} (${escapeHtml(s.SEMESTER || '-')})</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:6px; width:95px;">Tanggal</th>
+                <th style="border:1px solid #000; padding:6px; width:130px; text-align:center;">Waktu</th>
+                <th style="border:1px solid #000; padding:6px;">Nama Ujian</th>
+                <th style="border:1px solid #000; padding:6px;">Mata Pelajaran</th>
+                <th style="border:1px solid #000; padding:6px;">Kelas Peserta</th>
+                <th style="border:1px solid #000; padding:6px; width:80px; text-align:center;">Durasi</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${noteText ? `<div style="margin-top:12px; font-size:11.5px;"><strong>Catatan:</strong> ${escapeHtml(noteText)}</div>` : ''}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomFloorPlanPreview() {
+      const roomId = document.getElementById('printFloorRoomSelect') ? document.getElementById('printFloorRoomSelect').value : '';
+      const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('printFloorCols')?.value || '4', 10)));
+      const orderMode = document.getElementById('printFloorOrder') ? document.getElementById('printFloorOrder').value : 'ZIGZAG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+      const roomObj = rooms.find(r => String(r.RoomID) === String(roomId)) || null;
+      const roomTitle = roomObj ? roomObj.RoomName : 'Semua Ruang';
+      const students = _getStudentsForRoom(roomObj);
+
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('DENAH TEMPAT DUDUK RUANG UJIAN')
+        : `<h2 style="text-align:center;">DENAH TEMPAT DUDUK RUANG UJIAN</h2>`;
+
+      const rows = Math.ceil(students.length / cols);
+      let gridCellsHtml = '';
+      if (students.length === 0) {
+        gridCellsHtml = '<div style="text-align:center; padding:24px; border:1px dashed #94a3b8;">Belum ada siswa pada ruang ini.</div>';
+      } else {
+        const seatMatrix = [];
+        for (let r = 0; r < rows; r++) {
+          const rowItems = students.slice(r * cols, (r + 1) * cols);
+          while (rowItems.length < cols) rowItems.push(null);
+          if (orderMode === 'ZIGZAG' && r % 2 === 1) rowItems.reverse();
+          seatMatrix.push(rowItems);
+        }
+        gridCellsHtml = `
+          <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:10px; margin-top:12px;">
+            ${seatMatrix.map((rowItems, rIdx) => rowItems.map((st, cIdx) => {
+              if (!st) {
+                return `<div style="border:1px dashed #cbd5e1; border-radius:6px; padding:10px; min-height:68px; text-align:center; color:#94a3b8; font-size:11px; display:flex; align-items:center; justify-content:center;">Kosong</div>`;
+              }
+              const seatNo = (rIdx * cols) + (orderMode === 'ZIGZAG' && rIdx % 2 === 1 ? (cols - cIdx) : (cIdx + 1));
+              return `
+                <div style="border:1.5px solid #0f172a; border-radius:6px; padding:8px; min-height:68px; background:#fff; page-break-inside:avoid;">
+                  <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:2px;">KURSI #${seatNo}</div>
+                  <div style="font-size:11px; font-weight:700; line-height:1.25;">${escapeHtml(st.FullName)}</div>
+                  <div style="font-size:10px; color:#334155; margin-top:2px;">${escapeHtml(st.NIS || '-')} • ${escapeHtml(st.ClassName || '-')}</div>
+                </div>
+              `;
+            }).join('')).join('')}
+          </div>
+        `;
+      }
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Ruang Ujian:</strong> ${escapeHtml(roomTitle)}</div>
+            <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa | <strong>Urutan:</strong> ${orderMode === 'ZIGZAG' ? 'Zig-Zag' : 'Per Baris'}</div>
+          </div>
+          <div style="border:2px solid #0f172a; background:#f8fafc; text-align:center; font-weight:800; font-size:12px; padding:8px; border-radius:6px; letter-spacing:1px;">
+            MEJA PENGAWAS / PAPAN TULIS
+          </div>
+          ${gridCellsHtml}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomRosterPreview() {
+      const roomId = document.getElementById('printRosterRoomSelect') ? document.getElementById('printRosterRoomSelect').value : '';
+      const customTitle = document.getElementById('printRosterTitle') ? document.getElementById('printRosterTitle').value.trim() : '';
+      const docTitle = customTitle || 'DAFTAR NAMA PESERTA PER RUANG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+
+      let targetRooms = [];
+      if (roomId) {
+        const found = rooms.find(r => String(r.RoomID) === String(roomId));
+        if (found) targetRooms = [found];
+      } else if (rooms.length > 0) {
+        targetRooms = rooms.slice();
+      } else {
+        targetRooms = [{ RoomID: '', RoomName: 'Semua Peserta', ClassIDs: '', ExcludedStudentIDs: '', Capacity: 0 }];
+      }
+
+      const sectionsHtml = targetRooms.map((rm, rIdx) => {
+        const students = _getStudentsForRoom(rm);
+        const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+          ? renderDocumentLetterheadHtml(docTitle)
+          : `<h2 style="text-align:center;">${escapeHtml(docTitle)}</h2>`;
+
+        const rowsHtml = students.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; padding:12px;">Belum ada siswa pada ruang ini.</td></tr>'
+          : students.map((st, i) => `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NISN || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(st.FullName || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
+              </tr>
+            `).join('');
+
+        return `
+          <div style="background:#fff; color:#000; padding:14px; ${rIdx > 0 ? 'page-break-before:always; margin-top:20px; border-top:2px dashed #cbd5e1;' : ''}">
+            ${kopHtml}
+            <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div><strong>Ruang Ujian:</strong> ${escapeHtml(rm.RoomName)}</div>
+              <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa${rm.Capacity ? ' (Kapasitas: ' + rm.Capacity + ')' : ''}</div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
+                  <th style="border:1px solid #000; padding:6px; width:110px;">NIS</th>
+                  <th style="border:1px solid #000; padding:6px; width:120px;">NISN</th>
+                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
+                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            ${_renderPrintSignBlock()}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = sectionsHtml;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
   </script>
 
 </body>
