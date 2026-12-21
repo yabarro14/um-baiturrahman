@@ -8232,17 +8232,46 @@
       const searchEl = document.getElementById(isExam ? 'examStuSearch' : 'roomStuSearch');
       if (!wrapper || !box) return;
 
-      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value));
+      const checkedClsInputs = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked'));
+      const selectedCls = checkedClsInputs.map(el => String(el.value || '').trim()).filter(Boolean);
       if (selectedCls.length === 0) {
         wrapper.classList.add('hidden');
         return;
       }
       wrapper.classList.remove('hidden');
-      const exclSet = isExam ? (window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet || new Set());
+
+      const selectedClsSet = new Set(selectedCls.map(v => v.toLowerCase()));
+      const selectedClsNames = new Set(
+        (STATE.master.classes || [])
+          .filter(c => selectedClsSet.has(String(c.ClassID || '').trim().toLowerCase()))
+          .map(c => String(c.ClassName || '').trim().toLowerCase())
+      );
+
+      const exclSet = isExam
+        ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set())
+        : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const allStus = (STATE.master.students || []).filter(s => selectedCls.includes(String(s.ClassID)));
-      const visibleStus = allStus.filter(s => !q || String(s.FullName).toLowerCase().includes(q) || String(s.NIS).toLowerCase().includes(q) || String(s.ClassName).toLowerCase().includes(q));
-      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID))).length;
+
+      const studentsSource = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
+        ? STATE.master.students
+        : (Array.isArray(window._allStudentsCache) ? window._allStudentsCache : []);
+      if (studentsSource.length > 0) window._allStudentsCache = studentsSource;
+
+      const allStus = studentsSource.filter(s => {
+        const sid = String(s.ClassID || s.class_id || '').trim().toLowerCase();
+        const sname = String(s.ClassName || s.class_name || '').trim().toLowerCase();
+        return (sid && selectedClsSet.has(sid)) || (sname && selectedClsNames.has(sname));
+      });
+
+      const visibleStus = allStus.filter(s => {
+        if (!q) return true;
+        const fullName = String(s.FullName || s.full_name || '').toLowerCase();
+        const nis = String(s.NIS || s.nis || '').toLowerCase();
+        const clsName = String(s.ClassName || s.class_name || '').toLowerCase();
+        return fullName.includes(q) || nis.includes(q) || clsName.includes(q);
+      });
+
+      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID || s.student_id || s.NIS || ''))).length;
       if (countEl) countEl.textContent = activeCnt + ' / ' + allStus.length;
 
       if (visibleStus.length === 0) {
@@ -8250,10 +8279,13 @@
         return;
       }
       box.innerHTML = visibleStus.map(s => {
-        const checked = !exclSet.has(String(s.StudentID));
+        const stuId = String(s.StudentID || s.student_id || s.NIS || '');
+        const stuName = String(s.FullName || s.full_name || s.NIS || '-');
+        const stuClass = String(s.ClassName || s.class_name || '');
+        const checked = !exclSet.has(stuId);
         return `<label style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer;">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(s.StudentID)}', this.checked)">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(s.FullName)} (${escapeHtml(s.ClassName)})">${escapeHtml(s.FullName)} <small style="color:var(--text-muted);">(${escapeHtml(s.ClassName)})</small></span>
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(stuId)}', this.checked)">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(stuName)} (${escapeHtml(stuClass)})">${escapeHtml(stuName)} <small style="color:var(--text-muted);">(${escapeHtml(stuClass)})</small></span>
         </label>`;
       }).join('');
     }
