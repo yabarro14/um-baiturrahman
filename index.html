@@ -1536,28 +1536,24 @@
     }
     #studentLiveCamPreviewBox {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 2px;
-      height: 2px;
-      opacity: 0.01;
-      pointer-events: none;
+      bottom: 16px;
+      right: 16px;
+      width: 164px;
+      height: 123px;
+      border-radius: 12px;
       overflow: hidden;
-      z-index: -1;
+      border: 2px solid var(--primary);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+      background: #0f172a;
+      z-index: 9995;
+      pointer-events: none;
     }
     #studentLiveCamPreviewBox .cam-preview-label {
-      background: rgba(15, 23, 42, 0.88);
-      color: #dcfce7;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      display: none !important;
     }
     #studentLiveCamPreviewBox video {
       width: 100%;
-      height: 112px;
+      height: 100%;
       object-fit: cover;
       display: block;
       transform: scaleX(-1);
@@ -6886,9 +6882,12 @@
         }
       }
       closeUniversalModal();
-      if (isLiveCamEnabledForExam(examId)) {
+      STATE.examRunner._pendingTokenEntered = Boolean(tokenVal);
+      if (shouldActivateStudentCameraOnExam(examId, hasToken, tokenVal)) {
         const preStuId = (STATE.session && STATE.session.RefID) || (STATE.session && STATE.session.Username) || '';
         startStudentLiveCameraSnapshot(examId, preStuId);
+      } else {
+        stopStudentLiveCameraSnapshot();
       }
       launchExamSession(examId, tokenVal);
     }
@@ -6940,7 +6939,9 @@
       startExamCountdownTimer();
       renderCurrentExamQuestion();
       renderExamNavGrid();
-      if (isLiveCamEnabledForExam(res.exam.ExamID)) {
+      const tokenEntered = Boolean((examToken && String(examToken).trim()) || STATE.examRunner._pendingTokenEntered);
+      STATE.examRunner._pendingTokenEntered = false;
+      if (shouldActivateStudentCameraOnExam(res.exam.ExamID, false, tokenEntered)) {
         startStudentLiveCameraSnapshot(res.exam.ExamID, res.student.StudentID || (STATE.session && STATE.session.RefID) || res.student.NIS);
       } else {
         stopStudentLiveCameraSnapshot();
@@ -9912,7 +9913,6 @@
   </script>
 
   <div id="studentLiveCamPreviewBox" class="hidden">
-    <div class="cam-preview-label"><span class="live-dot"></span> Live Kamera (10s)</div>
     <video id="studentLiveCamVideo" autoplay playsinline muted></video>
   </div>
   <canvas id="studentLiveCamCanvas" width="320" height="240" class="hidden"></canvas>
@@ -9931,9 +9931,28 @@
       return true;
     }
 
+    function isTokenRequiredForExam(examId) {
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const globalTokenActive = Boolean(cfg && cfg.tok);
+      const ex = (STATE.master && Array.isArray(STATE.master.exams))
+        ? STATE.master.exams.find(e => String(e.ExamID) === String(examId))
+        : (STATE.examRunner && STATE.examRunner.exam && String(STATE.examRunner.exam.ExamID) === String(examId) ? STATE.examRunner.exam : null);
+      const examHasToken = Boolean(ex && String(ex.Token || '').trim() !== '');
+      return globalTokenActive || examHasToken;
+    }
+
+    function shouldActivateStudentCameraOnExam(examId, hasTokenParam, tokenEntered) {
+      if (STATE.examRunner && STATE.examRunner.isPreview) return false;
+      if (!isLiveCamEnabledForExam(examId)) return false;
+      const tokenRequired = Boolean(hasTokenParam) || isTokenRequiredForExam(examId);
+      if (!tokenRequired) return false;
+      return Boolean(tokenEntered);
+    }
+
     async function startStudentLiveCameraSnapshot(examId, studentId) {
       stopStudentLiveCameraSnapshot();
       const badge = document.getElementById('runnerCameraBadge');
+      if (badge) badge.classList.add('hidden');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (typeof showToast === 'function') showToast('Browser tidak mendukung akses kamera.', 'warning');
         return;
@@ -9957,6 +9976,8 @@
           captureAndUploadLiveSnapshot(examId, studentId);
         }, 10000);
       } catch (err) {
+        const previewBox = document.getElementById('studentLiveCamPreviewBox');
+        if (previewBox) previewBox.classList.add('hidden');
         if (badge) badge.classList.add('hidden');
         if (typeof showToast === 'function') {
           showToast('Izin kamera ditolak atau tidak tersedia. Aktifkan kamera untuk pemantauan ujian.', 'warning');
