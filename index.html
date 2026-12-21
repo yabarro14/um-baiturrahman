@@ -1244,6 +1244,49 @@
       border-color: var(--border);
     }
 
+
+    /* ================= KOTAK MENU CETAK (COMPACT TILES) ================= */
+    .print-menu-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .print-menu-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .print-menu-tile:hover {
+      border-color: var(--tile-accent, var(--primary));
+      background: var(--tile-bg, #f8fafc);
+      transform: translateY(-1px);
+    }
+    .print-menu-tile.is-active {
+      border-color: var(--tile-accent, var(--primary));
+      background: var(--tile-bg, var(--primary-light));
+      color: var(--text-main);
+      box-shadow: 0 0 0 3px var(--tile-border, rgba(4, 120, 87, 0.2));
+    }
+    .print-menu-tile-icon {
+      font-size: 18px;
+      color: var(--tile-accent, var(--primary));
+    }
+    .print-menu-panels > .print-menu-panel > .card {
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -2434,8 +2477,8 @@
             </label>
           </div>
 
-          <div class="form-grid no-print">
-            <div class="card">
+          <div class="print-menu-tiles-grid no-print"><button type="button" class="print-menu-tile is-active" data-print-panel="card_kartu" onclick="switchPrintMenuPanel('card_kartu')" style="--tile-accent:var(--primary); --tile-bg:#ecfdf5; --tile-border:#a7f3d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-id-card"></i></span><span class="print-menu-tile-label">Kartu Peserta</span></button><button type="button" class="print-menu-tile" data-print-panel="card_hadir" onclick="switchPrintMenuPanel('card_hadir')" style="--tile-accent:var(--success); --tile-bg:#f0fdf4; --tile-border:#bbf7d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-clipboard-user"></i></span><span class="print-menu-tile-label">Daftar Hadir</span></button><button type="button" class="print-menu-tile" data-print-panel="card_ba" onclick="switchPrintMenuPanel('card_ba')" style="--tile-accent:var(--warning); --tile-bg:#fffbeb; --tile-border:#fde68a;"><span class="print-menu-tile-icon"><i class="fa-solid fa-file-signature"></i></span><span class="print-menu-tile-label">Berita Acara</span></button><button type="button" class="print-menu-tile" data-print-panel="card_jadwal" onclick="switchPrintMenuPanel('card_jadwal')" style="--tile-accent:var(--primary); --tile-bg:#eff6ff; --tile-border:#bfdbfe;"><span class="print-menu-tile-icon"><i class="fa-solid fa-calendar-days"></i></span><span class="print-menu-tile-label">Jadwal Ujian</span></button><button type="button" class="print-menu-tile" data-print-panel="card_denah" onclick="switchPrintMenuPanel('card_denah')" style="--tile-accent:var(--success); --tile-bg:#f0fdf4; --tile-border:#bbf7d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-table-cells-large"></i></span><span class="print-menu-tile-label">Denah Ruang</span></button><button type="button" class="print-menu-tile" data-print-panel="card_daftar" onclick="switchPrintMenuPanel('card_daftar')" style="--tile-accent:var(--warning); --tile-bg:#fffbeb; --tile-border:#fde68a;"><span class="print-menu-tile-icon"><i class="fa-solid fa-users-rectangle"></i></span><span class="print-menu-tile-label">Daftar Nama / Ruang</span></button></div>
+          <div class="print-menu-panels no-print"><div id="card_kartu" class="print-menu-panel"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-id-card" style="color:var(--primary);"></i> Cetak Kartu Peserta Ujian</div>
               <div class="form-group">
                 <label>Pilih Kelas</label>
@@ -2453,9 +2496,7 @@
               <button class="btn btn-primary btn-block" onclick="generateExamCardsPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Kartu Peserta
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_hadir" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-clipboard-user" style="color:var(--success);"></i> Cetak Daftar Hadir Siswa</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
@@ -2492,9 +2533,7 @@
               <button class="btn btn-success btn-block" onclick="generateAttendanceSheetPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Hadir
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_ba" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
@@ -2529,8 +2568,7 @@
               <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
               </button>
-            </div>
-            <div class="card">
+            </div></div><div id="card_jadwal" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-calendar-days" style="color:var(--primary);"></i> Cetak Jadwal Ujian</div>
               <div class="form-group">
                 <label>Filter Kelas (Opsional)</label>
@@ -2545,9 +2583,7 @@
               <button class="btn btn-primary btn-block" onclick="generateExamSchedulePreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Jadwal Ujian
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_denah" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-table-cells-large" style="color:var(--success);"></i> Cetak Denah Ruang Ujian</div>
               <div class="form-group">
                 <label>Pilih Ruang Ujian</label>
@@ -2571,9 +2607,7 @@
               <button class="btn btn-success btn-block" onclick="generateRoomFloorPlanPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Denah Ruang
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_daftar" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-users-rectangle" style="color:var(--warning);"></i> Cetak Daftar Nama / Ruang</div>
               <div class="form-group">
                 <label>Pilih Ruang Ujian</label>
@@ -2588,8 +2622,7 @@
               <button class="btn btn-warning btn-block" onclick="generateRoomRosterPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Nama / Ruang
               </button>
-            </div>
-          </div>
+            </div></div></div>
 
           <div id="printPreviewWrapper" class="card hidden">
             <div class="card-header no-print">
@@ -9489,5 +9522,16 @@
 
   </script>
 
+
+  <script>
+    function switchPrintMenuPanel(panelId) {
+      document.querySelectorAll('.print-menu-tile').forEach(function(btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-print-panel') === panelId);
+      });
+      document.querySelectorAll('.print-menu-panels > .print-menu-panel').forEach(function(panel) {
+        panel.classList.toggle('hidden', panel.id !== panelId);
+      });
+    }
+  </script>
 </body>
 </html>
