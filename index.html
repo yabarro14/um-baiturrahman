@@ -124,6 +124,14 @@
     }
 
     /* ================= HALAMAN LOGIN ================= */
+    .login-logo {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+      border-radius: 14px;
+    }
 
     /* ================= LOGIN SPLIT LAYOUT (TEMA WARNA SINKRON + KOTAK KIRI PENUH RAPI) ================= */
     .login-wrapper {
@@ -136,12 +144,12 @@
     }
     .login-shell {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1120px;
       min-height: calc(100vh - 28px);
       display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.92fr);
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.86fr);
       gap: 14px;
-      padding: 12px;
+      padding: 14px;
       border-radius: 22px;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
@@ -150,10 +158,10 @@
       align-items: stretch;
     }
     .login-left-panel {
-      padding: 6px 8px 12px;
+      padding: 14px 14px 16px;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: flex-start;
       text-align: center;
       color: #ffffff;
@@ -164,35 +172,29 @@
       overflow: hidden;
     }
     .login-left-media-frame {
-      flex: 0 1 auto;
-      width: calc(100% + 4px);
-      margin-left: -2px;
-      margin-right: -2px;
-      min-height: 220px;
-      max-height: 360px;
-      border-radius: 12px;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 290px;
+      border-radius: 14px;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.1);
       display: flex;
-      align-items: flex-start;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: stretch;
     }
     .login-left-illustration {
       width: 100%;
       height: 100%;
-      min-height: 220px;
-      max-height: 360px;
+      min-height: 290px;
+      max-height: none;
       object-fit: cover;
       object-position: center top;
-      transform: scale(0.96) translateY(-4px);
-      transform-origin: center top;
       display: block;
       margin: 0;
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
     }
     .login-left-caption {
-      padding: 8px 8px 2px;
-      margin-top: -4px;
+      padding: 14px 10px 4px;
       flex-shrink: 0;
     }
     .login-left-title {
@@ -221,12 +223,11 @@
     }
     .login-card {
       background: var(--bg-card);
-      width: calc(100% - 6px);
-      margin-left: 6px;
+      width: 100%;
       max-width: none;
       border-radius: 18px;
       box-shadow: var(--shadow-md);
-      padding: 32px 26px 32px 30px;
+      padding: 32px 28px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -257,29 +258,6 @@
     }
 
 
-    .login-logo {
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-      margin: 0 auto 12px;
-      display: block;
-      border-radius: 12px;
-      background: var(--primary-light);
-      padding: 6px;
-      border: 1px solid var(--border);
-    }
-    .login-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-    .login-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 22px;
-    }
-
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
       display: flex;
@@ -299,9 +277,9 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 14px 16px;
+      padding: 8px 8px 6px;
       margin-top: 0;
-      min-height: 76px;
+      min-height: 136px;
       height: auto;
       overflow: hidden;
       display: flex;
@@ -313,15 +291,18 @@
     }
     .sidebar-brand img,
     #sidebarLogo1 {
-      width: 46px;
-      height: 46px;
-      max-width: 46px;
-      min-height: 46px;
-      max-height: 46px;
-      border-radius: 10px;
-      background: #ffffff;
-      padding: 4px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      min-height: 120px;
+      max-height: 220px;
+      border-radius: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
       object-fit: contain;
       display: block;
     }
@@ -1496,9 +1477,12 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri">
+      <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px; padding:12px 14px; min-height:68px; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.12);">
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="SIAP-US" style="width:40px; height:40px; min-height:40px; max-height:40px; max-width:40px; object-fit:contain; border-radius:8px; background:#ffffff; padding:3px; flex-shrink:0;">
+        <div class="sidebar-brand-text" style="line-height:1.15;">
+          <div id="sidebarSchoolName1" style="font-size:15px; font-weight:800; letter-spacing:0.5px; color:#ffffff;">SIAP-US</div>
+          <div id="sidebarAcademicYear1" style="font-size:10.5px; color:#6ee7b7; margin-top:2px;">Sistem Ujian Madrasah</div>
+        </div>
       </div>
 
       <nav class="sidebar-nav">
@@ -3444,10 +3428,13 @@
     const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
     function makeSidebarLogoBackgroundTransparent(imgEl) {
       if (!imgEl) return;
-      imgEl.style.setProperty('width', '46px', 'important');
-      imgEl.style.setProperty('max-width', '46px', 'important');
-      imgEl.style.setProperty('height', '46px', 'important');
-      imgEl.style.setProperty('max-height', '46px', 'important');
+      imgEl.style.setProperty('background', 'transparent', 'important');
+      imgEl.style.setProperty('background-color', 'transparent', 'important');
+      imgEl.style.setProperty('border-radius', '0', 'important');
+      imgEl.style.setProperty('padding', '0', 'important');
+      imgEl.style.setProperty('width', '100%', 'important');
+      imgEl.style.setProperty('max-width', '100%', 'important');
+      imgEl.style.setProperty('height', 'auto', 'important');
       imgEl.style.setProperty('object-fit', 'contain', 'important');
       if (typeof fitSidebarLogoToAvailableSpace === 'function') {
         requestAnimationFrame(fitSidebarLogoToAvailableSpace);
@@ -3564,17 +3551,13 @@
       makeSidebarLogoBackgroundTransparent(sideLogo1);
     }
     function fitSidebarLogoToAvailableSpace() {
-      const sidebar = document.getElementById('teacherSidebar');
-      const brandBox = sidebar ? sidebar.querySelector('.sidebar-brand') : null;
       const logoImg = document.getElementById('sidebarLogo1');
-      if (!sidebar || !brandBox || !logoImg) return;
-      brandBox.style.minHeight = '76px';
-      brandBox.style.padding = '14px 16px';
-      logoImg.style.setProperty('width', '46px', 'important');
-      logoImg.style.setProperty('max-width', '46px', 'important');
-      logoImg.style.setProperty('height', '46px', 'important');
-      logoImg.style.setProperty('min-height', '46px', 'important');
-      logoImg.style.setProperty('max-height', '46px', 'important');
+      if (!logoImg) return;
+      logoImg.style.setProperty('width', '40px', 'important');
+      logoImg.style.setProperty('height', '40px', 'important');
+      logoImg.style.setProperty('min-height', '40px', 'important');
+      logoImg.style.setProperty('max-height', '40px', 'important');
+      logoImg.style.setProperty('max-width', '40px', 'important');
       logoImg.style.setProperty('object-fit', 'contain', 'important');
     }
     window.addEventListener('resize', fitSidebarLogoToAvailableSpace);
@@ -3752,18 +3735,21 @@
         if (serverSideLogo) {
           sideLogo1.dataset.customLogo = '1';
           sideLogo1.src = serverSideLogo;
-          try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO_LEFT', serverSideLogo); } catch (err) {}
-        } else {
-          delete sideLogo1.dataset.customLogo;
-          try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO_LEFT'); } catch (err) {}
+        }
+        sideLogo1.style.setProperty('width', '40px', 'important');
+        sideLogo1.style.setProperty('height', '40px', 'important');
+        sideLogo1.style.setProperty('min-height', '40px', 'important');
+        sideLogo1.style.setProperty('max-height', '40px', 'important');
+        sideLogo1.style.setProperty('max-width', '40px', 'important');
+        sideLogo1.style.setProperty('object-fit', 'contain', 'important'); catch (err) {}
           sideLogo1.src = logo;
         }
         makeSidebarLogoBackgroundTransparent(sideLogo1);
       }
       const sideName1 = document.getElementById('sidebarSchoolName1');
-      if (sideName1) sideName1.textContent = name;
+      if (sideName1) sideName1.textContent = 'SIAP-US';
       const sideYear1 = document.getElementById('sidebarAcademicYear1');
-      if (sideYear1) sideYear1.textContent = tp;
+      if (sideYear1) sideYear1.textContent = 'Sistem Ujian Madrasah';
 
       const topLogo2 = document.getElementById('topbarLogo2');
       if (topLogo2) topLogo2.src = logo;
