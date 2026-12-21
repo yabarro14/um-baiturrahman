@@ -1426,6 +1426,111 @@
     .print-menu-panels > .print-menu-panel > .card {
       margin-bottom: 14px;
     }
+
+    /* ================= LIVE SNAPSHOT KAMERA (V5.2+) ================= */
+    .mon-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mon-subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mon-subtab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(4, 120, 87, 0.25);
+    }
+    .live-snap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .live-snap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .live-snap-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .live-snap-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .live-snap-placeholder {
+      color: #94a3b8;
+      font-size: 12px;
+      text-align: center;
+      padding: 12px;
+    }
+    .live-snap-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .live-snap-info {
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #runnerCameraBadge {
+      font-size: 12px;
+      background: rgba(22, 163, 74, 0.22);
+      color: #dcfce7;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -2289,6 +2394,7 @@
                     <th>Durasi & Soal</th>
                     <th>Token</th>
                     <th>KKM & Publikasi</th>
+                    <th>Live Kamera</th>
                     <th>Status</th>
                     <th style="width:190px;">Aksi</th>
                   </tr>
@@ -2602,6 +2708,15 @@
             </div>
           </div>
 
+          <div class="mon-subtabs">
+            <button type="button" id="btnMonSubTable" class="mon-subtab-btn active" onclick="switchMonitoringSubTab('TABLE')">
+              <i class="fa-solid fa-table-list"></i> Tabel Monitoring
+            </button>
+            <button type="button" id="btnMonSubCamera" class="mon-subtab-btn" onclick="switchMonitoringSubTab('CAMERA')">
+              <i class="fa-solid fa-video"></i> Live Snapshot Kamera
+            </button>
+          </div>
+
           <div class="card">
             <div class="toolbar-filter">
               <select id="monitoringExamSelect" class="form-control" style="min-width:240px;" onchange="loadMonitoringData()">
@@ -2613,24 +2728,39 @@
               <select id="monitoringRoomSelect" class="form-control" style="min-width:190px;" onchange="renderMonitoringTableFiltered()">
                 <option value="">-- Semua Ruang --</option>
               </select>
+              <button type="button" id="btnRefreshLiveSnapshots" class="btn btn-success btn-sm hidden" onclick="renderLiveSnapshotGrid(true)">
+                <i class="fa-solid fa-camera-rotate"></i> Segarkan Snapshot
+              </button>
             </div>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>NIS & Nama Siswa</th>
-                    <th>Kelas</th>
-                    <th>Ujian</th>
-                    <th>Status Ujian</th>
-                    <th>Status Login</th>
-                    <th>Pelanggaran Pindah Tab</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="monitoringTableBody">
-                  <tr><td colspan="7" style="text-align:center; padding:20px;">Klik Muat Ulang Monitoring untuk melihat aktivitas peserta.</td></tr>
-                </tbody>
-              </table>
+
+            <div id="monitoringTablePanel">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>NIS & Nama Siswa</th>
+                      <th>Kelas</th>
+                      <th>Ujian</th>
+                      <th>Status Ujian</th>
+                      <th>Status Login</th>
+                      <th>Pelanggaran Pindah Tab</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monitoringTableBody">
+                    <tr><td colspan="7" style="text-align:center; padding:20px;">Klik Muat Ulang Monitoring untuk melihat aktivitas peserta.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="monitoringCameraPanel" class="hidden">
+              <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
+                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>10 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
+              </div>
+              <div id="liveSnapshotGrid" class="live-snap-grid">
+                <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>
+              </div>
             </div>
           </div>
         </section>
@@ -2879,6 +3009,9 @@
         <div id="runnerStudentIdentity" style="font-size:12px; color:#a7f3d0;">Peserta: -</div>
       </div>
       <div style="display:flex; align-items:center; gap:14px;">
+        <div id="runnerCameraBadge" class="hidden">
+          <span class="live-dot"></span> Kamera Aktif
+        </div>
         <div id="cheatWarningBadge" class="hidden" style="font-size:12px; background:#fef3c7; color:#92400e; font-weight:700; padding:6px 12px; border-radius:8px;">
           <i class="fa-solid fa-triangle-exclamation"></i> Peringatan Pindah Tab: <span id="cheatBadgeCount">0</span>x
         </div>
@@ -5918,7 +6051,7 @@
     function renderExamsTable() {
       const tbody = document.getElementById('examsTableBody');
       if (STATE.master.exams.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Belum ada jadwal ujian.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">Belum ada jadwal ujian.</td></tr>';
         return;
       }
 
@@ -5949,6 +6082,7 @@
               <div>Anti-Curang: <strong>${(parseInt(ex.MaxCheatViolations, 10) || 0) > 0 ? 'Stop ' + ex.MaxCheatViolations + 'x' : 'Peringatan'}</strong></div>
               ${(parseInt(ex.MinSubmitMinutes, 10) || 0) > 0 ? '<div>Min. Selesai: <strong>' + ex.MinSubmitMinutes + ' Menit</strong></div>' : ''}
             </td>
+            <td>${isLiveCamEnabledForExam(ex.ExamID) ? '<span class="badge badge-green"><i class="fa-solid fa-video"></i> Aktif</span>' : '<span class="badge badge-gray">Nonaktif</span>'}</td>
             <td>${renderExamStatusBadge(ex.Status)}</td>
             <td>
               <button class="btn btn-success btn-sm" onclick="launchTeacherExamPreview('EXAM', '${ex.ExamID}')" title="Preview Tampilan Siswa"><i class="fa-solid fa-eye"></i></button>
@@ -6125,6 +6259,9 @@
           <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
             <input type="checkbox" id="mdlExShowDisc" ${String(ex.ShowDiscussion).toUpperCase() === 'TRUE' ? 'checked' : ''}> Izinkan Siswa Melihat Pembahasan
           </label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; color:var(--primary-dark);">
+            <input type="checkbox" id="mdlExLiveCam" ${(examId ? isLiveCamEnabledForExam(examId) : true) ? 'checked' : ''}> Pantau Live Snapshot Kamera (Opsional)
+          </label>
         </div>
       `;
 
@@ -6208,6 +6345,16 @@
 
       const res = await callBackend('saveExam', [STATE.token, payload], 'Menyimpan konfigurasi ujian & snapshot soal...');
       if (res.success) {
+        try {
+          const liveCamOn = Boolean(document.getElementById('mdlExLiveCam') && document.getElementById('mdlExLiveCam').checked);
+          const targetId = examId || (res.exam && res.exam.ExamID) || '';
+          if (targetId) {
+            const cfg = parseV51Config();
+            cfg.examCam = cfg.examCam || {};
+            cfg.examCam[String(targetId)] = liveCamOn ? 1 : 0;
+            await persistV51Config(cfg, null);
+          }
+        } catch (e) {}
         showToast(res.message, 'success');
         closeUniversalModal();
         refreshTeacherData();
@@ -6760,6 +6907,11 @@
       startExamCountdownTimer();
       renderCurrentExamQuestion();
       renderExamNavGrid();
+      if (isLiveCamEnabledForExam(res.exam.ExamID)) {
+        startStudentLiveCameraSnapshot(res.exam.ExamID, res.student.StudentID || (STATE.session && STATE.session.RefID) || res.student.NIS);
+      } else {
+        stopStudentLiveCameraSnapshot();
+      }
     }
 
     function startExamCountdownTimer() {
@@ -7261,6 +7413,7 @@
 
     function deactivateExamSecurityV5() {
       _cheatListenerActive = false;
+      stopStudentLiveCameraSnapshot();
       document.body.classList.remove('exam-focus-mode', 'privacy-blur');
       const ov = document.getElementById('examFsLockOverlay');
       if (ov) ov.classList.add('hidden');
@@ -7693,6 +7846,10 @@
           </td>
         </tr>
       `; }).join('');
+      const camPanel = document.getElementById('monitoringCameraPanel');
+      if (camPanel && !camPanel.classList.contains('hidden')) {
+        renderLiveSnapshotGrid(false);
+      }
     }
 
     function renderRoomsTable() {
@@ -9395,8 +9552,8 @@
         <button type="button" class="theme-swatch-btn" data-theme-color="ungu" onclick="setThemeColor('ungu')">
           <span class="theme-dot" style="background:#7c3aed;"></span> Ungu
         </button>
-        <button type="button" class="theme-swatch-btn" data-theme-color="kuning" onclick="setThemeColor('kuning')">
-          <span class="theme-dot" style="background:#eab308;"></span> Kuning Hangat
+        <button type="button" class="theme-swatch-btn" data-theme-color="teal" onclick="setThemeColor('teal')">
+          <span class="theme-dot" style="background:#0f766e;"></span> Teal
         </button>
         <button type="button" class="theme-swatch-btn" data-theme-color="oranye" onclick="setThemeColor('oranye')">
           <span class="theme-dot" style="background:#ea580c;"></span> Oranye
@@ -9419,7 +9576,7 @@
         hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669' },
         biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb' },
         ungu:   { primary: '#7c3aed', dark: '#5b21b6', light: '#ede9fe', secondary: '#8b5cf6' },
-        kuning: { primary: '#eab308', dark: '#a16207', light: '#fef9c3', secondary: '#facc15' },
+        teal:   { primary: '#0f766e', dark: '#115e59', light: '#ccfbf1', secondary: '#14b8a6' },
         oranye: { primary: '#ea580c', dark: '#9a3412', light: '#ffedd5', secondary: '#f97316' },
         merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48' }
       };
@@ -9718,6 +9875,178 @@
       document.querySelectorAll('.print-menu-panels > .print-menu-panel').forEach(function(panel) {
         panel.classList.toggle('hidden', panel.id !== panelId);
       });
+    }
+  </script>
+
+  <video id="studentLiveCamVideo" autoplay playsinline muted class="hidden"></video>
+  <canvas id="studentLiveCamCanvas" width="320" height="240" class="hidden"></canvas>
+  <script>
+    /* ================= LIVE SNAPSHOT KAMERA ENGINE ================= */
+    let _studentCamStream = null;
+    let _studentCamInterval = null;
+    let _monCamRefreshInterval = null;
+
+    function isLiveCamEnabledForExam(examId) {
+      if (!examId) return true;
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      if (cfg.examCam && Object.prototype.hasOwnProperty.call(cfg.examCam, String(examId))) {
+        return Number(cfg.examCam[String(examId)]) !== 0;
+      }
+      return true;
+    }
+
+    async function startStudentLiveCameraSnapshot(examId, studentId) {
+      stopStudentLiveCameraSnapshot();
+      const badge = document.getElementById('runnerCameraBadge');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (typeof showToast === 'function') showToast('Browser tidak mendukung akses kamera.', 'warning');
+        return;
+      }
+      try {
+        _studentCamStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
+          audio: false
+        });
+        const video = document.getElementById('studentLiveCamVideo');
+        if (video) {
+          video.srcObject = _studentCamStream;
+          await video.play().catch(() => {});
+        }
+        if (badge) badge.classList.remove('hidden');
+
+        setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
+        _studentCamInterval = setInterval(() => {
+          captureAndUploadLiveSnapshot(examId, studentId);
+        }, 10000);
+      } catch (err) {
+        if (badge) badge.classList.add('hidden');
+        if (typeof showToast === 'function') {
+          showToast('Izin kamera ditolak atau tidak tersedia. Aktifkan kamera untuk pemantauan ujian.', 'warning');
+        }
+      }
+    }
+
+    function stopStudentLiveCameraSnapshot() {
+      if (_studentCamInterval) {
+        clearInterval(_studentCamInterval);
+        _studentCamInterval = null;
+      }
+      if (_studentCamStream) {
+        _studentCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        _studentCamStream = null;
+      }
+      const video = document.getElementById('studentLiveCamVideo');
+      if (video) video.srcObject = null;
+      const badge = document.getElementById('runnerCameraBadge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    async function captureAndUploadLiveSnapshot(examId, studentId) {
+      if (!_studentCamStream || !examId || !studentId) return;
+      const video = document.getElementById('studentLiveCamVideo');
+      const canvas = document.getElementById('studentLiveCamCanvas');
+      if (!video || !canvas || video.readyState < 2) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = 320;
+      canvas.height = 240;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      try {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.65));
+        if (!blob) return;
+        const cfg = getSupabaseConfig();
+        const safeExam = String(examId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(studentId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const fname = `live_snap_${safeExam}_${safeStu}.jpg`;
+        await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.key,
+            'Authorization': `Bearer ${cfg.key}`,
+            'Content-Type': 'image/jpeg',
+            'x-upsert': 'true'
+          },
+          body: blob
+        });
+      } catch (e) {}
+    }
+
+    function switchMonitoringSubTab(mode) {
+      const isCam = (mode === 'CAMERA');
+      const btnTbl = document.getElementById('btnMonSubTable');
+      const btnCam = document.getElementById('btnMonSubCamera');
+      const pnlTbl = document.getElementById('monitoringTablePanel');
+      const pnlCam = document.getElementById('monitoringCameraPanel');
+      const btnRef = document.getElementById('btnRefreshLiveSnapshots');
+
+      if (btnTbl) btnTbl.classList.toggle('active', !isCam);
+      if (btnCam) btnCam.classList.toggle('active', isCam);
+      if (pnlTbl) pnlTbl.classList.toggle('hidden', isCam);
+      if (pnlCam) pnlCam.classList.toggle('hidden', !isCam);
+      if (btnRef) btnRef.classList.toggle('hidden', !isCam);
+
+      if (_monCamRefreshInterval) {
+        clearInterval(_monCamRefreshInterval);
+        _monCamRefreshInterval = null;
+      }
+      if (isCam) {
+        renderLiveSnapshotGrid(true);
+        _monCamRefreshInterval = setInterval(() => {
+          const tabMon = document.getElementById('tabMonitoring');
+          if (!tabMon || tabMon.classList.contains('hidden') || !pnlCam || pnlCam.classList.contains('hidden')) {
+            clearInterval(_monCamRefreshInterval);
+            _monCamRefreshInterval = null;
+            return;
+          }
+          renderLiveSnapshotGrid(false);
+        }, 10000);
+      }
+    }
+
+    function renderLiveSnapshotGrid(forceToast) {
+      const grid = document.getElementById('liveSnapshotGrid');
+      if (!grid) return;
+      const list = window._monitoringFilteredCache || window._monitoringCache || [];
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta ujian sesuai filter saat ini.</div>';
+        return;
+      }
+      let cfg;
+      try { cfg = getSupabaseConfig(); } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--danger);">Konfigurasi Supabase Storage belum siap.</div>';
+        return;
+      }
+      const ts = Date.now();
+      grid.innerHTML = list.map(m => {
+        const safeExam = String(m.ExamID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(m.StudentID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}`;
+        const statusColor = m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow';
+        return `
+          <div class="live-snap-card">
+            <div class="live-snap-img-wrap" onclick="window.open('${imgUrl}', '_blank')" title="Klik untuk memperbesar snapshot">
+              <img src="${imgUrl}" alt="Snapshot ${escapeHtml(m.StudentName)}"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="live-snap-placeholder" style="display:none; flex-direction:column; align-items:center; gap:6px;">
+                <i class="fa-solid fa-video-slash" style="font-size:24px; opacity:0.6;"></i>
+                <span>Belum ada snapshot</span>
+              </div>
+              <span class="live-snap-badge"><span class="live-dot"></span> ${escapeHtml(m.Status === 'IN_PROGRESS' ? 'LIVE' : m.Status)}</span>
+            </div>
+            <div class="live-snap-info">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.StudentName)}</div>
+              <div style="color:var(--text-muted); font-size:11px;">NIS: ${escapeHtml(m.NIS)} • ${escapeHtml(m.ClassName)}</div>
+              <div style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.ExamTitle)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span class="badge ${statusColor}">${escapeHtml(m.Status)}</span>
+                ${m.CheatCount > 0 ? `<span class="badge badge-red">${m.CheatCount}x Pelanggaran</span>` : '<span class="badge badge-green">Aman</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (forceToast && typeof showToast === 'function') {
+        showToast('Live Snapshot Kamera diperbarui.', 'info');
+      }
     }
   </script>
 </body>
