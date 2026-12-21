@@ -13,6 +13,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <!-- JSZip untuk Impor/Template Word (.docx) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- QR Code Generator & Scanner khusus Login Siswa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <!-- MathJax 3 untuk Render Math Equation (LaTeX) dari Word & Editor -->
   <script>
     window.MathJax = {
@@ -1288,6 +1291,9 @@
           <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
         </button>
       </form>
+      <button type="button" class="btn btn-outline btn-block" style="padding:10px; font-size:14px; margin-top:10px; border-color:var(--primary); color:var(--primary);" onclick="openStudentQrScanner()">
+        <i class="fa-solid fa-qrcode"></i> Login dengan QR Siswa
+      </button>
       <div style="margin-top:12px; text-align:center;">
         <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
           <i class="fa-solid fa-key"></i> Lupa Password Admin?
@@ -1297,6 +1303,21 @@
       <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
         Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCAN QR LOGIN KHUSUS SISWA -->
+  <div id="studentQrModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#0f172a; border-radius:16px; width:100%; max-width:380px; padding:20px; box-shadow:0 20px 45px rgba(0,0,0,0.3); text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:16px; color:var(--primary);"><i class="fa-solid fa-qrcode"></i> Scan QR Kartu Siswa</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeStudentQrScanner()" style="padding:4px 10px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="studentQrReader" style="width:100%; border-radius:10px; overflow:hidden; background:#0f172a; min-height:240px;"></div>
+      <div id="studentQrStatus" style="margin-top:10px; font-size:12.5px; color:#475569;">Arahkan kamera ke kode QR pada kartu peserta ujian siswa.</div>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:12px;" onclick="closeStudentQrScanner()">Batal</button>
     </div>
   </div>
 
@@ -3546,6 +3567,93 @@
       applySchoolBranding();
       showToast('Selamat datang, ' + STATE.session.FullName + '!', 'success');
       routeByRole();
+    }
+
+    /* ================= LOGIN QR KHUSUS SISWA ================= */
+    let _studentQrScannerInstance = null;
+    let _studentQrProcessing = false;
+
+    function openStudentQrScanner() {
+      const modal = document.getElementById('studentQrModal');
+      const statusEl = document.getElementById('studentQrStatus');
+      if (!modal) return;
+      _studentQrProcessing = false;
+      modal.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = 'Mengaktifkan kamera...';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        if (statusEl) statusEl.textContent = 'Library scanner QR gagal dimuat. Periksa koneksi internet Anda.';
+        return;
+      }
+
+      if (_studentQrScannerInstance) {
+        _studentQrScannerInstance.stop().catch(() => {}).finally(() => {
+          _studentQrScannerInstance = null;
+          _startStudentQrCamera();
+        });
+      } else {
+        _startStudentQrCamera();
+      }
+    }
+
+    function _startStudentQrCamera() {
+      const statusEl = document.getElementById('studentQrStatus');
+      _studentQrScannerInstance = new Html5Qrcode('studentQrReader');
+      _studentQrScannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          if (_studentQrProcessing) return;
+          _studentQrProcessing = true;
+          handleStudentQrDecoded(decodedText);
+        },
+        () => {}
+      ).then(() => {
+        if (statusEl) statusEl.textContent = 'Arahkan kamera ke kode QR pada kartu peserta ujian siswa.';
+      }).catch((err) => {
+        if (statusEl) statusEl.textContent = 'Tidak dapat mengakses kamera: ' + (err && err.message ? err.message : 'Pastikan izin kamera diaktifkan.');
+      });
+    }
+
+    function closeStudentQrScanner() {
+      const modal = document.getElementById('studentQrModal');
+      if (_studentQrScannerInstance) {
+        const inst = _studentQrScannerInstance;
+        _studentQrScannerInstance = null;
+        inst.stop().then(() => inst.clear()).catch(() => {});
+      }
+      if (modal) modal.classList.add('hidden');
+      _studentQrProcessing = false;
+    }
+
+    async function handleStudentQrDecoded(decodedText) {
+      const statusEl = document.getElementById('studentQrStatus');
+      let u = '', p = '';
+      try {
+        const parsed = JSON.parse(decodedText);
+        if (parsed && parsed.u && parsed.p) {
+          u = String(parsed.u).trim();
+          p = String(parsed.p).trim();
+        }
+      } catch (e) {
+        if (String(decodedText).includes('|')) {
+          const parts = String(decodedText).split('|');
+          u = String(parts[0] || '').trim();
+          p = String(parts[1] || '').trim();
+        }
+      }
+
+      if (!u || !p) {
+        if (statusEl) statusEl.textContent = 'QR tidak dikenali. Gunakan QR dari Kartu Peserta Ujian.';
+        _studentQrProcessing = false;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'QR terbaca! Sedang masuk sebagai ' + u + '...';
+      closeStudentQrScanner();
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+      await handleLoginSubmit({ preventDefault: () => {} });
     }
 
     async function handleLogout() {
@@ -8131,17 +8239,44 @@
             <tr><td>Password</td><td>: <code style="font-weight:700;">${escapeHtml(displayPw)}</code></td></tr>
             ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
           </table>
-          ${showSign ? `<div style="margin-top:10px; text-align:right; font-size:10.5px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:10px; gap:8px;">
+            <div style="text-align:center;">
+              <div class="student-qr-box" data-qr-username="${escapeHtml(st.Username || '')}" data-qr-password="${escapeHtml(st.PlainPassword || credentialMap[st.StudentID] || '')}" style="width:76px; height:76px; padding:3px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; display:flex; align-items:center; justify-content:center;"></div>
+              <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:600;">Scan QR Login</div>
+            </div>
+            ${showSign ? `<div style="text-align:right; font-size:10.5px;">
             <div>Kepala Madrasah,</div>
             <div style="height:28px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-          </div>` : ''}
+          </div>` : '<div></div>'}
+          </div>
         </div>
       `; }).join('') + `</div>`;
 
       document.getElementById('printArea').innerHTML = html;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
+
+      // Render QR Code di setiap Kartu Peserta Siswa
+      if (typeof QRCode !== 'undefined') {
+        document.querySelectorAll('#printArea .student-qr-box').forEach(el => {
+          const u = el.getAttribute('data-qr-username') || '';
+          const p = el.getAttribute('data-qr-password') || '';
+          if (u && p) {
+            const payload = JSON.stringify({ type: 'SIAPUS_QR', u, p });
+            new QRCode(el, {
+              text: payload,
+              width: 68,
+              height: 68,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            el.innerHTML = '<span style="font-size:8px; color:#64748b;">PW belum ada</span>';
+          }
+        });
+      }
     }
 
     function getAttendanceSummaryFromList() {
