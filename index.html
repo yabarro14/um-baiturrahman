@@ -219,6 +219,30 @@
       max-width: 560px;
       margin: 0 auto;
     }
+    .login-left-contacts {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      font-size: 12.5px;
+      color: #ffffff;
+    }
+    .login-left-contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .login-left-contact-item i {
+      color: #a7f3d0;
+    }
+
     .login-card {
       background: var(--bg-card);
       width: calc(100% - 6px);
@@ -1440,6 +1464,11 @@
           <div id="loginLeftTitle" class="login-left-title">SIAP-US</div>
           <div id="loginLeftSubtitle" class="login-left-subtitle">(Sistem Informasi Ujian Smester)</div>
           <div id="loginLeftDesc" class="login-left-desc">Kejujuran adalah mahkota pelajar, dan setiap usaha hari ini adalah tangga menuju masa depan gemilang.</div>
+        </div>
+        <div id="loginLeftContacts" class="login-left-contacts">
+          <span class="login-left-contact-item" data-contact="email"><i class="fa-solid fa-envelope"></i> <span id="loginContactEmail">...</span></span>
+          <span class="login-left-contact-item" data-contact="fb"><i class="fa-brands fa-facebook"></i> <span id="loginContactFb">...</span></span>
+          <span class="login-left-contact-item" data-contact="phone"><i class="fa-solid fa-phone"></i> <span id="loginContactPhone">...</span></span>
         </div>
       </div>
       <div class="login-card">
