@@ -1536,15 +1536,14 @@
     }
     #studentLiveCamPreviewBox {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
-      width: 190px;
-      border-radius: 12px;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
       overflow: hidden;
-      border: 2px solid #16a34a;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
-      background: #0f172a;
-      z-index: 9990;
+      z-index: -1;
     }
     #studentLiveCamPreviewBox .cam-preview-label {
       background: rgba(15, 23, 42, 0.88);
@@ -2789,7 +2788,7 @@
 
             <div id="monitoringCameraPanel" class="hidden">
               <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
-                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>10 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
+                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>30 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
               </div>
               <div id="liveSnapshotGrid" class="live-snap-grid">
                 <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>
