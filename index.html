@@ -125,50 +125,51 @@
 
     /* ================= HALAMAN LOGIN ================= */
 
-    /* ================= LOGIN SPLIT LAYOUT (TEMA WARNA SINKRON) ================= */
+    /* ================= LOGIN SPLIT LAYOUT (TEMA WARNA SINKRON + KOTAK KIRI PENUH RAPI) ================= */
     .login-wrapper {
       min-height: 100vh;
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .login-shell {
       width: 100%;
-      max-width: 1040px;
-      min-height: 540px;
+      max-width: 1120px;
+      min-height: calc(100vh - 28px);
       display: grid;
-      grid-template-columns: 1.28fr 0.72fr;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.86fr);
       gap: 14px;
       padding: 14px;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
       background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      align-items: stretch;
     }
     .login-left-panel {
-      padding: 14px;
+      padding: 14px 14px 16px;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
       justify-content: flex-start;
-      text-align: left;
+      text-align: center;
       color: #ffffff;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      gap: 12px;
+      border-radius: 18px;
+      min-width: 0;
       overflow: hidden;
     }
-    .login-left-frame {
-      width: 100%;
+    .login-left-media-frame {
       flex: 1 1 auto;
+      width: 100%;
       min-height: 290px;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      background: rgba(15, 23, 42, 0.18);
+      background: rgba(255, 255, 255, 0.1);
       display: flex;
       align-items: stretch;
       justify-content: stretch;
@@ -176,63 +177,78 @@
     .login-left-illustration {
       width: 100%;
       height: 100%;
-      max-width: none;
+      min-height: 290px;
       max-height: none;
       object-fit: cover;
-      object-position: left top;
+      object-position: center top;
       display: block;
       margin: 0;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
     }
     .login-left-caption {
-      width: 100%;
-      padding: 4px 6px 2px;
+      padding: 14px 10px 4px;
+      flex-shrink: 0;
     }
     .login-left-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
+      font-family: "STcaiyun", "STCaiyun", "STLiti", "STKaiti", "Segoe Script", "Brush Script MT", cursive;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.15;
       color: #ffffff;
       margin-bottom: 4px;
-      line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .login-left-subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #d1fae5;
+      margin-bottom: 6px;
     }
     .login-left-desc {
       font-size: 13px;
-      line-height: 1.45;
-      color: rgba(255, 255, 255, 0.92);
-      max-width: 100%;
-      font-style: italic;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 560px;
+      margin: 0 auto;
     }
     .login-card {
       background: var(--bg-card);
       width: 100%;
       max-width: none;
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
-      padding: 26px 24px;
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      padding: 32px 28px;
       text-align: center;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      min-width: 0;
     }
     @media (max-width: 860px) {
       .login-shell {
         grid-template-columns: 1fr;
-        max-width: 480px;
         min-height: auto;
-        padding: 12px;
+        max-width: 480px;
         gap: 12px;
+        padding: 12px;
       }
       .login-left-panel {
         padding: 12px;
       }
-      .login-left-frame {
+      .login-left-media-frame,
+      .login-left-illustration {
         min-height: 220px;
       }
+      .login-left-title {
+        font-size: 32px;
+      }
       .login-card {
-        padding: 22px 18px;
+        padding: 26px 20px;
       }
     }
+
 
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
@@ -1389,12 +1405,13 @@
   <div id="loginView" class="login-wrapper">
     <div class="login-shell">
       <div id="loginLeftPanel" class="login-left-panel">
-        <div class="login-left-frame">
-          <img id="loginLeftImage" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 250'%3E%3Crect x='75' y='14' width='270' height='162' rx='18' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.45)' stroke-width='3'/%3E%3Crect x='93' y='30' width='234' height='130' rx='12' fill='%23f8fafc'/%3E%3Crect x='113' y='49' width='122' height='13' rx='6.5' fill='%23059669'/%3E%3Crect x='113' y='73' width='194' height='9' rx='4.5' fill='%23cbd5e1'/%3E%3Crect x='113' y='90' width='156' height='9' rx='4.5' fill='%23cbd5e1'/%3E%3Ccircle cx='123' cy='124' r='9' fill='%2310b981'/%3E%3Crect x='142' y='119' width='96' height='10' rx='5' fill='%2364748b'/%3E%3Ccircle cx='123' cy='146' r='9' fill='none' stroke='%2394a3b8' stroke-width='2.5'/%3E%3Crect x='142' y='141' width='112' height='10' rx='5' fill='%2394a3b8'/%3E%3Crect x='250' y='117' width='62' height='34' rx='10' fill='%23047857'/%3E%3Ctext x='281' y='139' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='12' font-weight='700'%3ECBT 6.0%3C/text%3E%3Crect x='168' y='184' width='84' height='13' rx='6.5' fill='rgba(255,255,255,0.72)'/%3E%3C/svg%3E" alt="Ilustrasi Menu Login" class="login-left-illustration">
+        <div class="login-left-media-frame">
+          <img id="loginLeftImage" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 420'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='420' fill='url(%23bg)'/%3E%3Crect x='70' y='34' width='500' height='292' rx='24' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.45)' stroke-width='3'/%3E%3Crect x='94' y='56' width='452' height='246' rx='16' fill='%23f8fafc'/%3E%3Crect x='124' y='84' width='220' height='18' rx='9' fill='%23059669'/%3E%3Crect x='124' y='118' width='388' height='12' rx='6' fill='%23cbd5e1'/%3E%3Crect x='124' y='142' width='320' height='12' rx='6' fill='%23cbd5e1'/%3E%3Ccircle cx='138' cy='192' r='12' fill='%2310b981'/%3E%3Crect x='164' y='184' width='180' height='14' rx='7' fill='%2364748b'/%3E%3Ccircle cx='138' cy='228' r='12' fill='none' stroke='%2394a3b8' stroke-width='3'/%3E%3Crect x='164' y='220' width='210' height='14' rx='7' fill='%2394a3b8'/%3E%3Crect x='412' y='184' width='112' height='58' rx='14' fill='%23047857'/%3E%3Ctext x='468' y='220' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='18' font-weight='800'%3ESIAP-US%3C/text%3E%3Crect x='240' y='346' width='160' height='18' rx='9' fill='rgba(255,255,255,0.65)'/%3E%3C/svg%3E" alt="Ilustrasi Menu Login" class="login-left-illustration">
         </div>
         <div class="login-left-caption">
-          <div id="loginLeftTitle" class="login-left-title">SIAP-US (Sistem Informasi Ujian Smester)</div>
-          <div id="loginLeftDesc" class="login-left-desc">&ldquo;Jujur dalam ujian, cerdas dalam ilmu, berakhlak mulia — setiap ikhtiar hari ini adalah tangga menuju masa depan gemilang.&rdquo;</div>
+          <div id="loginLeftTitle" class="login-left-title">SIAP-US</div>
+          <div id="loginLeftSubtitle" class="login-left-subtitle">(Sistem Informasi Ujian Smester)</div>
+          <div id="loginLeftDesc" class="login-left-desc">Kejujuran adalah mahkota pelajar, dan setiap usaha hari ini adalah tangga menuju masa depan gemilang.</div>
         </div>
       </div>
       <div class="login-card">
@@ -3771,7 +3788,9 @@
       const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
-      // Logo, judul, dan isi menu login ditetapkan sesuai perintah (tidak diubah oleh branding dinamis)
+      document.getElementById('loginSchoolLogo').src = logo;
+      document.getElementById('loginSchoolName').textContent = name;
+      document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
       applySavedLoginLeftImage();
 
       const cfgSide = (typeof parseV51Config === 'function') ? parseV51Config() : {};
