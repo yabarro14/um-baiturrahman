@@ -1385,6 +1385,11 @@
         <button class="nav-btn" data-tab="tabPrintAdmin" onclick="switchTeacherTab('tabPrintAdmin')">
           <i class="fa-solid fa-print"></i> Cetak Kartu & Daftar Hadir
         </button>
+
+        <div class="nav-section-label">Sistem &amp; Database</div>
+        <button class="nav-btn" data-tab="tabBackupRestore" onclick="switchTeacherTab('tabBackupRestore')">
+          <i class="fa-solid fa-database"></i> Backup &amp; Restore Database
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -1585,35 +1590,6 @@
                 </button>
               </div>
             </form>
-          </div>
-          <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
-          <div class="card" style="margin-top:20px; border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
-            <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
-            </div>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
-              Ekspor seluruh database ke satu file <strong>JSON Universal v5.2</strong> yang dapat langsung di-restore ke <strong>Offline XAMPP</strong>, <strong>Online Hosting</strong>, <strong>Google Apps Script</strong>, maupun <strong>Supabase</strong>.
-            </p>
-            <div class="form-grid" style="align-items:end;">
-              <div>
-                <button type="button" class="btn btn-primary btn-block" onclick="handleExportDatabaseBackup()">
-                  <i class="fa-solid fa-download"></i> Unduh Backup Database (.json)
-                </button>
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label>Mode Restore</label>
-                <select id="restoreModeSelect" class="form-control">
-                  <option value="REPLACE">Timpa Total (Replace — Kosongkan data lama)</option>
-                  <option value="MERGE">Gabung / Perbarui (Merge — Pertahankan data lama)</option>
-                </select>
-              </div>
-              <div>
-                <label class="btn btn-warning btn-block" style="cursor:pointer; margin:0; text-align:center;">
-                  <i class="fa-solid fa-upload"></i> Restore Database dari File (.json)
-                  <input type="file" id="restoreBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreDatabaseBackup(event)">
-                </label>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -2481,7 +2457,18 @@
               </button>
             </div>
 
-            <div class="card">
+            </section>
+
+        <!-- ==================== TAB 2B: BACKUP & RESTORE DATABASE UNIVERSAL ==================== -->
+        <section id="tabBackupRestore" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Backup &amp; Restore Database Universal</h1>
+              <p>Migrasi lintas 4 mode: Offline XAMPP, Online Hosting, Google Apps Script, dan Supabase.</p>
+            </div>
+          </div>
+
+<div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
@@ -2527,6 +2514,45 @@
               </button>
             </div>
             <div id="printArea"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 15: BACKUP & RESTORE DATABASE UNIVERSAL ==================== -->
+        <section id="tabBackupRestore" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Backup &amp; Restore Database Universal</h1>
+              <p>Kelola migrasi data lintas 4 mode (Offline XAMPP, Online Hosting, Google Apps Script, dan Supabase) dalam satu file JSON.</p>
+            </div>
+          </div>
+          <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
+          <div class="card" style="border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+              Ekspor seluruh database ke satu file <strong>JSON Universal v5.2</strong> yang dapat langsung di-restore ke <strong>Offline XAMPP</strong>, <strong>Online Hosting</strong>, <strong>Google Apps Script</strong>, maupun <strong>Supabase</strong>.
+            </p>
+            <div class="form-grid" style="align-items:end;">
+              <div>
+                <button type="button" class="btn btn-primary btn-block" onclick="handleExportDatabaseBackup()">
+                  <i class="fa-solid fa-download"></i> Unduh Backup Database (.json)
+                </button>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Mode Restore</label>
+                <select id="restoreModeSelect" class="form-control">
+                  <option value="REPLACE">Timpa Total (Replace — Kosongkan data lama)</option>
+                  <option value="MERGE">Gabung / Perbarui (Merge — Pertahankan data lama)</option>
+                </select>
+              </div>
+              <div>
+                <label class="btn btn-warning btn-block" style="cursor:pointer; margin:0; text-align:center;">
+                  <i class="fa-solid fa-upload"></i> Restore Database dari File (.json)
+                  <input type="file" id="restoreBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleRestoreDatabaseBackup(event)">
+                </label>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3687,7 +3713,7 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
-        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
+        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin', 'tabBackupRestore'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
           if (isProctor) {
@@ -3700,7 +3726,7 @@
           const txt = lbl.textContent.trim();
           if (isProctor) {
             lbl.classList.toggle('hidden', txt !== 'Pelaksanaan & Evaluasi');
-          } else if (txt === 'Data Master') {
+          } else if (txt === 'Data Master' || txt === 'Sistem & Database') {
             lbl.classList.toggle('hidden', !isAdmin);
           } else {
             lbl.classList.remove('hidden');
