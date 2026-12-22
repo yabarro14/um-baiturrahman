@@ -1605,7 +1605,12 @@
           </div>
           <div class="form-group">
             <label><i class="fa-solid fa-lock"></i> Password</label>
-            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
+            <div style="position:relative;">
+              <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password" style="padding-right:42px;">
+              <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Lihat atau sembunyikan password" title="Lihat/Sembunyikan Password" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-muted); cursor:pointer; padding:4px; font-size:15px; display:flex; align-items:center; justify-content:center;">
+                <i id="loginPasswordToggleIcon" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
             <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
@@ -3990,6 +3995,21 @@
     }
 
     /* ================= LOGIN & LOGOUT ================= */
+    function toggleLoginPasswordVisibility() {
+      const input = document.getElementById('loginPassword');
+      const icon = document.getElementById('loginPasswordToggleIcon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
     async function handleLoginSubmit(e) {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
