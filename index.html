@@ -1605,12 +1605,7 @@
           </div>
           <div class="form-group">
             <label><i class="fa-solid fa-lock"></i> Password</label>
-            <div style="position:relative;">
-              <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password" style="padding-right:42px;">
-              <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Lihat atau sembunyikan password" title="Lihat/Sembunyikan Password" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-muted); cursor:pointer; padding:4px; font-size:15px; display:flex; align-items:center; justify-content:center;">
-                <i id="loginPasswordToggleIcon" class="fa-solid fa-eye"></i>
-              </button>
-            </div>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
           </div>
           <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
             <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
@@ -3995,21 +3990,6 @@
     }
 
     /* ================= LOGIN & LOGOUT ================= */
-    function toggleLoginPasswordVisibility() {
-      const input = document.getElementById('loginPassword');
-      const icon = document.getElementById('loginPasswordToggleIcon');
-      if (!input || !icon) return;
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-      } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-      }
-    }
-
     async function handleLoginSubmit(e) {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
@@ -8244,76 +8224,45 @@
     }
     /* ================= v5.2: DAFTAR SISWA, HAPUS HISTORI, BERHENTI PAKSA, BACKUP/RESTORE, IMPOR MASTER, RESET MASSAL, LUPA PASSWORD ================= */
     async function fetchStudentsForModalFallback() {
-  if (window._fetchingModalStudentsPromise) {
-    return window._fetchingModalStudentsPromise;
-  }
-
-  window._fetchingModalStudentsPromise = (async () => {
-    const normalizeStudents = (rows) => rows.map(r => ({
-      ...r,
-      StudentID: r.StudentID || r.student_id || r.id || '',
-      ClassID: r.ClassID || r.class_id || '',
-      FullName: r.FullName || r.full_name || r.Name || r.name || '',
-      NIS: r.NIS || r.nis || '',
-      NISN: r.NISN || r.nisn || ''
-    })).filter(r => r.StudentID && r.ClassID);
-
-    try {
-     // 1. Coba lewat RPC backend yang sudah ada (getStudents)
-      if (typeof callBackend === 'function' && STATE.token) {
-        const candidates = [
-          () => callBackend('getStudents', [STATE.token], null),
-          () => callBackend('getStudents', [{ token: STATE.token }], null)
-        ];
-        for (const fn of candidates) {
+      if (window._fetchingModalStudents) return [];
+      window._fetchingModalStudents = true;
+      try {
+        // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+        if (typeof callBackend === 'function' && STATE.token) {
           try {
-            const res = await fn();
-            const list = (res && Array.isArray(res.students))
-              ? res.students
-              : (Array.isArray(res) ? res : []);
-            if (list.length > 0) return normalizeStudents(list);
-          } catch (e) {
-            console.warn('getStudents gagal (kemungkinan dibatasi khusus Admin):', e);
-          }
+            const res = await callBackend('getStudents', [STATE.token], null);
+            const list = (res && Array.isArray(res.students)) ? res.students : (Array.isArray(res) ? res : []);
+            if (list.length > 0) return list;
+          } catch (e) {}
         }
-      }
-
-      // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
-      if (typeof getSupabaseConfig === 'function') {
-        const cfg = getSupabaseConfig();
-        if (cfg && cfg.url && cfg.key) {
-          for (const tbl of ['students', 'cbt_students']) {
-            try {
-              const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
-                headers: {
-                  'apikey': cfg.key,
-                  'Authorization': `Bearer ${cfg.key}`
+        // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
+        if (typeof getSupabaseConfig === 'function') {
+          const cfg = getSupabaseConfig();
+          if (cfg && cfg.url && cfg.key) {
+            for (const tbl of ['students', 'cbt_students']) {
+              try {
+                const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
+                  headers: {
+                    'apikey': cfg.key,
+                    'Authorization': `Bearer ${cfg.key}`
+                  }
+                });
+                if (resp.ok) {
+                  const rows = await resp.json();
+                  if (Array.isArray(rows) && rows.length > 0) return rows;
                 }
-              });
-              if (resp.ok) {
-                const rows = await resp.json();
-                if (Array.isArray(rows) && rows.length > 0) {
-                  return normalizeStudents(rows);
-                }
-              } else {
-                console.warn(`Supabase tabel ${tbl} status:`, resp.status);
-              }
-            } catch (e) {
-              console.warn(`Gagal fetch Supabase tabel ${tbl}:`, e);
+              } catch (e) {}
             }
           }
         }
+      } catch (e) {
+        console.error('Gagal mengambil fallback daftar siswa:', e);
+      } finally {
+        window._fetchingModalStudents = false;
       }
-    } catch (e) {
-      console.error('Gagal mengambil fallback daftar siswa:', e);
-    } finally {
-      window._fetchingModalStudentsPromise = null;
+      return [];
     }
-    return [];
-  })();
 
-  return window._fetchingModalStudentsPromise;
-}
     function renderModalStudentChecklist(kind) {
       const isExam = (kind === 'exam');
       const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
@@ -8354,53 +8303,33 @@
 
       window._allStudentsCache = studentsSource;
 
-      window._allStudentsCache = studentsSource;
-
-      // Bangun peta ID <-> Nama kelas agar cocok meski format ID/nama berbeda
-      const classIdToName = new Map();
-      const classNameToId = new Map();
-      (STATE.master?.classes || []).forEach(c => {
-        const cid = String(c.ClassID || c.class_id || c.id || '').trim().toLowerCase();
-        const cname = String(c.ClassName || c.class_name || c.name || '').trim().toLowerCase();
-        if (cid) classIdToName.set(cid, cname);
-        if (cname) classNameToId.set(cname, cid);
-        if (cid && cname) classIdToName.set(cname, cid);
-      });
-
-      const selectedClsSet = new Set(selectedCls.map(v => String(v).trim().toLowerCase()));
-      const selectedClsNames = new Set();
-      selectedClsSet.forEach(val => {
-        selectedClsNames.add(val);
-        if (classIdToName.has(val)) selectedClsNames.add(classIdToName.get(val));
-        if (classNameToId.has(val)) selectedClsSet.add(classNameToId.get(val));
-      });
+      const selectedClsSet = new Set(selectedCls.map(v => v.toLowerCase()));
+      const selectedClsNames = new Set(
+        (STATE.master.classes || [])
+          .filter(c => selectedClsSet.has(String(c.ClassID || '').trim().toLowerCase()))
+          .map(c => String(c.ClassName || '').trim().toLowerCase())
+      );
 
       const exclSet = isExam
         ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set())
         : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
-      const getStudentClassTokens = (s) => [
-        s.ClassID, s.class_id, s.ClassId, s.kelas_id, s.KelasID, s.room_id, s.RoomID,
-        s.ClassName, s.class_name, s.Class, s.class, s.Kelas, s.kelas
-      ]
-        .map(v => String(v || '').trim().toLowerCase())
-        .filter(Boolean);
-
       const allStus = studentsSource.filter(s => {
-        const tokens = getStudentClassTokens(s);
-        return tokens.some(t => selectedClsSet.has(t) || selectedClsNames.has(t));
+        const sid = String(s.ClassID || s.class_id || '').trim().toLowerCase();
+        const sname = String(s.ClassName || s.class_name || '').trim().toLowerCase();
+        return (sid && selectedClsSet.has(sid)) || (sname && selectedClsNames.has(sname));
       });
 
       const visibleStus = allStus.filter(s => {
         if (!q) return true;
-        const fullName = String(s.FullName || s.full_name || s.name || '').toLowerCase();
-        const nis = String(s.NIS || s.nis || s.NISN || s.nisn || '').toLowerCase();
-        const clsName = String(s.ClassName || s.class_name || s.kelas || s.class || '').toLowerCase();
+        const fullName = String(s.FullName || s.full_name || '').toLowerCase();
+        const nis = String(s.NIS || s.nis || '').toLowerCase();
+        const clsName = String(s.ClassName || s.class_name || '').toLowerCase();
         return fullName.includes(q) || nis.includes(q) || clsName.includes(q);
       });
 
-      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID || s.student_id || s.NIS || s.nis || ''))).length;
+      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID || s.student_id || s.NIS || ''))).length;
       if (countEl) countEl.textContent = activeCnt + ' / ' + allStus.length;
 
       if (visibleStus.length === 0) {
@@ -8409,21 +8338,17 @@
       }
 
       box.innerHTML = visibleStus.map(s => {
-        const stuId = String(s.StudentID || s.student_id || s.NIS || s.nis || '');
-        const stuName = String(s.FullName || s.full_name || s.name || s.NIS || '-');
-        const rawClsId = String(s.ClassID || s.class_id || '').trim().toLowerCase();
-        const stuClass = String(
-          s.ClassName || s.class_name || s.kelas || s.class ||
-          (STATE.master?.classes || []).find(c => String(c.ClassID || c.class_id || '').trim().toLowerCase() === rawClsId)?.ClassName ||
-          ''
-        );
+        const stuId = String(s.StudentID || s.student_id || s.NIS || '');
+        const stuName = String(s.FullName || s.full_name || s.NIS || '-');
+        const stuClass = String(s.ClassName || s.class_name || '');
         const checked = !exclSet.has(stuId);
-        const safeId = escapeHtml(stuId).replace(/'/g, '&#39;');
         return `<label style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer;">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${safeId}', this.checked)">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(stuId)}', this.checked)">
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(stuName)} (${escapeHtml(stuClass)})">${escapeHtml(stuName)} <small style="color:var(--text-muted);">(${escapeHtml(stuClass)})</small></span>
         </label>`;
       }).join('');
+    }
+
     function renderExamParticipantStudentList() { renderModalStudentChecklist('exam'); }
     function renderRoomParticipantStudentList() { renderModalStudentChecklist('room'); }
 
