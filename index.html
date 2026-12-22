@@ -10128,31 +10128,20 @@
         const safeExam = String(examId).replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeStu = String(studentId).replace(/[^a-zA-Z0-9_-]/g, '_');
         const fname = `live_snap_${safeExam}_${safeStu}.jpg`;
-        const uploadUrl = `${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`;
         _snapshotSeq += 1;
 
-        const uploadHeaders = {
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`,
-          'Content-Type': 'image/jpeg',
-          'x-upsert': 'true',
-          'cache-control': '0'
-        };
-
-        let resp = await fetch(uploadUrl, {
+        await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
           method: 'POST',
-          headers: uploadHeaders,
-          body: blob,
-          cache: 'no-store'
+          headers: {
+            'apikey': cfg.key,
+            'Authorization': `Bearer ${cfg.key}`,
+            'Content-Type': 'image/jpeg',
+            'x-upsert': 'true',
+            'cache-control': 'no-cache, no-store, must-revalidate, max-age=0',
+            'x-snapshot-seq': String(_snapshotSeq)
+          },
+          body: blob
         });
-        if (!resp.ok) {
-          await fetch(uploadUrl, {
-            method: 'PUT',
-            headers: uploadHeaders,
-            body: blob,
-            cache: 'no-store'
-          });
-        }
       } catch (e) {}
       finally {
         _snapshotUploadInFlight = false;
