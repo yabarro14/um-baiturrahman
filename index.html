@@ -8308,6 +8308,84 @@
       if (studentsSource.length === 0) {
         if (countEl) countEl.textContent = '...';
         box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat daftar siswa...</div>';
+        async function fetchStudentsForModalFallback() {
+      if (window._allStudentsCache && window._allStudentsCache.length > 0) {
+        return window._allStudentsCache;
+      }
+      if (window._fetchingModalStudentsPromise) {
+        return window._fetchingModalStudentsPromise;
+      }
+      window._fetchingModalStudentsPromise = (async () => {
+        try {
+          // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+          if (typeof callBackend === 'function' && STATE.token) {
+            try {
+              const res = await callBackend('getStudents', [STATE.token], null);
+              const list = (res && Array.isArray(res.students)) ? res.students : (Array.isArray(res) ? res : []);
+              if (list.length > 0) {
+                window._allStudentsCache = list;
+                return list;
+              }
+            } catch (e) {}
+          }
+          // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
+          if (typeof getSupabaseConfig === 'function') {
+            const cfg = getSupabaseConfig();
+            if (cfg && cfg.url && cfg.key) {
+              for (const tbl of ['students', 'cbt_students']) {
+                try {
+                  const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
+                    headers: {
+                      'apikey': cfg.key,
+                      'Authorization': `Bearer ${cfg.key}`
+                    }
+                  });
+                  if (resp.ok) {
+                    const rows = await resp.json();
+                    if (Array.isArray(rows) && rows.length > 0) {
+                      window._allStudentsCache = rows;
+                      return rows;
+                    }
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Gagal mengambil fallback daftar siswa:', e);
+        } finally {
+          window._fetchingModalStudentsPromise = null;
+        }
+        return [];
+      })();
+      return window._fetchingModalStudentsPromise;
+    }
+
+    function renderModalStudentChecklist(kind) {
+      const isExam = (kind === 'exam');
+      const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
+      const wrapper = document.getElementById(isExam ? 'examStudentSelectorWrapper' : 'roomStudentSelectorWrapper');
+      const box = document.getElementById(isExam ? 'examStudentChecklistBox' : 'roomStudentChecklistBox');
+      const countEl = document.getElementById(isExam ? 'examStuCheckedCount' : 'roomStuCheckedCount');
+      const searchEl = document.getElementById(isExam ? 'examStuSearch' : 'roomStuSearch');
+      if (!wrapper || !box) return;
+
+      const checkedClsInputs = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked'));
+      const selectedCls = checkedClsInputs.map(el => String(el.value || '').trim()).filter(Boolean);
+      if (selectedCls.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+      wrapper.classList.remove('hidden');
+
+      const studentsSource = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
+        ? STATE.master.students
+        : (Array.isArray(window._allStudentsCache) ? window._allStudentsCache : []);
+
+      // Jika login sebagai Guru dan data siswa belum ter-load, ambil otomatis dari server
+      if (studentsSource.length === 0) {
+        if (countEl) countEl.textContent = '...';
+        box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat daftar siswa...</div>';
         fetchStudentsForModalFallback().then(list => {
           if (Array.isArray(list) && list.length > 0) {
             window._allStudentsCache = list;
