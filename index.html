@@ -8259,17 +8259,22 @@
     })).filter(r => r.StudentID && r.ClassID);
 
     try {
-      // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+     // 1. Coba lewat RPC backend yang sudah ada (getStudents)
       if (typeof callBackend === 'function' && STATE.token) {
-        try {
-          const res = await callBackend('getStudents', [STATE.token], null);
-          const list = (res && Array.isArray(res.students))
-            ? res.students
-            : (Array.isArray(res) ? res : []);
-          if (list.length > 0) return normalizeStudents(list);
-          console.warn('getStudents mengembalikan kosong untuk role ini:', res);
-        } catch (e) {
-          console.warn('getStudents gagal (kemungkinan dibatasi khusus Admin):', e);
+        const candidates = [
+          () => callBackend('getStudents', [STATE.token], null),
+          () => callBackend('getStudents', [{ token: STATE.token }], null)
+        ];
+        for (const fn of candidates) {
+          try {
+            const res = await fn();
+            const list = (res && Array.isArray(res.students))
+              ? res.students
+              : (Array.isArray(res) ? res : []);
+            if (list.length > 0) return normalizeStudents(list);
+          } catch (e) {
+            console.warn('getStudents gagal (kemungkinan dibatasi khusus Admin):', e);
+          }
         }
       }
 
