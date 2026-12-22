@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CBT Pro — Sistem Ujian Berbasis Komputer</title>
+  <title>SIAP-US MADRASAH — Sistem Ujian Berbasis Komputer</title>
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +13,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <!-- JSZip untuk Impor/Template Word (.docx) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- QR Code Generator & Scanner khusus Login Siswa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <!-- MathJax 3 untuk Render Math Equation (LaTeX) dari Word & Editor -->
   <script>
     window.MathJax = {
@@ -27,10 +30,10 @@
 
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-light: #dbeafe;
-      --secondary: #0284c7;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --secondary: #059669;
       --success: #16a34a;
       --success-light: #dcfce7;
       --warning: #d97706;
@@ -121,32 +124,173 @@
     }
 
     /* ================= HALAMAN LOGIN ================= */
+
+    /* ================= LOGIN SPLIT LAYOUT (TEMA WARNA SINKRON + KOTAK KIRI PENUH RAPI) ================= */
     .login-wrapper {
       min-height: 100vh;
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0284c7 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 14px;
     }
-    .login-card {
-      background: #fff;
+    .login-shell {
       width: 100%;
-      max-width: 430px;
-      border-radius: 18px;
+      max-width: 1140px;
+      min-height: calc(100vh - 28px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.92fr);
+      gap: 14px;
+      padding: 12px;
+      border-radius: 22px;
+      overflow: hidden;
       box-shadow: var(--shadow-lg);
-      padding: 36px 32px;
-      text-align: center;
+      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      align-items: stretch;
     }
-    .login-logo {
-      width: 76px;
-      height: 76px;
-      object-fit: contain;
-      margin: 0 auto 14px;
+    .login-left-panel {
+      padding: 6px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .login-left-media-frame {
+      flex: 0 1 auto;
+      width: calc(100% + 4px);
+      margin-left: -2px;
+      margin-right: -2px;
+      min-height: 220px;
+      max-height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .login-left-illustration {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      max-height: 360px;
+      object-fit: cover;
+      object-position: center top;
+      transform: scale(0.96) translateY(-4px);
+      transform-origin: center top;
       display: block;
-      border-radius: 14px;
-      padding: 6px;
+      margin: 0;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+    }
+    .login-left-caption {
+      padding: 8px 8px 2px;
+      margin-top: -4px;
+      flex-shrink: 0;
+    }
+    .login-left-title {
+      font-family: "STcaiyun", "STCaiyun", "STLiti", "STKaiti", "Segoe Script", "Brush Script MT", cursive;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .login-left-subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #d1fae5;
+      margin-bottom: 6px;
+    }
+    .login-left-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .login-left-contacts {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      font-size: 12.5px;
+      color: #ffffff;
+    }
+    .login-left-contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .login-left-contact-item i {
+      color: #a7f3d0;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      width: calc(100% - 6px);
+      margin-left: 6px;
+      max-width: none;
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      padding: 32px 26px 32px 30px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    @media (max-width: 860px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        max-width: 480px;
+        gap: 12px;
+        padding: 12px;
+      }
+      .login-left-panel {
+        padding: 12px;
+      }
+      .login-left-media-frame,
+      .login-left-illustration {
+        min-height: 220px;
+      }
+      .login-left-title {
+        font-size: 32px;
+      }
+      .login-card {
+        padding: 26px 20px;
+      }
+    }
+
+
+    .login-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      display: block;
+      border-radius: 12px;
       background: var(--primary-light);
+      padding: 6px;
+      border: 1px solid var(--border);
     }
     .login-title {
       font-size: 20px;
@@ -157,7 +301,7 @@
     .login-subtitle {
       font-size: 13px;
       color: var(--text-muted);
-      margin-bottom: 26px;
+      margin-bottom: 22px;
     }
 
     /* ================= LAYOUT DASHBOARD GURU ================= */
@@ -179,19 +323,32 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 20px 18px;
+      padding: 6px 8px;
+      margin-top: 0;
+      height: 112px;
+      min-height: 112px;
+      max-height: 112px;
+      overflow: hidden;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      gap: 0;
+      flex-shrink: 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .sidebar-brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 3px;
+    .sidebar-brand img,
+    #sidebarLogo1 {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      min-height: 0;
+      max-height: 100%;
+      border-radius: 0;
+      background: transparent !important;
+      padding: 0;
+      margin: 0 auto;
       object-fit: contain;
+      display: block;
     }
     .sidebar-brand-text h2 {
       font-size: 15px;
@@ -200,22 +357,26 @@
     }
     .sidebar-brand-text span {
       font-size: 11px;
-      color: #93c5fd;
+      color: #6ee7b7;
       display: block;
       margin-top: 2px;
     }
     .sidebar-nav {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      padding: 16px 12px;
+      padding: 4px 12px 8px;
     }
     .nav-section-label {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: #93c5fd;
-      padding: 10px 12px 6px;
+      color: #6ee7b7;
+      padding: 6px 12px 4px;
       font-weight: 700;
+    }
+    .sidebar-nav > .nav-section-label:first-child {
+      padding-top: 2px;
     }
     .nav-btn {
       width: 100%;
@@ -250,7 +411,7 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     }
     .sidebar-footer {
-      padding: 14px;
+      padding: 8px 12px 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
@@ -277,6 +438,23 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      min-width: 0;
+    }
+    .topbar-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topbar-logo-2 {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      padding: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
     }
     .menu-toggle {
       display: none;
@@ -451,7 +629,7 @@
     .form-control:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
     }
     textarea.form-control { min-height: 90px; resize: vertical; }
 
@@ -658,7 +836,7 @@
       transition: all 0.15s;
     }
     .option-choice-card:hover {
-      border-color: #93c5fd;
+      border-color: #6ee7b7;
       background: #f8fafc;
     }
     .option-choice-card.selected {
@@ -802,7 +980,203 @@
 
     .print-only-signature { display: none; }
 
+    .berita-acara-a4-sheet {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @page berita-acara-portrait {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
+    .daftar-hadir-a4-sheet {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .daftar-hadir-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+
+    .daftar-hadir-table th.col-no,
+    .daftar-hadir-table td.col-no {
+      width: 34px;
+      text-align: center;
+    }
+
+    .daftar-hadir-table th.col-nisn,
+    .daftar-hadir-table td.col-nisn {
+      width: 84px;
+    }
+
+    .daftar-hadir-table th.col-nama,
+    .daftar-hadir-table td.col-nama {
+      width: 34%;
+      font-size: 10.5px;
+      line-height: 1.3;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .daftar-hadir-table th.col-kelas,
+    .daftar-hadir-table td.col-kelas {
+      width: 66px;
+      text-align: center;
+    }
+
+    .daftar-hadir-table th.col-ttd,
+    .daftar-hadir-table td.col-ttd {
+      width: 78px;
+    }
+
+    .daftar-hadir-table th.col-ket,
+    .daftar-hadir-table td.col-ket {
+      width: 86px;
+      text-align: center;
+    }
+
+    @page daftar-hadir-portrait {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
+
     @media print {
+      body.printing-berita-acara {
+        page: berita-acara-portrait;
+      }
+      body.printing-berita-acara.printing-custom-area #printArea {
+        width: 190mm !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet {
+        width: 100% !important;
+        max-height: 274mm !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        font-size: 11px !important;
+        line-height: 1.42 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet table {
+        font-size: 10.5px !important;
+        margin-bottom: 8px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet table td {
+        padding: 3.5px 6px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet p {
+        margin-bottom: 6px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-absent-box {
+        padding: 6px 9px !important;
+        margin-bottom: 8px !important;
+        font-size: 10.5px !important;
+        line-height: 1.45 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-row {
+        margin-top: 26px !important;
+        font-size: 10.5px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-space-sm {
+        height: 52px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-space-lg {
+        height: 52px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-principal {
+        margin-top: 16px !important;
+        font-size: 10.5px !important;
+      }
+      body.printing-daftar-hadir {
+        page: daftar-hadir-portrait;
+      }
+      body.printing-daftar-hadir.printing-custom-area #printArea {
+        width: 190mm !important;
+        max-width: 190mm !important;
+        min-height: 277mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-height: 277mm !important;
+        max-height: 280mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child {
+        margin-bottom: 6px !important;
+        padding-bottom: 5px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child img {
+        max-height: 78px !important;
+        width: auto !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h2 {
+        font-size: 13px !important;
+        margin-top: 4px !important;
+        margin-bottom: 0 !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h3 {
+        font-size: 13.5px !important;
+        margin: 1px 0 !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child p {
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-meta-table {
+        font-size: 10px !important;
+        margin-bottom: 6px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-meta-table td {
+        padding: 1px 4px 1px 0 !important;
+        line-height: 1.25 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table {
+        flex: 1 1 auto !important;
+        height: auto !important;
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table th {
+        padding: 4px 5px !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table td {
+        padding: 4.5px 5px !important;
+        line-height: 1.25 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table th.col-nama,
+      body.printing-daftar-hadir .daftar-hadir-table td.col-nama {
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-sign-row {
+        margin-top: 12px !important;
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-sign-space {
+        height: 32px !important;
+      }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
       .sidebar, .topbar, .no-print, #toastContainer, #loadingOverlay {
@@ -834,6 +1208,346 @@
       }
       body.printing-custom-area .card { border: none !important; padding: 0 !important; }
     }
+  
+    /* ================= FLOATING THEME SWITCHER ================= */
+    #themeSwitcherWidget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99990;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #themeToggleBtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    #themeToggleBtn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.3);
+    }
+    #themePanel {
+      position: absolute;
+      bottom: 54px;
+      right: 0;
+      width: 248px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+      padding: 14px;
+      transform-origin: bottom right;
+      animation: themePopIn 0.18s ease-out;
+    }
+    @keyframes themePopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .theme-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .theme-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .theme-close-btn:hover {
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+    .theme-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .theme-mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .theme-mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-swatch-btn:hover {
+      border-color: var(--primary);
+    }
+    .theme-swatch-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.45);
+    }
+
+    /* Dark mode variable overrides */
+    html[data-theme-mode="dark"] {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    html[data-theme-mode="dark"] body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+    }
+    html[data-theme-mode="dark"] .card,
+    html[data-theme-mode="dark"] .modal-content,
+    html[data-theme-mode="dark"] .toast,
+    html[data-theme-mode="dark"] .topbar,
+    html[data-theme-mode="dark"] .sidebar,
+    html[data-theme-mode="dark"] input,
+    html[data-theme-mode="dark"] select,
+    html[data-theme-mode="dark"] textarea {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    html[data-theme-mode="dark"] table th {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border-color: var(--border);
+    }
+    html[data-theme-mode="dark"] table td {
+      border-color: var(--border);
+    }
+
+
+    /* ================= KOTAK MENU CETAK (COMPACT TILES) ================= */
+    .print-menu-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .print-menu-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .print-menu-tile:hover {
+      border-color: var(--tile-accent, var(--primary));
+      background: var(--tile-bg, #f8fafc);
+      transform: translateY(-1px);
+    }
+    .print-menu-tile.is-active {
+      border-color: var(--tile-accent, var(--primary));
+      background: var(--tile-bg, var(--primary-light));
+      color: var(--text-main);
+      box-shadow: 0 0 0 3px var(--tile-border, rgba(4, 120, 87, 0.2));
+    }
+    .print-menu-tile-icon {
+      font-size: 18px;
+      color: var(--tile-accent, var(--primary));
+    }
+    .print-menu-panels > .print-menu-panel > .card {
+      margin-bottom: 14px;
+    }
+
+    /* ================= LIVE SNAPSHOT KAMERA (V5.2+) ================= */
+    .mon-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mon-subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mon-subtab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(4, 120, 87, 0.25);
+    }
+    .live-snap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .live-snap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .live-snap-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .live-snap-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .live-snap-placeholder {
+      color: #94a3b8;
+      font-size: 12px;
+      text-align: center;
+      padding: 12px;
+    }
+    .live-snap-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .live-snap-info {
+      padding: 10px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #runnerCameraBadge { display: none !important; }
+    #runnerCameraBadge {
+      display: none !important;
+    }
+    #studentLiveCamPreviewBox {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: 136px;
+      height: 102px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      background: #0f172a;
+      z-index: 9500;
+      pointer-events: none;
+    }
+    #studentLiveCamPreviewBox .cam-preview-label {
+      display: none !important;
+    }
+    #studentLiveCamPreviewBox video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+      background: #0f172a;
+    }
   </style>
 </head>
 <body>
@@ -863,33 +1577,68 @@
        1. VIEW: HALAMAN LOGIN (GURU & SISWA)
        ===================================================================== -->
   <div id="loginView" class="login-wrapper">
-    <div class="login-card">
-      <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" class="login-logo">
-      <div id="loginSchoolName" class="login-title">CBT PRO NUSANTARA</div>
-      <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
+    <div class="login-shell">
+      <div id="loginLeftPanel" class="login-left-panel">
+        <div class="login-left-media-frame">
+          <img id="loginLeftImage" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 420'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23064e3b'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='420' fill='url(%23bg)'/%3E%3Crect x='70' y='34' width='500' height='292' rx='24' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.45)' stroke-width='3'/%3E%3Crect x='94' y='56' width='452' height='246' rx='16' fill='%23f8fafc'/%3E%3Crect x='124' y='84' width='220' height='18' rx='9' fill='%23059669'/%3E%3Crect x='124' y='118' width='388' height='12' rx='6' fill='%23cbd5e1'/%3E%3Crect x='124' y='142' width='320' height='12' rx='6' fill='%23cbd5e1'/%3E%3Ccircle cx='138' cy='192' r='12' fill='%2310b981'/%3E%3Crect x='164' y='184' width='180' height='14' rx='7' fill='%2364748b'/%3E%3Ccircle cx='138' cy='228' r='12' fill='none' stroke='%2394a3b8' stroke-width='3'/%3E%3Crect x='164' y='220' width='210' height='14' rx='7' fill='%2394a3b8'/%3E%3Crect x='412' y='184' width='112' height='58' rx='14' fill='%23047857'/%3E%3Ctext x='468' y='220' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='18' font-weight='800'%3ESIAP-US%3C/text%3E%3Crect x='240' y='346' width='160' height='18' rx='9' fill='rgba(255,255,255,0.65)'/%3E%3C/svg%3E" alt="Ilustrasi Menu Login" class="login-left-illustration">
+        </div>
+        <div class="login-left-caption">
+          <div id="loginLeftTitle" class="login-left-title">SIAP-US</div>
+          <div id="loginLeftSubtitle" class="login-left-subtitle">(Sistem Informasi Ujian Smester)</div>
+          <div id="loginLeftDesc" class="login-left-desc">Barang siapa belum pernah merasakan pahitnya mencari ilmu walau sesaat, ia akan menelan hinanya kebodohan sepanjang hidupnya." – Imam Syafi’i.</div>
+        </div>
+        <div id="loginLeftContacts" class="login-left-contacts">
+          <span class="login-left-contact-item" data-contact="email"><i class="fa-solid fa-envelope"></i> <span id="loginContactEmail">...</span></span>
+          <span class="login-left-contact-item" data-contact="fb"><i class="fa-brands fa-facebook"></i> <span id="loginContactFb">...</span></span>
+          <span class="login-left-contact-item" data-contact="phone"><i class="fa-solid fa-phone"></i> <span id="loginContactPhone">...</span></span>
+        </div>
+      </div>
+      <div class="login-card">
+        <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" class="login-logo">
+        <div id="loginSchoolName" class="login-title">SIAP-US MADRASAH</div>
+        <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
 
-      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-        <div class="form-group">
-          <label><i class="fa-solid fa-user"></i> Username atau NIS Siswa</label>
-          <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username atau NIS" required autocomplete="username">
-        </div>
-        <div class="form-group">
-          <label><i class="fa-solid fa-lock"></i> Password</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
-          <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label><i class="fa-solid fa-user"></i> Username Admin/Guru atau NIS Siswa</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username atau NIS" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-lock"></i> Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
+          </button>
+        </form>
+        <button type="button" class="btn btn-outline btn-block" style="padding:10px; font-size:14px; margin-top:10px; border-color:var(--primary); color:var(--primary);" onclick="openStudentQrScanner()">
+          <i class="fa-solid fa-qrcode"></i> Login dengan QR Siswa
         </button>
-      </form>
-      <div style="margin-top:12px; text-align:center;">
-        <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
-          <i class="fa-solid fa-key"></i> Lupa Password Admin?
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
+            <i class="fa-solid fa-key"></i> Lupa Password Admin?
+          </button>
+        </div>
+
+        <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCAN QR LOGIN KHUSUS SISWA -->
+  <div id="studentQrModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; color:#0f172a; border-radius:16px; width:100%; max-width:380px; padding:20px; box-shadow:0 20px 45px rgba(0,0,0,0.3); text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:16px; color:var(--primary);"><i class="fa-solid fa-qrcode"></i> Scan QR Kartu Siswa</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeStudentQrScanner()" style="padding:4px 10px;">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
-      <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
-        Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
-      </div>
+      <div id="studentQrReader" style="width:100%; border-radius:10px; overflow:hidden; background:#0f172a; min-height:240px;"></div>
+      <div id="studentQrStatus" style="margin-top:10px; font-size:12.5px; color:#475569;">Arahkan kamera ke kode QR pada kartu peserta ujian siswa.</div>
+      <button type="button" class="btn btn-outline btn-block" style="margin-top:12px;" onclick="closeStudentQrScanner()">Batal</button>
     </div>
   </div>
 
@@ -897,14 +1646,11 @@
        2. VIEW: DASHBOARD & PANEL PENGELOLA GURU (ADMINISTRATOR)
        ===================================================================== -->
   <div id="teacherAppView" class="app-layout hidden">
-    <!-- SIDEBAR GURU -->
+    <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo">
-        <div class="sidebar-brand-text">
-          <h2 id="sidebarSchoolName">CBT PRO</h2>
-          <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
-        </div>
+        <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri">
       </div>
 
       <nav class="sidebar-nav">
@@ -913,7 +1659,7 @@
           <i class="fa-solid fa-chart-pie"></i> Dashboard Utama
         </button>
         <button class="nav-btn" data-tab="tabSettings" onclick="switchTeacherTab('tabSettings')">
-          <i class="fa-solid fa-school"></i> Identitas Sekolah
+          <i class="fa-solid fa-school"></i> Identitas Madrasah
         </button>
 
         <div class="nav-section-label">Data Master</div>
@@ -960,6 +1706,9 @@
         <button class="nav-btn" data-tab="tabPrintAdmin" onclick="switchTeacherTab('tabPrintAdmin')">
           <i class="fa-solid fa-print"></i> Cetak Kartu & Daftar Hadir
         </button>
+        <button class="nav-btn" data-tab="tabBackup" onclick="switchTeacherTab('tabBackup')">
+          <i class="fa-solid fa-database"></i> Backup &amp; Restore
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -976,7 +1725,11 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
+          <div class="topbar-brand-group">
+            <!-- Logo madrasah untuk posisi nomor 2 (di samping nama madrasah di atas) -->
+            <img id="topbarLogo2" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" class="topbar-logo-2">
+            <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle2">Sistem CBT Madrasah</div>
+          </div>
         </div>
         <div class="topbar-user">
           <span class="user-badge" id="topbarTeacherName"><i class="fa-solid fa-user-shield"></i> Administrator</span>
@@ -993,7 +1746,7 @@
           <div class="page-header">
             <div class="page-title">
               <h1>Dashboard Eksekutif CBT</h1>
-              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian sekolah.</p>
+              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian madrasah.</p>
             </div>
             <div style="display:flex; gap:10px;">
               <button class="btn btn-primary" onclick="switchTeacherTab('tabWordImport')">
@@ -1053,11 +1806,11 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 2: IDENTITAS SEKOLAH ==================== -->
+        <!-- ==================== TAB 2: IDENTITAS MADRASAH ==================== -->
         <section id="tabSettings" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
-              <h1>Pengaturan Identitas Sekolah</h1>
+              <h1>Pengaturan Identitas Madrasah</h1>
               <p>Identitas ini ditampilkan pada halaman login, dashboard, kartu ujian, dan kop laporan cetak.</p>
             </div>
           </div>
@@ -1066,7 +1819,7 @@
             <form id="schoolSettingsForm" onsubmit="handleSaveSchoolSettings(event)">
               <div class="form-grid">
                 <div class="form-group">
-                  <label>Nama Sekolah *</label>
+                  <label>Nama Madrasah *</label>
                   <input type="text" id="setSchoolName" class="form-control" required>
                 </div>
                 <div class="form-group">
@@ -1081,7 +1834,7 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Zona Waktu Sekolah *</label>
+                  <label>Zona Waktu Madrasah *</label>
                   <select id="setTimezone" class="form-control">
                     <option value="WIB">WIB (Asia/Jakarta - UTC+7)</option>
                     <option value="WITA">WITA (Asia/Makassar - UTC+8)</option>
@@ -1089,21 +1842,21 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Nama Kepala Sekolah *</label>
+                  <label>Nama Kepala Madrasah *</label>
                   <input type="text" id="setPrincipalName" class="form-control" required>
                 </div>
                 <div class="form-group">
-                  <label>NIP Kepala Sekolah</label>
+                  <label>NIP Kepala Madrasah</label>
                   <input type="text" id="setPrincipalNip" class="form-control">
                 </div>
                 <div class="form-group">
-                  <label>URL Logo Sekolah (atau Upload File di Bawah)</label>
+                  <label>URL Logo Madrasah (atau Upload File di Bawah)</label>
                   <input type="text" id="setSchoolLogoUrl" class="form-control">
                 </div>
               </div>
               <div class="form-grid">
                 <div class="form-group">
-                  <label>Alamat Lengkap Sekolah</label>
+                  <label>Alamat Lengkap Madrasah</label>
                   <input type="text" id="setSchoolAddress" class="form-control">
                 </div>
                 <div class="form-group">
@@ -1112,14 +1865,14 @@
                 </div>
                 <div class="form-group">
                   <label>Kode Pemulihan Lupa Password Admin (Opsional)</label>
-                  <input type="text" id="setAdminRecoveryCode" class="form-control" placeholder="Kosongkan jika tetap (Default: NIP Kepsek / CBTPRO-ADMIN-RESET)">
+                  <input type="text" id="setAdminRecoveryCode" class="form-control" placeholder="Kosongkan jika tetap (Default: NIP Kamad / CBTPRO-ADMIN-RESET)">
                 </div>
               </div>
               <div class="form-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:15px;">
                 <div class="form-group" style="margin:0;">
                   <label>Mode Kop Surat Dokumen Cetak</label>
                   <select id="setLetterheadMode" class="form-control">
-                    <option value="STANDARD">Standar (Logo + Teks Identitas Sekolah)</option>
+                    <option value="STANDARD">Standar (Logo + Teks Identitas Madrasah)</option>
                     <option value="CUSTOM_IMAGE">Kop Surat Custom (Gambar Kop Full-Width)</option>
                   </select>
                 </div>
@@ -1132,19 +1885,57 @@
                   <input type="file" id="setLetterheadFileInput" class="form-control" accept="image/*">
                 </div>
               </div>
+              <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border);">
+                <label for="loginLeftImageFileInput" style="display:flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-image"></i> Upload / Ganti Gambar Sebelah Kiri Menu Login
+                </label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <input type="file" id="loginLeftImageFileInput" class="form-control" accept="image/*" onchange="handleLoginLeftImageUpload(event)" style="flex:1; min-width:220px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetLoginLeftImage()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset ke Default CBT Pro v6.0
+                  </button>
+                </div>
+                <small style="color:var(--text-muted); display:block; margin-top:6px;">
+                  Khusus tampil di sisi kiri halaman login. Sebelum di-custom, tampil ilustrasi default CBT Pro v6.0.
+                </small>
+              </div>
               <div class="form-group">
                 <label>Unggah Logo Baru dari Komputer (PNG/JPG - Tersimpan Otomatis ke Supabase Storage)</label>
                 <input type="file" id="setLogoFileInput" class="form-control" accept="image/*">
               </div>
+              <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border);">
+                <label for="sidebarLogoFileInput" style="display:flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-upload"></i> Upload / Ganti Logo Menu Sebelah Kiri (Sidebar)
+                </label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <input type="file" id="sidebarLogoFileInput" class="form-control" accept="image/*" onchange="handleSidebarLogoUpload(event)" style="flex:1; min-width:220px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetSidebarLogo()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset ke Logo Madrasah
+                  </button>
+                </div>
+                <small style="color:var(--text-muted); display:block; margin-top:6px;">
+                  Logo ini khusus tampil di panel navigasi sebelah kiri atas untuk Admin dan seluruh Dewan Guru (tersimpan otomatis ke server).
+                </small>
+              </div>
               <div style="margin-top:16px;">
                 <button type="submit" class="btn btn-primary">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Identitas Sekolah
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Identitas Madrasah
                 </button>
               </div>
             </form>
           </div>
+        </section>
+
+        <!-- ==================== TAB BACKUP & RESTORE ==================== -->
+        <section id="tabBackup" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Backup &amp; Restore Database</h1>
+              <p>Ekspor dan pulihkan seluruh data aplikasi dalam format JSON Universal v5.2.</p>
+            </div>
+          </div>
           <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
-          <div class="card" style="margin-top:20px; border:1px solid #bfdbfe; background:linear-gradient(135deg,#f8fafc,#eff6ff);">
+          <div class="card" style="border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
             <div class="card-header">
               <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
             </div>
@@ -1182,6 +1973,12 @@
               <p>Kelola akun guru penyusun soal dan penyelenggara ujian.</p>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="btnToggleAllTeacherPass" class="btn btn-outline" onclick="toggleAllTeacherPasswords()" data-shown="0">
+                <i class="fa-solid fa-eye"></i> Lihat Password
+              </button>
+              <button type="button" class="btn btn-warning" onclick="openResetTeacherPasswordModal()">
+                <i class="fa-solid fa-key"></i> Reset Password
+              </button>
               <button class="btn btn-outline" onclick="downloadTeacherExcelTemplate()">
                 <i class="fa-solid fa-download"></i> Template Excel Guru
               </button>
@@ -1189,6 +1986,9 @@
                 <i class="fa-solid fa-file-excel"></i> Impor Excel Guru
                 <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportTeachersExcel(event)">
               </label>
+              <button type="button" class="btn btn-primary" onclick="openTeachersPdfMenuModal()">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
               <button class="btn btn-primary" onclick="openTeacherModal()">
                 <i class="fa-solid fa-user-plus"></i> Tambah Guru
               </button>
@@ -1202,12 +2002,13 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>NIP</th>
-                    <th>Nama Lengkap</th>
-                    <th>Username</th>
+                    <th style="white-space:nowrap;">NIP</th>
+                    <th style="white-space:nowrap;">Nama Lengkap</th>
+                    <th style="white-space:nowrap;">Username</th>
+                    <th style="white-space:nowrap;">Password</th>
                     <th>Mata Pelajaran Diampu</th>
-                    <th>No. HP</th>
-                    <th>Aksi</th>
+                    <th style="white-space:nowrap;">No. HP</th>
+                    <th style="white-space:nowrap;">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="teachersTableBody"></tbody>
@@ -1610,6 +2411,7 @@
                     <th>Durasi & Soal</th>
                     <th>Token</th>
                     <th>KKM & Publikasi</th>
+                    <th>Live Kamera</th>
                     <th>Status</th>
                     <th style="width:190px;">Aksi</th>
                   </tr>
@@ -1635,7 +2437,7 @@
                 <i class="fa-solid fa-file-excel"></i> Ekspor Hasil ke Excel
               </button>
               <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; background:#fff; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
-                <input type="checkbox" id="chkRepSignPrincipal" checked onchange="toggleReportSignatures()"> TTD Kepsek
+                <input type="checkbox" id="chkRepSignPrincipal" checked onchange="toggleReportSignatures()"> TTD Kamad
               </label>
               <button class="btn btn-outline" onclick="window.print()">
                 <i class="fa-solid fa-print"></i> Cetak Laporan / PDF
@@ -1717,7 +2519,7 @@
               <div id="repSignatureBlock" class="print-only-signature">
                 <div id="repSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Kepala Madrasah</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printRepPrincipalName">-</strong></div>
                   <div id="printRepPrincipalNip">NIP. -</div>
@@ -1744,7 +2546,7 @@
                 <i class="fa-solid fa-file-excel"></i> Ekspor Analisis ke Excel
               </button>
               <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; background:#fff; padding:6px 10px; border:1px solid var(--border); border-radius:8px;">
-                <input type="checkbox" id="chkAnlSignPrincipal" checked onchange="toggleReportSignatures()"> TTD Kepsek
+                <input type="checkbox" id="chkAnlSignPrincipal" checked onchange="toggleReportSignatures()"> TTD kamad
               </label>
               <button class="btn btn-outline" onclick="window.print()">
                 <i class="fa-solid fa-print"></i> Cetak Laporan Analisis
@@ -1848,7 +2650,7 @@
               <div id="anlSignatureBlock" class="print-only-signature">
                 <div id="anlSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Kepala Madrasah</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printAnlPrincipalName">-</strong></div>
                   <div id="printAnlPrincipalNip">NIP. -</div>
@@ -1886,7 +2688,7 @@
           </div>
 
           <div class="form-grid" style="margin-bottom:18px;">
-            <div class="card" style="margin-bottom:0; background:linear-gradient(135deg,#eff6ff,#ffffff); border-color:#bfdbfe;">
+            <div class="card" style="margin-bottom:0; background:linear-gradient(135deg,#ecfdf5,#ffffff); border-color:#a7f3d0;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="font-weight:800; color:var(--primary-dark);"><i class="fa-solid fa-key"></i> Token Ujian (Rotasi 5 Menit)</div>
                 <span id="monTokenStatusBadge" class="badge badge-gray">NONAKTIF</span>
@@ -1923,6 +2725,15 @@
             </div>
           </div>
 
+          <div class="mon-subtabs">
+            <button type="button" id="btnMonSubTable" class="mon-subtab-btn active" onclick="switchMonitoringSubTab('TABLE')">
+              <i class="fa-solid fa-table-list"></i> Tabel Monitoring
+            </button>
+            <button type="button" id="btnMonSubCamera" class="mon-subtab-btn" onclick="switchMonitoringSubTab('CAMERA')">
+              <i class="fa-solid fa-video"></i> Live Snapshot Kamera
+            </button>
+          </div>
+
           <div class="card">
             <div class="toolbar-filter">
               <select id="monitoringExamSelect" class="form-control" style="min-width:240px;" onchange="loadMonitoringData()">
@@ -1934,24 +2745,39 @@
               <select id="monitoringRoomSelect" class="form-control" style="min-width:190px;" onchange="renderMonitoringTableFiltered()">
                 <option value="">-- Semua Ruang --</option>
               </select>
+              <button type="button" id="btnRefreshLiveSnapshots" class="btn btn-success btn-sm hidden" onclick="renderLiveSnapshotGrid(true)">
+                <i class="fa-solid fa-camera-rotate"></i> Segarkan Snapshot
+              </button>
             </div>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>NIS & Nama Siswa</th>
-                    <th>Kelas</th>
-                    <th>Ujian</th>
-                    <th>Status Ujian</th>
-                    <th>Status Login</th>
-                    <th>Pelanggaran Pindah Tab</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="monitoringTableBody">
-                  <tr><td colspan="7" style="text-align:center; padding:20px;">Klik Muat Ulang Monitoring untuk melihat aktivitas peserta.</td></tr>
-                </tbody>
-              </table>
+
+            <div id="monitoringTablePanel">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>NIS & Nama Siswa</th>
+                      <th>Kelas</th>
+                      <th>Ujian</th>
+                      <th>Status Ujian</th>
+                      <th>Status Login</th>
+                      <th>Pelanggaran Pindah Tab</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monitoringTableBody">
+                    <tr><td colspan="7" style="text-align:center; padding:20px;">Klik Muat Ulang Monitoring untuk melihat aktivitas peserta.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="monitoringCameraPanel" class="hidden">
+              <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
+                <i class="fa-solid fa-circle-info"></i> Snapshot kamera siswa diperbarui otomatis setiap <strong>30 detik</strong> saat siswa mengerjakan ujian dengan fitur Live Kamera aktif. Klik foto untuk memperbesar.
+              </div>
+              <div id="liveSnapshotGrid" class="live-snap-grid">
+                <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta untuk ditampilkan.</div>
+              </div>
             </div>
           </div>
         </section>
@@ -1961,15 +2787,15 @@
           <div class="page-header no-print">
             <div class="page-title">
               <h1>Cetak Kartu Peserta, Daftar Hadir & Berita Acara</h1>
-              <p>Siapkan dokumen administrasi pelaksanaan ujian siap cetak (Format Kertas A4) dengan Kop Custom &amp; opsi TTD Kepala Sekolah.</p>
+              <p>Siapkan dokumen administrasi pelaksanaan ujian siap cetak (Format Kertas A4) dengan Kop Custom &amp; opsi TTD Kepala Madrasah.</p>
             </div>
             <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:13px; background:#fff; padding:8px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
-              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat Tanda Tangan Kepala Sekolah
+              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat Tanda Tangan Kepala Madrasah
             </label>
           </div>
 
-          <div class="form-grid no-print">
-            <div class="card">
+          <div class="print-menu-tiles-grid no-print"><button type="button" class="print-menu-tile is-active" data-print-panel="card_kartu" onclick="switchPrintMenuPanel('card_kartu')" style="--tile-accent:var(--primary); --tile-bg:#ecfdf5; --tile-border:#a7f3d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-id-card"></i></span><span class="print-menu-tile-label">Kartu Peserta</span></button><button type="button" class="print-menu-tile" data-print-panel="card_hadir" onclick="switchPrintMenuPanel('card_hadir')" style="--tile-accent:var(--success); --tile-bg:#f0fdf4; --tile-border:#bbf7d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-clipboard-user"></i></span><span class="print-menu-tile-label">Daftar Hadir</span></button><button type="button" class="print-menu-tile" data-print-panel="card_ba" onclick="switchPrintMenuPanel('card_ba')" style="--tile-accent:var(--warning); --tile-bg:#fffbeb; --tile-border:#fde68a;"><span class="print-menu-tile-icon"><i class="fa-solid fa-file-signature"></i></span><span class="print-menu-tile-label">Berita Acara</span></button><button type="button" class="print-menu-tile" data-print-panel="card_jadwal" onclick="switchPrintMenuPanel('card_jadwal')" style="--tile-accent:var(--primary); --tile-bg:#eff6ff; --tile-border:#bfdbfe;"><span class="print-menu-tile-icon"><i class="fa-solid fa-calendar-days"></i></span><span class="print-menu-tile-label">Jadwal Ujian</span></button><button type="button" class="print-menu-tile" data-print-panel="card_denah" onclick="switchPrintMenuPanel('card_denah')" style="--tile-accent:var(--success); --tile-bg:#f0fdf4; --tile-border:#bbf7d0;"><span class="print-menu-tile-icon"><i class="fa-solid fa-table-cells-large"></i></span><span class="print-menu-tile-label">Denah Ruang</span></button><button type="button" class="print-menu-tile" data-print-panel="card_daftar" onclick="switchPrintMenuPanel('card_daftar')" style="--tile-accent:var(--warning); --tile-bg:#fffbeb; --tile-border:#fde68a;"><span class="print-menu-tile-icon"><i class="fa-solid fa-users-rectangle"></i></span><span class="print-menu-tile-label">Daftar Nama / Ruang</span></button></div>
+          <div class="print-menu-panels no-print"><div id="card_kartu" class="print-menu-panel"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-id-card" style="color:var(--primary);"></i> Cetak Kartu Peserta Ujian</div>
               <div class="form-group">
                 <label>Pilih Kelas</label>
@@ -1987,9 +2813,7 @@
               <button class="btn btn-primary btn-block" onclick="generateExamCardsPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Kartu Peserta
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_hadir" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-clipboard-user" style="color:var(--success);"></i> Cetak Daftar Hadir Siswa</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
@@ -1999,16 +2823,34 @@
               </div>
               <div class="form-group">
                 <label>Pilih Kelas</label>
-                <select id="printAttClassSelect" class="form-control">
+                <select id="printAttClassSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
                   <option value="">-- Semua Kelas --</option>
                 </select>
+              </div>
+              <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+                <label style="margin-bottom:6px;"><i class="fa-solid fa-list-check"></i> Menu Keterangan Siswa (Opsional)</label>
+                <div style="display:flex; gap:6px; margin-bottom:8px;">
+                  <select id="attBulkStatusSelect" class="form-control" style="padding:6px 8px; font-size:12.5px;">
+                    <option value="">-- Kosongkan Semua --</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Tanpa Keterangan">Tanpa Keterangan</option>
+                  </select>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="applyBulkAttendanceStatus()" title="Terapkan pilihan ke semua siswa pada kelas terpilih">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Terapkan Semua
+                  </button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm btn-block" onclick="openAttendanceStatusModal()">
+                  <i class="fa-solid fa-user-check"></i> Atur Keterangan per Siswa (Manual / Otomatis)
+                </button>
+                <div id="attStatusSummaryText" style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">
+                  Format default: dikosongkan (terisi otomatis jika ada status dipilih).
+                </div>
               </div>
               <button class="btn btn-success btn-block" onclick="generateAttendanceSheetPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Hadir
               </button>
-            </div>
-
-            <div class="card">
+            </div></div><div id="card_ba" class="print-menu-panel hidden"><div class="card">
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
@@ -2043,8 +2885,61 @@
               <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
               </button>
-            </div>
-          </div>
+            </div></div><div id="card_jadwal" class="print-menu-panel hidden"><div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-calendar-days" style="color:var(--primary);"></i> Cetak Jadwal Ujian</div>
+              <div class="form-group">
+                <label>Filter Kelas (Opsional)</label>
+                <select id="printSchedClassSelect" class="form-control">
+                  <option value="">-- Semua Kelas --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Judul / Keterangan Tambahan (Opsional)</label>
+                <input type="text" id="printSchedNote" class="form-control" placeholder="Contoh: Peserta hadir 15 menit sebelum ujian dimulai.">
+              </div>
+              <button class="btn btn-primary btn-block" onclick="generateExamSchedulePreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Jadwal Ujian
+              </button>
+            </div></div><div id="card_denah" class="print-menu-panel hidden"><div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-table-cells-large" style="color:var(--success);"></i> Cetak Denah Ruang Ujian</div>
+              <div class="form-group">
+                <label>Pilih Ruang Ujian</label>
+                <select id="printFloorRoomSelect" class="form-control">
+                  <option value="">-- Pilih Ruang --</option>
+                </select>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Jumlah Kolom Meja</label>
+                  <input type="number" id="printFloorCols" class="form-control" value="4" min="1" max="10">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Urutan Kursi</label>
+                  <select id="printFloorOrder" class="form-control">
+                    <option value="ZIGZAG">Zig-Zag</option>
+                    <option value="ROW">Per Baris</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-success btn-block" onclick="generateRoomFloorPlanPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Denah Ruang
+              </button>
+            </div></div><div id="card_daftar" class="print-menu-panel hidden"><div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-users-rectangle" style="color:var(--warning);"></i> Cetak Daftar Nama / Ruang</div>
+              <div class="form-group">
+                <label>Pilih Ruang Ujian</label>
+                <select id="printRosterRoomSelect" class="form-control">
+                  <option value="">-- Semua Ruang --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Judul Dokumen (Opsional)</label>
+                <input type="text" id="printRosterTitle" class="form-control" placeholder="DAFTAR NAMA PESERTA PER RUANG">
+              </div>
+              <button class="btn btn-warning btn-block" onclick="generateRoomRosterPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Nama / Ruang
+              </button>
+            </div></div></div>
 
           <div id="printPreviewWrapper" class="card hidden">
             <div class="card-header no-print">
@@ -2069,8 +2964,8 @@
       <div style="display:flex; align-items:center; gap:12px;">
         <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo" style="width:38px; height:38px; border-radius:8px; background:#fff; padding:3px;">
         <div>
-          <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO SEKOLAH</div>
-          <div id="studentTopSub" style="font-size:11.5px; color:#93c5fd;">Portal Peserta Ujian</div>
+          <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO MADRASAH</div>
+          <div id="studentTopSub" style="font-size:11.5px; color:#6ee7b7;">Portal Peserta Ujian</div>
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:12px;">
@@ -2085,7 +2980,7 @@
     </header>
 
     <div class="content-container" style="max-width:1140px;">
-      <div class="card" style="background:linear-gradient(135deg, #1e3a8a, #1d4ed8); color:#fff; border:none;">
+      <div class="card" style="background:linear-gradient(135deg, #064e3b, #047857); color:#fff; border:none;">
         <h2 id="studentWelcomeTitle" style="font-size:20px; font-weight:800; margin-bottom:4px;">Selamat Datang, Peserta!</h2>
         <p id="studentWelcomeMeta" style="font-size:13.5px; color:#dbeafe;">Pastikan koneksi internet stabil dan periksa jadwal ujian yang tersedia untuk kelas Anda di bawah ini.</p>
       </div>
@@ -2127,8 +3022,8 @@
   <div id="examRunnerView" class="exam-runner-wrapper hidden">
     <header class="exam-header">
       <div>
-        <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN SEKOLAH</div>
-        <div id="runnerStudentIdentity" style="font-size:12px; color:#bfdbfe;">Peserta: -</div>
+        <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN MADRASAH</div>
+        <div id="runnerStudentIdentity" style="font-size:12px; color:#a7f3d0;">Peserta: -</div>
       </div>
       <div style="display:flex; align-items:center; gap:14px;">
         <div id="cheatWarningBadge" class="hidden" style="font-size:12px; background:#fef3c7; color:#92400e; font-weight:700; padding:6px 12px; border-radius:8px;">
@@ -2723,6 +3618,205 @@
       });
     }
 
+    const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
+    function makeSidebarLogoBackgroundTransparent(imgEl) {
+      if (!imgEl) return;
+      imgEl.style.setProperty('background', 'transparent', 'important');
+      imgEl.style.setProperty('box-shadow', 'none', 'important');
+      imgEl.style.setProperty('border', 'none', 'important');
+      imgEl.style.setProperty('object-fit', 'contain', 'important');
+      if (typeof fitSidebarLogoToAvailableSpace === 'function') {
+        requestAnimationFrame(fitSidebarLogoToAvailableSpace);
+      }
+      const src = imgEl.getAttribute('src') || '';
+      if (!src || imgEl.dataset.transparentProcessed === src) return;
+      const processCanvas = (imageObj) => {
+        try {
+          const w = imageObj.naturalWidth || imageObj.width;
+          const h = imageObj.naturalHeight || imageObj.height;
+          if (!w || !h) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imageObj, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+          // Deteksi warna latar dari 4 sudut gambar; jika latar putih/terang solid, jadikan transparan
+          const corners = [
+            0,
+            (w - 1) * 4,
+            ((h - 1) * w) * 4,
+            ((h - 1) * w + (w - 1)) * 4
+          ];
+          let whiteCornerCount = 0;
+          for (const idx of corners) {
+            if (data[idx + 3] > 200 && data[idx] >= 235 && data[idx + 1] >= 235 && data[idx + 2] >= 235) {
+              whiteCornerCount++;
+            }
+          }
+          if (whiteCornerCount >= 2) {
+            // Flood-fill dari tepi/sudut agar putih di dalam objek logo tidak ikut terhapus
+            const visited = new Uint8Array(w * h);
+            const stack = [];
+            const isNearWhite = (pIdx) => {
+              const i = pIdx * 4;
+              return data[i + 3] === 0 || (data[i] >= 235 && data[i + 1] >= 235 && data[i + 2] >= 235);
+            };
+            for (let x = 0; x < w; x++) {
+              if (isNearWhite(x)) { stack.push(x); visited[x] = 1; }
+              const b = (h - 1) * w + x;
+              if (isNearWhite(b)) { stack.push(b); visited[b] = 1; }
+            }
+            for (let y = 0; y < h; y++) {
+              const l = y * w;
+              if (isNearWhite(l)) { stack.push(l); visited[l] = 1; }
+              const r = y * w + (w - 1);
+              if (isNearWhite(r)) { stack.push(r); visited[r] = 1; }
+            }
+            while (stack.length > 0) {
+              const curr = stack.pop();
+              const ci = curr * 4;
+              data[ci + 3] = 0;
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              if (cx > 0 && !visited[curr - 1] && isNearWhite(curr - 1)) { visited[curr - 1] = 1; stack.push(curr - 1); }
+              if (cx < w - 1 && !visited[curr + 1] && isNearWhite(curr + 1)) { visited[curr + 1] = 1; stack.push(curr + 1); }
+              if (cy > 0 && !visited[curr - w] && isNearWhite(curr - w)) { visited[curr - w] = 1; stack.push(curr - w); }
+              if (cy < h - 1 && !visited[curr + w] && isNearWhite(curr + w)) { visited[curr + w] = 1; stack.push(curr + w); }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            const cleanDataUrl = canvas.toDataURL('image/png');
+            imgEl.dataset.transparentProcessed = cleanDataUrl;
+            imgEl.src = cleanDataUrl;
+          } else {
+            imgEl.dataset.transparentProcessed = src;
+          }
+        } catch (e) {
+          // Fallback jika gambar lintas-domain tanpa header CORS
+          imgEl.dataset.transparentProcessed = src;
+        }
+      };
+      if (src.startsWith('data:')) {
+        if (imgEl.complete && imgEl.naturalWidth > 0) processCanvas(imgEl);
+        else imgEl.onload = () => processCanvas(imgEl);
+      } else {
+        const tempImg = new Image();
+        tempImg.crossOrigin = 'anonymous';
+        tempImg.onload = () => processCanvas(tempImg);
+        tempImg.onerror = () => { imgEl.dataset.transparentProcessed = src; };
+        tempImg.src = src;
+      }
+    }
+    function getEffectiveSidebarLogoUrl() {
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      if (cfg && cfg.sideLogo) return cfg.sideLogo;
+      const localSaved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY) || '';
+      if (localSaved) return localSaved;
+      return (STATE.settings && STATE.settings.SCHOOL_LOGO)
+        ? STATE.settings.SCHOOL_LOGO
+        : 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+    }
+    function applySavedSidebarLogo() {
+      const sideLogo1 = document.getElementById('sidebarLogo1');
+      if (!sideLogo1) return;
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverSideLogo = (cfg && cfg.sideLogo) ? cfg.sideLogo : '';
+      const localSaved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY) || '';
+      const schoolLogo = (STATE.settings && STATE.settings.SCHOOL_LOGO)
+        ? STATE.settings.SCHOOL_LOGO
+        : 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+      if (serverSideLogo) {
+        sideLogo1.dataset.customLogo = '1';
+        sideLogo1.src = serverSideLogo;
+        try { localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, serverSideLogo); } catch (err) {}
+      } else if (localSaved && !STATE.settings) {
+        sideLogo1.dataset.customLogo = '1';
+        sideLogo1.src = localSaved;
+      } else {
+        delete sideLogo1.dataset.customLogo;
+        sideLogo1.src = schoolLogo;
+      }
+      makeSidebarLogoBackgroundTransparent(sideLogo1);
+    }
+    function fitSidebarLogoToAvailableSpace() {
+      const sidebar = document.getElementById('teacherSidebar');
+      const brandBox = sidebar ? sidebar.querySelector('.sidebar-brand') : null;
+      const logoImg = document.getElementById('sidebarLogo1');
+      if (!sidebar || !brandBox || !logoImg) return;
+      brandBox.style.height = '112px';
+      brandBox.style.minHeight = '112px';
+      brandBox.style.maxHeight = '112px';
+      brandBox.style.padding = '6px 8px';
+      brandBox.style.overflow = 'hidden';
+      logoImg.style.setProperty('background', 'transparent', 'important');
+      logoImg.style.setProperty('box-shadow', 'none', 'important');
+      logoImg.style.setProperty('border', 'none', 'important');
+      logoImg.style.setProperty('width', '100%', 'important');
+      logoImg.style.setProperty('height', '100%', 'important');
+      logoImg.style.setProperty('max-width', '100%', 'important');
+      logoImg.style.setProperty('max-height', '100%', 'important');
+      logoImg.style.setProperty('min-height', '0', 'important');
+      logoImg.style.setProperty('object-fit', 'contain', 'important');
+    }
+    window.addEventListener('resize', fitSidebarLogoToAvailableSpace);
+    document.addEventListener('DOMContentLoaded', fitSidebarLogoToAvailableSpace);
+    async function handleSidebarLogoUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (PNG, JPG, WEBP, SVG) untuk logo.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      try {
+        showLoading('Mengunggah logo menu kiri ke server...');
+        const fileData = await readFileAsBase64(file);
+        const uploadedUrl = await uploadBase64ToSupabase(fileData.base64, fileData.mimeType || 'image/png', 'sidebar_logo_');
+        const cfg = parseV51Config();
+        cfg.sideLogo = uploadedUrl;
+        await persistV51Config(cfg, null);
+        try { localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, uploadedUrl); } catch (err) {}
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        if (sideLogo1) {
+          sideLogo1.dataset.customLogo = '1';
+          sideLogo1.src = uploadedUrl;
+          makeSidebarLogoBackgroundTransparent(sideLogo1);
+        }
+        hideLoading();
+        showToast('Logo menu kiri atas berhasil diganti dan otomatis diperbarui untuk seluruh Dewan Guru.', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mengunggah logo menu kiri: ' + ((err && err.message) ? err.message : String(err)), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+    async function resetSidebarLogo() {
+      try {
+        showLoading('Mengembalikan logo menu kiri ke logo madrasah...');
+        try { localStorage.removeItem(SIDEBAR_LOGO_STORAGE_KEY); } catch (err) {}
+        const cfg = parseV51Config();
+        delete cfg.sideLogo;
+        await persistV51Config(cfg, null);
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        const fileInput = document.getElementById('sidebarLogoFileInput');
+        if (fileInput) fileInput.value = '';
+        if (sideLogo1) {
+          delete sideLogo1.dataset.customLogo;
+          const s = STATE.settings || {};
+          sideLogo1.src = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+          makeSidebarLogoBackgroundTransparent(sideLogo1);
+        }
+        hideLoading();
+        showToast('Logo menu sebelah kiri dikembalikan ke logo madrasah untuk Admin dan Dewan Guru.', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mereset logo menu kiri: ' + ((err && err.message) ? err.message : String(err)), 'error');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', applySavedSidebarLogo);
+
     /* ================= INISIALISASI SAAT HALAMAN DIMUAT ================= */
     window.addEventListener('DOMContentLoaded', async () => {
       if (STATE.token) {
@@ -2732,6 +3826,7 @@
             STATE.session = res.session;
             STATE.settings = res.settings || {};
             applySchoolBranding();
+      formatLoginSchoolNameWithBagikPapan();
             routeByRole();
             return;
           }
@@ -2739,7 +3834,7 @@
         localStorage.removeItem('CBT_PRO_SESSION_TOKEN');
         STATE.token = '';
       }
-      // Ambil identitas sekolah untuk halaman login
+      // Ambil identitas madrasah untuk halaman login
       try {
         const pub = await callBackend('getPublicSettings', [], null);
         if (pub) {
@@ -2749,6 +3844,90 @@
       } catch (e) {}
     });
 
+
+    const LOGIN_LEFT_IMAGE_STORAGE_KEY = 'CBT_PRO_LOGIN_LEFT_IMAGE';
+    const DEFAULT_LOGIN_LEFT_IMAGE = document.getElementById('loginLeftImage') ? document.getElementById('loginLeftImage').getAttribute('src') : '';
+
+    function applySavedLoginLeftImage() {
+      const imgEl = document.getElementById('loginLeftImage');
+      if (!imgEl) return;
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverImg = (cfg && cfg.loginLeftImg) ? cfg.loginLeftImg : '';
+      let localImg = '';
+      try { localImg = localStorage.getItem(LOGIN_LEFT_IMAGE_STORAGE_KEY) || ''; } catch (e) {}
+      const effectiveImg = serverImg || localImg || imgEl.dataset.defaultSrc || imgEl.getAttribute('src');
+      if (!imgEl.dataset.defaultSrc) imgEl.dataset.defaultSrc = imgEl.getAttribute('src');
+      if (effectiveImg) imgEl.src = effectiveImg;
+    }
+
+    async function handleLoginLeftImageUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (PNG, JPG, WEBP, SVG) untuk menu login.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      try {
+        showLoading('Mengunggah gambar menu login...');
+        const fileData = await readFileAsBase64(file);
+        let uploadedUrl = '';
+        try {
+          uploadedUrl = await uploadBase64ToSupabase(fileData.base64, fileData.mimeType || 'image/png', 'login_left_');
+        } catch (e) {
+          uploadedUrl = 'data:' + (fileData.mimeType || 'image/png') + ';base64,' + fileData.base64;
+        }
+        try {
+          const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+          cfg.loginLeftImg = uploadedUrl;
+          if (STATE.token && typeof persistV51Config === 'function') {
+            await persistV51Config(cfg, null);
+          }
+        } catch (e) {}
+        try { localStorage.setItem(LOGIN_LEFT_IMAGE_STORAGE_KEY, uploadedUrl); } catch (e) {}
+        const imgEl = document.getElementById('loginLeftImage');
+        if (imgEl) imgEl.src = uploadedUrl;
+        hideLoading();
+        showToast('Gambar sebelah kiri menu login berhasil diperbarui!', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mengunggah gambar login: ' + (err && err.message ? err.message : String(err)), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function resetLoginLeftImage() {
+      try {
+        try { localStorage.removeItem(LOGIN_LEFT_IMAGE_STORAGE_KEY); } catch (e) {}
+        try {
+          const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+          delete cfg.loginLeftImg;
+          if (STATE.token && typeof persistV51Config === 'function') {
+            await persistV51Config(cfg, 'Mengembalikan gambar login ke default...');
+          }
+        } catch (e) {}
+        const imgEl = document.getElementById('loginLeftImage');
+        if (imgEl && imgEl.dataset.defaultSrc) imgEl.src = imgEl.dataset.defaultSrc;
+        showToast('Gambar menu login dikembalikan ke default CBT Pro v6.0.', 'success');
+      } catch (err) {
+        showToast('Gagal mereset gambar login.', 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', applySavedLoginLeftImage);
+
+    
+    function formatLoginSchoolNameWithBagikPapan() {
+      const el = document.getElementById('loginSchoolName');
+      if (!el) return;
+      const raw = (el.textContent || '').trim();
+      const match = raw.match(/^(.*?)\s*bagik\s+papan$/i);
+      if (match && match[1].trim()) {
+        el.innerHTML = escapeHtml(match[1].trim()) + '<br><span style="white-space:nowrap;">BAGIK PAPAN</span>';
+      }
+    }
+
     function applySchoolBranding() {
       const s = STATE.settings || {};
       const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
@@ -2757,18 +3936,40 @@
 
       document.getElementById('loginSchoolLogo').src = logo;
       document.getElementById('loginSchoolName').textContent = name;
+      formatLoginSchoolNameWithBagikPapan();
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
+      applySavedLoginLeftImage();
 
-      document.getElementById('sidebarLogo').src = logo;
-      document.getElementById('sidebarSchoolName').textContent = name;
-      document.getElementById('sidebarAcademicYear').textContent = tp;
-      document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
+      const cfgSide = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverSideLogo = (cfgSide && cfgSide.sideLogo) ? cfgSide.sideLogo : '';
+      const sideLogo1 = document.getElementById('sidebarLogo1');
+      if (sideLogo1) {
+        if (serverSideLogo) {
+          sideLogo1.dataset.customLogo = '1';
+          sideLogo1.src = serverSideLogo;
+          try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO_LEFT', serverSideLogo); } catch (err) {}
+        } else {
+          delete sideLogo1.dataset.customLogo;
+          try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO_LEFT'); } catch (err) {}
+          sideLogo1.src = logo;
+        }
+        makeSidebarLogoBackgroundTransparent(sideLogo1);
+      }
+      const sideName1 = document.getElementById('sidebarSchoolName1');
+      if (sideName1) sideName1.textContent = name;
+      const sideYear1 = document.getElementById('sidebarAcademicYear1');
+      if (sideYear1) sideYear1.textContent = tp;
+
+      const topLogo2 = document.getElementById('topbarLogo2');
+      if (topLogo2) topLogo2.src = logo;
+      const topTitle2 = document.getElementById('topbarSchoolTitle2');
+      if (topTitle2) topTitle2.textContent = name + ' (' + tp + ')';
 
       document.getElementById('studentTopLogo').src = logo;
       document.getElementById('studentTopSchool').textContent = name;
       document.getElementById('studentTopSub').textContent = tp;
 
-      // Isi form pengaturan sekolah
+      // Isi form pengaturan madrasah
       document.getElementById('setSchoolName').value = s.SCHOOL_NAME || '';
       document.getElementById('setAcademicYear').value = s.ACADEMIC_YEAR || '';
       document.getElementById('setSemester').value = s.SEMESTER || 'Ganjil';
@@ -2807,6 +4008,93 @@
       routeByRole();
     }
 
+    /* ================= LOGIN QR KHUSUS SISWA ================= */
+    let _studentQrScannerInstance = null;
+    let _studentQrProcessing = false;
+
+    function openStudentQrScanner() {
+      const modal = document.getElementById('studentQrModal');
+      const statusEl = document.getElementById('studentQrStatus');
+      if (!modal) return;
+      _studentQrProcessing = false;
+      modal.classList.remove('hidden');
+      if (statusEl) statusEl.textContent = 'Mengaktifkan kamera...';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        if (statusEl) statusEl.textContent = 'Library scanner QR gagal dimuat. Periksa koneksi internet Anda.';
+        return;
+      }
+
+      if (_studentQrScannerInstance) {
+        _studentQrScannerInstance.stop().catch(() => {}).finally(() => {
+          _studentQrScannerInstance = null;
+          _startStudentQrCamera();
+        });
+      } else {
+        _startStudentQrCamera();
+      }
+    }
+
+    function _startStudentQrCamera() {
+      const statusEl = document.getElementById('studentQrStatus');
+      _studentQrScannerInstance = new Html5Qrcode('studentQrReader');
+      _studentQrScannerInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          if (_studentQrProcessing) return;
+          _studentQrProcessing = true;
+          handleStudentQrDecoded(decodedText);
+        },
+        () => {}
+      ).then(() => {
+        if (statusEl) statusEl.textContent = 'Arahkan kamera ke kode QR pada kartu peserta ujian siswa.';
+      }).catch((err) => {
+        if (statusEl) statusEl.textContent = 'Tidak dapat mengakses kamera: ' + (err && err.message ? err.message : 'Pastikan izin kamera diaktifkan.');
+      });
+    }
+
+    function closeStudentQrScanner() {
+      const modal = document.getElementById('studentQrModal');
+      if (_studentQrScannerInstance) {
+        const inst = _studentQrScannerInstance;
+        _studentQrScannerInstance = null;
+        inst.stop().then(() => inst.clear()).catch(() => {});
+      }
+      if (modal) modal.classList.add('hidden');
+      _studentQrProcessing = false;
+    }
+
+    async function handleStudentQrDecoded(decodedText) {
+      const statusEl = document.getElementById('studentQrStatus');
+      let u = '', p = '';
+      try {
+        const parsed = JSON.parse(decodedText);
+        if (parsed && parsed.u && parsed.p) {
+          u = String(parsed.u).trim();
+          p = String(parsed.p).trim();
+        }
+      } catch (e) {
+        if (String(decodedText).includes('|')) {
+          const parts = String(decodedText).split('|');
+          u = String(parts[0] || '').trim();
+          p = String(parts[1] || '').trim();
+        }
+      }
+
+      if (!u || !p) {
+        if (statusEl) statusEl.textContent = 'QR tidak dikenali. Gunakan QR dari Kartu Peserta Ujian.';
+        _studentQrProcessing = false;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'QR terbaca! Sedang masuk sebagai ' + u + '...';
+      closeStudentQrScanner();
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+      await handleLoginSubmit({ preventDefault: () => {} });
+    }
+
     async function handleLogout() {
       _cheatListenerActive = false;
       if (STATE.examRunner.timerInterval) {
@@ -2828,6 +4116,8 @@
     function routeByRole() {
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
+        applySchoolBranding();
+        applySavedSidebarLogo();
         document.getElementById('studentDashboardView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
         document.getElementById('teacherAppView').classList.remove('hidden');
@@ -2836,7 +4126,7 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
-        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
+        const adminOnlyTabs = ['tabSettings', 'tabBackup', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
           if (isProctor) {
@@ -2859,6 +4149,7 @@
           el.classList.toggle('hidden', !isAdmin);
         });
         switchTeacherTab(isProctor ? 'tabMonitoring' : 'tabDashboard');
+        if (typeof fitSidebarLogoToAvailableSpace === 'function') { requestAnimationFrame(fitSidebarLogoToAvailableSpace); }
         refreshTeacherData();
       } else {
         document.getElementById('teacherAppView').classList.add('hidden');
@@ -2884,6 +4175,9 @@
         loadFilteredQuestions();
       } else if (tabId === 'tabMonitoring') {
         loadMonitoringData();
+      }
+      if (typeof fitSidebarLogoToAvailableSpace === 'function') {
+        requestAnimationFrame(fitSidebarLogoToAvailableSpace);
       }
     }
 
@@ -2995,9 +4289,26 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
+
+      const schedCls = document.getElementById('printSchedClassSelect');
+      if (schedCls) schedCls.innerHTML = clsFilter.innerHTML;
+      const cfgRoomsPrint = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+      const roomOptsHtml = cfgRoomsPrint.map(r => `<option value="${escapeHtml(r.RoomID)}">${escapeHtml(r.RoomName)}</option>`).join('');
+      const floorRm = document.getElementById('printFloorRoomSelect');
+      if (floorRm) {
+        const curFr = floorRm.value;
+        floorRm.innerHTML = '<option value="">-- Pilih Ruang --</option>' + roomOptsHtml;
+        if (curFr) floorRm.value = curFr;
+      }
+      const rosterRm = document.getElementById('printRosterRoomSelect');
+      if (rosterRm) {
+        const curRr = rosterRm.value;
+        rosterRm.innerHTML = '<option value="">-- Semua Ruang --</option>' + roomOptsHtml;
+        if (curRr) rosterRm.value = curRr;
+      }
     }
 
-    /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
+    /* ================= PENGATURAN IDENTITAS MADRASAH ================= */
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
       const payload = {
@@ -3028,9 +4339,15 @@
         payload.letterheadMimeType = lhData.mimeType;
       }
 
-      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
+      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas madrasah...');
       if (res.success) {
         STATE.settings = res.settings;
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        const cfgAfterSave = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+        if (sideLogo1 && !cfgAfterSave.sideLogo) {
+          delete sideLogo1.dataset.customLogo;
+          sideLogo1.src = (STATE.settings && STATE.settings.SCHOOL_LOGO) ? STATE.settings.SCHOOL_LOGO : sideLogo1.src;
+        }
         applySchoolBranding();
         fileInput.value = '';
         showToast(res.message, 'success');
@@ -3053,9 +4370,97 @@
       document.getElementById('universalModal').classList.add('hidden');
     }
 
-    /* ================= CRUD 1: DATA GURU ================= */
+    /* ================= CRUD 1: DATA GURU (USERNAME, PASSWORD, RESET SISTEM & DOWNLOAD PDF) ================= */
+    function getTeacherPasswordCacheMap() {
+      try {
+        return JSON.parse(localStorage.getItem('CBT_PRO_TEACHER_PASS_MAP') || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTeacherPasswordToCache(teacherId, username, password) {
+      if (!password) return;
+      const map = getTeacherPasswordCacheMap();
+      const entry = { password: String(password), updatedAt: new Date().toISOString() };
+      if (teacherId) map['id:' + String(teacherId)] = entry;
+      if (username) map['user:' + String(username).toLowerCase()] = entry;
+      localStorage.setItem('CBT_PRO_TEACHER_PASS_MAP', JSON.stringify(map));
+    }
+
+    function getTeacherDisplayPassword(t) {
+      if (!t) return '';
+      if (t.PlainPassword) return String(t.PlainPassword);
+      if (t.Password && String(t.Password).length <= 32 && !String(t.Password).startsWith('$2')) return String(t.Password);
+      const map = getTeacherPasswordCacheMap();
+      if (t.TeacherID && map['id:' + String(t.TeacherID)] && map['id:' + String(t.TeacherID)].password) {
+        return map['id:' + String(t.TeacherID)].password;
+      }
+      if (t.Username && map['user:' + String(t.Username).toLowerCase()] && map['user:' + String(t.Username).toLowerCase()].password) {
+        return map['user:' + String(t.Username).toLowerCase()].password;
+      }
+      return '';
+    }
+
+    function generateSystemTeacherPassword(nip) {
+      const randDigits = String(Math.floor(100000 + Math.random() * 900000));
+      return 'GRU-' + randDigits;
+    }
+
+    function syncTeacherUsernameFromNip(forceOverwrite = false) {
+      const nipEl = document.getElementById('mdlTchNip');
+      const userEl = document.getElementById('mdlTchUser');
+      if (!nipEl || !userEl) return;
+      const nipVal = nipEl.value.trim();
+      if (!nipVal) return;
+      if (forceOverwrite || !userEl.dataset.manualEdited || userEl.value.trim() === '') {
+        userEl.value = nipVal;
+      }
+    }
+
+    function applySystemTeacherPasswordToInput() {
+      const nipVal = document.getElementById('mdlTchNip') ? document.getElementById('mdlTchNip').value.trim() : '';
+      const passEl = document.getElementById('mdlTchPass');
+      const modeManual = document.getElementById('mdlTchPassModeManual');
+      const modeSystem = document.getElementById('mdlTchPassModeSystem');
+      if (!passEl) return;
+      if (modeSystem) modeSystem.checked = true;
+      if (modeManual) modeManual.checked = false;
+      passEl.type = 'text';
+      passEl.value = generateSystemTeacherPassword(nipVal);
+      passEl.focus();
+    }
+
+    function toggleTeacherPassMode() {
+      const modeManual = document.getElementById('mdlTchPassModeManual');
+      const passEl = document.getElementById('mdlTchPass');
+      if (!passEl) return;
+      if (modeManual && modeManual.checked) {
+        passEl.type = 'text';
+        passEl.focus();
+      } else {
+        applySystemTeacherPasswordToInput();
+      }
+    }
+
+    function toggleAllTeacherPasswords() {
+      const btn = document.getElementById('btnToggleAllTeacherPass');
+      if (!btn) return;
+      const isShown = btn.dataset.shown === '1';
+      if (isShown) {
+        btn.dataset.shown = '0';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i> Lihat Password';
+      } else {
+        btn.dataset.shown = '1';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Sembunyikan Password';
+      }
+      renderTeachersTable();
+    }
+
     function renderTeachersTable() {
       const q = (document.getElementById('searchTeacherInput').value || '').toLowerCase();
+      const btnTogglePw = document.getElementById('btnToggleAllTeacherPass');
+      const showPw = btnTogglePw ? btnTogglePw.dataset.shown === '1' : false;
       const subjMap = {};
       STATE.master.subjects.forEach(s => { subjMap[s.SubjectID] = s.SubjectName; });
 
@@ -3068,31 +4473,285 @@
 
       const tbody = document.getElementById('teachersTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">Belum ada data guru.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Belum ada data guru.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = list.map(t => {
+      tbody.innerHTML = list.map((t, idx) => {
         const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).join(', ');
+        const passVal = getTeacherDisplayPassword(t);
+        const passHtml = passVal
+          ? `<code style="font-weight:700; color:var(--primary-dark); background:#f1f5f9; padding:2px 7px; border-radius:5px; white-space:nowrap; display:inline-block;">${showPw ? escapeHtml(passVal) : '••••••••'}</code>`
+          : `<span class="badge badge-gray" style="white-space:nowrap;" title="Password dibuat saat tambah/reset">Tersimpan</span>`;
+
         return `
           <tr>
-            <td>${escapeHtml(t.NIP || '-')}</td>
-            <td><strong>${escapeHtml(t.FullName)}</strong></td>
-            <td><span class="badge badge-blue">${escapeHtml(t.Username)}</span></td>
+            <td style="white-space:nowrap;">${escapeHtml(t.NIP || '-')}</td>
+            <td style="white-space:nowrap;"><strong>${escapeHtml(t.FullName)}</strong></td>
+            <td style="white-space:nowrap;"><span class="badge badge-blue" style="white-space:nowrap;">${escapeHtml(t.Username)}</span></td>
+            <td style="white-space:nowrap;">${passHtml}</td>
             <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
-            <td>${escapeHtml(t.Phone || '-')}</td>
-            <td>
-              <button class="btn btn-outline btn-sm" onclick="openTeacherModal('${t.TeacherID}')"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-danger btn-sm" onclick="confirmDeleteTeacher('${t.TeacherID}', '${escapeHtml(t.FullName)}')"><i class="fa-solid fa-trash"></i></button>
+            <td style="white-space:nowrap;">${escapeHtml(t.Phone || '-')}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="openTeacherModal('${t.TeacherID}')" title="Edit Guru"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm" onclick="confirmDeleteTeacher('${t.TeacherID}', '${escapeHtml(t.FullName)}')" title="Hapus Guru"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
+    function openResetTeacherPasswordModal() {
+      const teachers = (STATE.master.teachers || []).filter(t => String(t.NIP || '').indexOf('PROCTOR:') !== 0);
+      if (teachers.length === 0) {
+        showToast('Belum ada data guru yang tersedia.', 'warning');
+        return;
+      }
+      const opts = teachers.map(t => `<option value="${escapeHtml(t.TeacherID)}">${escapeHtml(t.FullName)} (NIP: ${escapeHtml(t.NIP || '-')} | User: ${escapeHtml(t.Username || '-')})</option>`).join('');
+      const body = `
+        <div class="form-group">
+          <label>Pilih Guru yang Akan Direset Passwordnya *</label>
+          <select id="mdlTopResetTeacherSelect" class="form-control">${opts}</select>
+        </div>
+        <div style="font-size:12.5px; color:var(--text-muted); background:#fefce8; border:1px solid #fde047; padding:10px; border-radius:8px;">
+          <i class="fa-solid fa-circle-info"></i> Sistem akan membuatkan password baru secara otomatis untuk guru terpilih.
+        </div>
+      `;
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        <button class="btn btn-warning" onclick="submitTopResetTeacherPassword()"><i class="fa-solid fa-key"></i> Reset Password Sekarang</button>
+      `;
+      openUniversalModal('Reset Password Guru', body, footer);
+    }
+
+    async function submitTopResetTeacherPassword() {
+      const sel = document.getElementById('mdlTopResetTeacherSelect');
+      const teacherId = sel ? sel.value : '';
+      if (!teacherId) return;
+      const t = (STATE.master.teachers || []).find(x => String(x.TeacherID) === String(teacherId));
+      if (!t) return;
+      closeUniversalModal();
+      await handleSystemResetTeacherPassword(t.TeacherID, t.FullName, t.NIP || '', t.Username || '');
+    }
+
+    async function handleSystemResetTeacherPassword(teacherId, fullName, nip, username) {
+      const t = STATE.master.teachers.find(x => String(x.TeacherID) === String(teacherId)) || {};
+      const targetNip = nip || t.NIP || '';
+      const targetUser = username || t.Username || targetNip;
+      const newPass = generateSystemTeacherPassword(targetNip);
+      if (!confirm('Reset password guru "' + fullName + '" oleh sistem menjadi:\nUsername: ' + targetUser + '\nPassword Baru: ' + newPass + '\n\nLanjutkan?')) return;
+
+      const payload = {
+        TeacherID: t.TeacherID || teacherId,
+        NIP: targetNip,
+        FullName: t.FullName || fullName,
+        Username: targetUser,
+        Password: newPass,
+        Phone: t.Phone || '',
+        SubjectIDs: t.SubjectIDs || ''
+      };
+      const res = await callBackend('saveTeacher', [STATE.token, payload], 'Mereset password guru oleh sistem...');
+      if (res && res.success) {
+        saveTeacherPasswordToCache(payload.TeacherID, payload.Username, newPass);
+        showToast('Password ' + fullName + ' direset sistem menjadi: ' + newPass, 'success');
+        await refreshTeacherData();
+        openTeacherCredentialResultModal(payload.FullName, payload.NIP, payload.Username, newPass, payload.TeacherID);
+      } else {
+        showToast((res && res.message) ? res.message : 'Gagal mereset password guru.', 'error');
+      }
+    }
+
+    function openTeacherCredentialResultModal(fullName, nip, username, password, teacherId) {
+      const body = `
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:16px; font-size:13.5px; line-height:1.7;">
+          <div style="font-weight:800; color:#166534; font-size:15px; margin-bottom:8px;">
+            <i class="fa-solid fa-circle-check"></i> Kredensial Akun Guru Berhasil Diperbarui
+          </div>
+          <table style="width:100%; font-size:13px;">
+            <tr><td style="width:130px;">Nama Lengkap</td><td>: <strong>${escapeHtml(fullName)}</strong></td></tr>
+            <tr><td>NIP</td><td>: ${escapeHtml(nip || '-')}</td></tr>
+            <tr><td>Username</td><td>: <span class="badge badge-blue">${escapeHtml(username)}</span></td></tr>
+            <tr><td>Password</td><td>: <code style="font-size:14px; font-weight:800; color:#b91c1c; background:#fff; padding:2px 8px; border-radius:5px; border:1px solid #fecaca;">${escapeHtml(password)}</code></td></tr>
+          </table>
+        </div>
+      `;
+      const footer = `
+        <button class="btn btn-primary" onclick="downloadSingleTeacherPdf('${escapeHtml(teacherId || '')}', '${escapeHtml(fullName)}', '${escapeHtml(nip || '')}', '${escapeHtml(username)}', '${escapeHtml(password)}')"><i class="fa-solid fa-file-pdf"></i> Download PDF Akun</button>
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Tutup</button>
+      `;
+      openUniversalModal('Informasi Akun Guru', body, footer);
+    }
+
+    function buildTeacherAccountPrintHtml(teachersArr, customPassMap = {}) {
+      const s = STATE.settings || {};
+      const schoolName = s.SCHOOL_NAME || 'CBT PRO';
+      const schoolAddr = s.SCHOOL_ADDRESS || '';
+      const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
+      const subjMap = {};
+      (STATE.master.subjects || []).forEach(sub => { subjMap[sub.SubjectID] = sub.SubjectName; });
+
+      const rowsHtml = teachersArr.map((t, idx) => {
+        const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).filter(Boolean).join(', ');
+        const passDisplay = customPassMap[t.TeacherID] || getTeacherDisplayPassword(t) || '(Tersimpan di Sistem)';
+        return `
+          <tr>
+            <td style="text-align:center; border:1px solid #000; padding:7px;">${idx + 1}</td>
+            <td style="border:1px solid #000; padding:7px; white-space:nowrap;">${escapeHtml(t.NIP || '-')}</td>
+            <td style="border:1px solid #000; padding:7px; white-space:nowrap;"><strong>${escapeHtml(t.FullName)}</strong></td>
+            <td style="border:1px solid #000; padding:7px; white-space:nowrap;"><code>${escapeHtml(t.Username)}</code></td>
+            <td style="border:1px solid #000; padding:7px; white-space:nowrap;"><code>${escapeHtml(passDisplay)}</code></td>
+            <td style="border:1px solid #000; padding:7px;">${escapeHtml(sNames || 'Semua Mapel')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div style="padding:16px; color:#000; background:#fff;">
+          ${renderDocumentLetterheadHtml('DAFTAR AKUN LOGIN GURU (USERNAME & PASSWORD)')}
+          <div style="font-size:12px; margin-bottom:12px; display:flex; justify-content:space-between;">
+            <div><strong>Madrasah:</strong> ${escapeHtml(schoolName)}</div>
+            <div><strong>Periode:</strong> ${escapeHtml(tp)}</div>
+          </div>
+          <p style="font-size:11.5px; color:#334155; margin-bottom:10px;">${escapeHtml(schoolAddr)}</p>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:7px; width:42px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:7px;">NIP</th>
+                <th style="border:1px solid #000; padding:7px;">Nama Lengkap Guru</th>
+                <th style="border:1px solid #000; padding:7px;">Username</th>
+                <th style="border:1px solid #000; padding:7px;">Password</th>
+                <th style="border:1px solid #000; padding:7px;">Mata Pelajaran</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="margin-top:24px; font-size:11.5px; color:#475569;">
+            * Harap simpan dokumen ini dengan aman dan rahasiakan kredensial login guru.
+          </div>
+        </div>
+      `;
+    }
+
+    function openTeachersPdfMenuModal() {
+      const subjMap = {};
+      (STATE.master.subjects || []).forEach(sub => { subjMap[sub.SubjectID] = sub.SubjectName; });
+      const teachersList = (STATE.master.teachers || []).filter(t => String(t.NIP || '').indexOf('PROCTOR:') !== 0);
+
+      if (teachersList.length === 0) {
+        showToast('Belum ada data guru untuk diunduh dalam PDF.', 'warning');
+        return;
+      }
+
+      const checklistHtml = teachersList.map((t, i) => {
+        const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).filter(Boolean).join(', ');
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; cursor:pointer;">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" class="pdf-tch-chk" value="${escapeHtml(t.TeacherID)}" checked>
+              <span><strong>${i + 1}. ${escapeHtml(t.FullName)}</strong> <small style="color:var(--text-muted);">(${escapeHtml(t.Username)})</small></span>
+            </span>
+            <span class="badge badge-blue">${escapeHtml(sNames || 'Mapel')}</span>
+          </label>
+        `;
+      }).join('');
+
+      const body = `
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+          Pilih guru yang ingin dimasukkan ke dokumen PDF Akun Guru (Username &amp; Password), lalu klik <strong>Download PDF</strong>.
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllTeacherPdfChecks(true)">Pilih Semua</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllTeacherPdfChecks(false)">Kosongkan</button>
+          </div>
+          <span class="badge badge-green">${teachersList.length} Guru Tersedia</span>
+        </div>
+        <div style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+          ${checklistHtml}
+        </div>
+      `;
+
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        <button class="btn btn-primary" onclick="executeDownloadSelectedTeachersPdf()"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+      `;
+      openUniversalModal('Menu Download PDF Data & Akun Guru', body, footer);
+    }
+
+    function toggleAllTeacherPdfChecks(checked) {
+      document.querySelectorAll('.pdf-tch-chk').forEach(el => { el.checked = checked; });
+    }
+
+    function printHtmlToPdfWindow(htmlContent, docTitle) {
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) {
+        document.getElementById('printArea').innerHTML = htmlContent;
+        document.getElementById('printPreviewWrapper').classList.remove('hidden');
+        triggerCustomPrintArea();
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>${escapeHtml(docTitle || 'Dokumen PDF CBT Pro')}</title>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; margin: 18px; color: #0f172a; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #000; padding: 7px; text-align: left; }
+            code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+            @media print { .no-print-btn { display: none !important; } body { margin: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print-btn" style="margin-bottom:14px; text-align:right;">
+            <button onclick="window.print()" style="padding:8px 16px; background:#047857; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Simpan / Cetak PDF</button>
+          </div>
+          ${htmlContent}
+          <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function executeDownloadSelectedTeachersPdf() {
+      const checkedIds = Array.from(document.querySelectorAll('.pdf-tch-chk:checked')).map(el => el.value);
+      if (checkedIds.length === 0) {
+        showToast('Pilih minimal satu guru untuk diunduh ke PDF.', 'warning');
+        return;
+      }
+      const selectedList = (STATE.master.teachers || []).filter(t => checkedIds.includes(String(t.TeacherID)));
+      const html = buildTeacherAccountPrintHtml(selectedList);
+      closeUniversalModal();
+      printHtmlToPdfWindow(html, 'Akun_Guru_CBT_Pro');
+    }
+
+    function downloadSingleTeacherPdf(teacherId, overrideName, overrideNip, overrideUser, overridePass) {
+      let t = (STATE.master.teachers || []).find(x => String(x.TeacherID) === String(teacherId));
+      if (!t && !overrideName) {
+        showToast('Data guru tidak ditemukan.', 'warning');
+        return;
+      }
+      const targetTeacher = t || {
+        TeacherID: teacherId || ('TMP_' + Date.now()),
+        FullName: overrideName,
+        NIP: overrideNip || '-',
+        Username: overrideUser || '-',
+        SubjectIDs: ''
+      };
+      const passMap = {};
+      if (overridePass) passMap[targetTeacher.TeacherID] = overridePass;
+      const html = buildTeacherAccountPrintHtml([targetTeacher], passMap);
+      printHtmlToPdfWindow(html, 'Akun_Guru_' + (targetTeacher.Username || targetTeacher.FullName));
+    }
+
     function openTeacherModal(teacherId = '') {
       const t = STATE.master.teachers.find(x => x.TeacherID === teacherId) || {};
       const selectedSubj = String(t.SubjectIDs || '').split(',').map(s => s.trim());
+      const existingPass = getTeacherDisplayPassword(t);
       const subjCheckboxes = STATE.master.subjects.map(s => `
         <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-weight:500;">
           <input type="checkbox" name="tchSubjChk" value="${s.SubjectID}" ${selectedSubj.includes(s.SubjectID) ? 'checked' : ''}>
@@ -3103,20 +4762,34 @@
       const body = `
         <div class="form-grid">
           <div class="form-group">
-            <label>NIP (Opsional)</label>
-            <input type="text" id="mdlTchNip" class="form-control" value="${escapeHtml(t.NIP || '')}">
+            <label>NIP (Otomatis Menjadi Username)</label>
+            <input type="text" id="mdlTchNip" class="form-control" value="${escapeHtml(t.NIP || '')}" oninput="syncTeacherUsernameFromNip(false)" placeholder="Masukkan NIP guru">
           </div>
           <div class="form-group">
             <label>Nama Lengkap Guru *</label>
             <input type="text" id="mdlTchName" class="form-control" value="${escapeHtml(t.FullName || '')}" required>
           </div>
           <div class="form-group">
-            <label>Username Login *</label>
-            <input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || '')}" required>
+            <label>Username Login (Otomatis dari NIP) *</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || t.NIP || '')}" oninput="this.dataset.manualEdited='1'" required>
+              <button type="button" class="btn btn-outline btn-sm" onclick="syncTeacherUsernameFromNip(true)" title="Isi Ulang Username dari NIP"><i class="fa-solid fa-rotate"></i> Dari NIP</button>
+            </div>
           </div>
           <div class="form-group">
-            <label>Password ${teacherId ? '(Kosongkan jika tidak diubah)' : '*'}</label>
-            <input type="password" id="mdlTchPass" class="form-control" placeholder="${teacherId ? 'Biarkan kosong jika tetap' : 'Masukkan password'}">
+            <label>Password ${teacherId ? '(Kosongkan jika tetap)' : '*'}</label>
+            <div style="display:flex; gap:12px; margin-bottom:6px; font-size:12px; font-weight:600;">
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
+                <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeSystem" ${!teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Dibuat Sistem
+              </label>
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
+                <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeManual" ${teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Manual
+              </label>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(existingPass)}" placeholder="${teacherId ? 'Kosongkan jika tetap atau ketik/generate baru' : 'Klik Generate Sistem atau ketik manual'}">
+              <button type="button" class="btn btn-warning btn-sm" onclick="applySystemTeacherPasswordToInput()" title="Generate Password oleh Sistem"><i class="fa-solid fa-wand-magic-sparkles"></i> Sistem</button>
+            </div>
           </div>
           <div class="form-group">
             <label>Nomor HP / WhatsApp</label>
@@ -3133,24 +4806,42 @@
         <button class="btn btn-primary" onclick="submitTeacherModal('${teacherId}')"><i class="fa-solid fa-check"></i> Simpan Guru</button>
       `;
       openUniversalModal(teacherId ? 'Edit Data Guru' : 'Tambah Guru Baru', body, footer);
+      if (!teacherId) {
+        const passInput = document.getElementById('mdlTchPass');
+        if (passInput && !passInput.value) {
+          applySystemTeacherPasswordToInput();
+        }
+      }
     }
 
     async function submitTeacherModal(teacherId) {
       const checkedSubjs = Array.from(document.querySelectorAll('input[name="tchSubjChk"]:checked')).map(el => el.value);
+      const nipVal = document.getElementById('mdlTchNip').value.trim();
+      let userVal = document.getElementById('mdlTchUser').value.trim();
+      if (!userVal && nipVal) userVal = nipVal;
+      let passVal = document.getElementById('mdlTchPass').value.trim();
+      if (!teacherId && !passVal) {
+        passVal = generateSystemTeacherPassword(nipVal);
+      }
+
       const payload = {
         TeacherID: teacherId,
-        NIP: document.getElementById('mdlTchNip').value.trim(),
+        NIP: nipVal,
         FullName: document.getElementById('mdlTchName').value.trim(),
-        Username: document.getElementById('mdlTchUser').value.trim(),
-        Password: document.getElementById('mdlTchPass').value.trim(),
+        Username: userVal,
+        Password: passVal,
         Phone: document.getElementById('mdlTchPhone').value.trim(),
         SubjectIDs: checkedSubjs.join(',')
       };
       const res = await callBackend('saveTeacher', [STATE.token, payload], 'Menyimpan data guru...');
       if (res.success) {
+        const savedId = (res.teacher && res.teacher.TeacherID) ? res.teacher.TeacherID : (teacherId || '');
+        if (passVal) {
+          saveTeacherPasswordToCache(savedId, payload.Username, passVal);
+        }
         showToast(res.message, 'success');
         closeUniversalModal();
-        refreshTeacherData();
+        await refreshTeacherData();
       } else {
         showToast(res.message, 'error');
       }
@@ -4374,7 +6065,7 @@
     function renderExamsTable() {
       const tbody = document.getElementById('examsTableBody');
       if (STATE.master.exams.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Belum ada jadwal ujian.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">Belum ada jadwal ujian.</td></tr>';
         return;
       }
 
@@ -4405,6 +6096,7 @@
               <div>Anti-Curang: <strong>${(parseInt(ex.MaxCheatViolations, 10) || 0) > 0 ? 'Stop ' + ex.MaxCheatViolations + 'x' : 'Peringatan'}</strong></div>
               ${(parseInt(ex.MinSubmitMinutes, 10) || 0) > 0 ? '<div>Min. Selesai: <strong>' + ex.MinSubmitMinutes + ' Menit</strong></div>' : ''}
             </td>
+            <td>${isLiveCamEnabledForExam(ex.ExamID) ? '<span class="badge badge-green"><i class="fa-solid fa-video"></i> Aktif</span>' : '<span class="badge badge-gray">Nonaktif</span>'}</td>
             <td>${renderExamStatusBadge(ex.Status)}</td>
             <td>
               <button class="btn btn-success btn-sm" onclick="launchTeacherExamPreview('EXAM', '${ex.ExamID}')" title="Preview Tampilan Siswa"><i class="fa-solid fa-eye"></i></button>
@@ -4581,6 +6273,9 @@
           <label style="display:flex; align-items:center; gap:6px; font-weight:600;">
             <input type="checkbox" id="mdlExShowDisc" ${String(ex.ShowDiscussion).toUpperCase() === 'TRUE' ? 'checked' : ''}> Izinkan Siswa Melihat Pembahasan
           </label>
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; color:var(--primary-dark);">
+            <input type="checkbox" id="mdlExLiveCam" ${(examId ? isLiveCamEnabledForExam(examId) : true) ? 'checked' : ''}> Pantau Live Snapshot Kamera (Opsional)
+          </label>
         </div>
       `;
 
@@ -4664,6 +6359,16 @@
 
       const res = await callBackend('saveExam', [STATE.token, payload], 'Menyimpan konfigurasi ujian & snapshot soal...');
       if (res.success) {
+        try {
+          const liveCamOn = Boolean(document.getElementById('mdlExLiveCam') && document.getElementById('mdlExLiveCam').checked);
+          const targetId = examId || (res.exam && res.exam.ExamID) || '';
+          if (targetId) {
+            const cfg = parseV51Config();
+            cfg.examCam = cfg.examCam || {};
+            cfg.examCam[String(targetId)] = liveCamOn ? 1 : 0;
+            await persistV51Config(cfg, null);
+          }
+        } catch (e) {}
         showToast(res.message, 'success');
         closeUniversalModal();
         refreshTeacherData();
@@ -5166,6 +6871,13 @@
         }
       }
       closeUniversalModal();
+      STATE.examRunner._pendingTokenEntered = Boolean(tokenVal);
+      if (shouldActivateStudentCameraOnExam(examId, hasToken, tokenVal)) {
+        const preStuId = (STATE.session && STATE.session.RefID) || (STATE.session && STATE.session.Username) || '';
+        startStudentLiveCameraSnapshot(examId, preStuId);
+      } else {
+        stopStudentLiveCameraSnapshot();
+      }
       launchExamSession(examId, tokenVal);
     }
 
@@ -5216,6 +6928,13 @@
       startExamCountdownTimer();
       renderCurrentExamQuestion();
       renderExamNavGrid();
+      const tokenEntered = Boolean((examToken && String(examToken).trim()) || STATE.examRunner._pendingTokenEntered);
+      STATE.examRunner._pendingTokenEntered = false;
+      if (shouldActivateStudentCameraOnExam(res.exam.ExamID, false, tokenEntered)) {
+        startStudentLiveCameraSnapshot(res.exam.ExamID, res.student.StudentID || (STATE.session && STATE.session.RefID) || res.student.NIS);
+      } else {
+        stopStudentLiveCameraSnapshot();
+      }
     }
 
     function startExamCountdownTimer() {
@@ -5717,6 +7436,7 @@
 
     function deactivateExamSecurityV5() {
       _cheatListenerActive = false;
+      stopStudentLiveCameraSnapshot();
       document.body.classList.remove('exam-focus-mode', 'privacy-blur');
       const ov = document.getElementById('examFsLockOverlay');
       if (ov) ov.classList.add('hidden');
@@ -6149,6 +7869,10 @@
           </td>
         </tr>
       `; }).join('');
+      const camPanel = document.getElementById('monitoringCameraPanel');
+      if (camPanel && !camPanel.classList.contains('hidden')) {
+        renderLiveSnapshotGrid(false);
+      }
     }
 
     function renderRoomsTable() {
@@ -6499,6 +8223,46 @@
       showToast('Berhasil mengekspor ' + list.length + ' soal ke format Word (.docx)!', 'success');
     }
     /* ================= v5.2: DAFTAR SISWA, HAPUS HISTORI, BERHENTI PAKSA, BACKUP/RESTORE, IMPOR MASTER, RESET MASSAL, LUPA PASSWORD ================= */
+    async function fetchStudentsForModalFallback() {
+      if (window._fetchingModalStudents) return [];
+      window._fetchingModalStudents = true;
+      try {
+        // 1. Coba lewat RPC backend yang sudah ada (getStudents)
+        if (typeof callBackend === 'function' && STATE.token) {
+          try {
+            const res = await callBackend('getStudents', [STATE.token], null);
+            const list = (res && Array.isArray(res.students)) ? res.students : (Array.isArray(res) ? res : []);
+            if (list.length > 0) return list;
+          } catch (e) {}
+        }
+        // 2. Fallback langsung ke Supabase REST API (pakai SUPABASE_CONFIG yang sudah ada)
+        if (typeof getSupabaseConfig === 'function') {
+          const cfg = getSupabaseConfig();
+          if (cfg && cfg.url && cfg.key) {
+            for (const tbl of ['students', 'cbt_students']) {
+              try {
+                const resp = await fetch(`${cfg.url}/rest/v1/${tbl}?select=*`, {
+                  headers: {
+                    'apikey': cfg.key,
+                    'Authorization': `Bearer ${cfg.key}`
+                  }
+                });
+                if (resp.ok) {
+                  const rows = await resp.json();
+                  if (Array.isArray(rows) && rows.length > 0) return rows;
+                }
+              } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Gagal mengambil fallback daftar siswa:', e);
+      } finally {
+        window._fetchingModalStudents = false;
+      }
+      return [];
+    }
+
     function renderModalStudentChecklist(kind) {
       const isExam = (kind === 'exam');
       const clsNameAttr = isExam ? 'exClsChk' : 'rmClsChk';
@@ -6508,28 +8272,79 @@
       const searchEl = document.getElementById(isExam ? 'examStuSearch' : 'roomStuSearch');
       if (!wrapper || !box) return;
 
-      const selectedCls = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked')).map(el => String(el.value));
+      const checkedClsInputs = Array.from(document.querySelectorAll('input[name="' + clsNameAttr + '"]:checked'));
+      const selectedCls = checkedClsInputs.map(el => String(el.value || '').trim()).filter(Boolean);
       if (selectedCls.length === 0) {
         wrapper.classList.add('hidden');
         return;
       }
       wrapper.classList.remove('hidden');
-      const exclSet = isExam ? (window._examModalExcludedSet || new Set()) : (window._roomModalExcludedSet || new Set());
+
+      const studentsSource = (STATE.master && Array.isArray(STATE.master.students) && STATE.master.students.length > 0)
+        ? STATE.master.students
+        : (Array.isArray(window._allStudentsCache) ? window._allStudentsCache : []);
+
+      // Jika login sebagai Guru dan data siswa belum ter-load, ambil otomatis dari server
+      if (studentsSource.length === 0) {
+        if (countEl) countEl.textContent = '...';
+        box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat daftar siswa...</div>';
+        fetchStudentsForModalFallback().then(list => {
+          if (Array.isArray(list) && list.length > 0) {
+            window._allStudentsCache = list;
+            if (STATE.master) STATE.master.students = list;
+            renderModalStudentChecklist(kind);
+          } else {
+            if (countEl) countEl.textContent = '0';
+            box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;">Data siswa belum tersedia untuk akun ini atau belum ada siswa pada kelas yang dipilih.</div>';
+          }
+        });
+        return;
+      }
+
+      window._allStudentsCache = studentsSource;
+
+      const selectedClsSet = new Set(selectedCls.map(v => v.toLowerCase()));
+      const selectedClsNames = new Set(
+        (STATE.master.classes || [])
+          .filter(c => selectedClsSet.has(String(c.ClassID || '').trim().toLowerCase()))
+          .map(c => String(c.ClassName || '').trim().toLowerCase())
+      );
+
+      const exclSet = isExam
+        ? (window._examModalExcludedSet = window._examModalExcludedSet || new Set())
+        : (window._roomModalExcludedSet = window._roomModalExcludedSet || new Set());
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const allStus = (STATE.master.students || []).filter(s => selectedCls.includes(String(s.ClassID)));
-      const visibleStus = allStus.filter(s => !q || String(s.FullName).toLowerCase().includes(q) || String(s.NIS).toLowerCase().includes(q) || String(s.ClassName).toLowerCase().includes(q));
-      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID))).length;
+
+      const allStus = studentsSource.filter(s => {
+        const sid = String(s.ClassID || s.class_id || '').trim().toLowerCase();
+        const sname = String(s.ClassName || s.class_name || '').trim().toLowerCase();
+        return (sid && selectedClsSet.has(sid)) || (sname && selectedClsNames.has(sname));
+      });
+
+      const visibleStus = allStus.filter(s => {
+        if (!q) return true;
+        const fullName = String(s.FullName || s.full_name || '').toLowerCase();
+        const nis = String(s.NIS || s.nis || '').toLowerCase();
+        const clsName = String(s.ClassName || s.class_name || '').toLowerCase();
+        return fullName.includes(q) || nis.includes(q) || clsName.includes(q);
+      });
+
+      const activeCnt = allStus.filter(s => !exclSet.has(String(s.StudentID || s.student_id || s.NIS || ''))).length;
       if (countEl) countEl.textContent = activeCnt + ' / ' + allStus.length;
 
       if (visibleStus.length === 0) {
         box.innerHTML = '<div style="grid-column:1/-1; color:var(--text-muted); padding:6px;">Tidak ada siswa pada kelas yang dipilih.</div>';
         return;
       }
+
       box.innerHTML = visibleStus.map(s => {
-        const checked = !exclSet.has(String(s.StudentID));
+        const stuId = String(s.StudentID || s.student_id || s.NIS || '');
+        const stuName = String(s.FullName || s.full_name || s.NIS || '-');
+        const stuClass = String(s.ClassName || s.class_name || '');
+        const checked = !exclSet.has(stuId);
         return `<label style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer;">
-          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(s.StudentID)}', this.checked)">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(s.FullName)} (${escapeHtml(s.ClassName)})">${escapeHtml(s.FullName)} <small style="color:var(--text-muted);">(${escapeHtml(s.ClassName)})</small></span>
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="onToggleModalStudent('${kind}', '${escapeHtml(stuId)}', this.checked)">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(stuName)} (${escapeHtml(stuClass)})">${escapeHtml(stuName)} <small style="color:var(--text-muted);">(${escapeHtml(stuClass)})</small></span>
         </label>`;
       }).join('');
     }
@@ -6784,7 +8599,7 @@
     function openForgotAdminPasswordModal() {
       const body = `
         <div style="font-size:12.5px; color:var(--text-muted); background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
-          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Sekolah (atau <strong>NIP Kepala Sekolah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
+          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Madrasah (atau <strong>NIP Kepala Madrasah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
         </div>
         <div class="form-group">
           <label>Username Admin *</label>
@@ -6792,7 +8607,7 @@
         </div>
         <div class="form-group">
           <label>Kode Pemulihan Admin *</label>
-          <input type="text" id="fgtAdminCode" class="form-control" placeholder="Masukkan Kode Pemulihan / NIP Kepsek" required>
+          <input type="text" id="fgtAdminCode" class="form-control" placeholder="Masukkan Kode Pemulihan / NIP Kamad" required>
         </div>
         <div class="form-grid">
           <div class="form-group">
@@ -6903,15 +8718,28 @@
 
     /* --- CETAK KARTU PESERTA & DAFTAR HADIR SISWA --- */
     function triggerCustomPrintArea() {
+      const printAreaEl = document.getElementById('printArea');
+      const isBeritaAcara = Boolean(printAreaEl && printAreaEl.querySelector('.berita-acara-a4-sheet'));
+      const isDaftarHadir = Boolean(printAreaEl && printAreaEl.querySelector('.daftar-hadir-a4-sheet'));
       document.body.classList.add('printing-custom-area');
+      if (isBeritaAcara) {
+        document.body.classList.add('printing-berita-acara');
+      } else {
+        document.body.classList.remove('printing-berita-acara');
+      }
+      if (isDaftarHadir) {
+        document.body.classList.add('printing-daftar-hadir');
+      } else {
+        document.body.classList.remove('printing-daftar-hadir');
+      }
       window.print();
       setTimeout(() => {
-        document.body.classList.remove('printing-custom-area');
+        document.body.classList.remove('printing-custom-area', 'printing-berita-acara', 'printing-daftar-hadir');
       }, 500);
     }
 
     window.addEventListener('afterprint', () => {
-      document.body.classList.remove('printing-custom-area');
+      document.body.classList.remove('printing-custom-area', 'printing-berita-acara', 'printing-daftar-hadir');
     });
 
     function renderDocumentLetterheadHtml(docTitle) {
@@ -6991,28 +8819,114 @@
             <tr><td>Password</td><td>: <code style="font-weight:700;">${escapeHtml(displayPw)}</code></td></tr>
             ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
           </table>
-          ${showSign ? `<div style="margin-top:10px; text-align:right; font-size:10.5px;">
-            <div>Kepala Sekolah,</div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:10px; gap:8px;">
+            <div style="text-align:center;">
+              <div class="student-qr-box" data-qr-username="${escapeHtml(st.Username || '')}" data-qr-password="${escapeHtml(st.PlainPassword || credentialMap[st.StudentID] || '')}" style="width:76px; height:76px; padding:3px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; display:flex; align-items:center; justify-content:center;"></div>
+              <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:600;">Scan QR Login</div>
+            </div>
+            ${showSign ? `<div style="text-align:right; font-size:10.5px;">
+            <div>Kepala Madrasah,</div>
             <div style="height:28px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-          </div>` : ''}
+          </div>` : '<div></div>'}
+          </div>
         </div>
       `; }).join('') + `</div>`;
 
       document.getElementById('printArea').innerHTML = html;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
+
+      // Render QR Code di setiap Kartu Peserta Siswa
+      if (typeof QRCode !== 'undefined') {
+        document.querySelectorAll('#printArea .student-qr-box').forEach(el => {
+          const u = el.getAttribute('data-qr-username') || '';
+          const p = el.getAttribute('data-qr-password') || '';
+          if (u && p) {
+            const payload = JSON.stringify({ type: 'SIAPUS_QR', u, p });
+            new QRCode(el, {
+              text: payload,
+              width: 68,
+              height: 68,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            el.innerHTML = '<span style="font-size:8px; color:#64748b;">PW belum ada</span>';
+          }
+        });
+      }
+    }
+
+    function getAttendanceSummaryFromList() {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const examId = document.getElementById('printBaExamSelect') ? document.getElementById('printBaExamSelect').value : '';
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
+      const allowedClsIds = ex
+        ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean)
+        : [];
+
+      let targetStudents = STATE.master.students || [];
+      if (clsId) {
+        targetStudents = targetStudents.filter(st => String(st.ClassID) === String(clsId));
+      } else if (allowedClsIds.length > 0 && !allowedClsIds.includes('ALL')) {
+        targetStudents = targetStudents.filter(st => allowedClsIds.includes(String(st.ClassID)));
+      }
+
+      const notesMap = window._attendanceNotesMap || {};
+      const totalStudents = targetStudents.length;
+      let absentCount = 0;
+      targetStudents.forEach(st => {
+        const ket = String(notesMap[String(st.StudentID)] || '').trim();
+        if (ket) absentCount++;
+      });
+
+      const presentCount = Math.max(0, totalStudents - absentCount);
+      return {
+        total: totalStudents,
+        present: presentCount,
+        absent: absentCount,
+        formatted: `${presentCount}/${totalStudents}`
+      };
     }
 
     function prefillBeritaAcaraFields() {
-      const examId = document.getElementById('printBaExamSelect').value;
-      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      if (!ex) return;
-      const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
-      const attended = ex.CompletedCount || 0;
+      const summary = getAttendanceSummaryFromList();
       const attEl = document.getElementById('baAttendanceCount');
-      if (attEl) attEl.value = `${attended} / ${totalReg}`;
+      if (attEl) attEl.value = summary.formatted;
+    }
+
+    function getAbsentStudentsFromAttendanceList() {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const examId = document.getElementById('printBaExamSelect') ? document.getElementById('printBaExamSelect').value : '';
+      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
+      const allowedClsIds = ex
+        ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean)
+        : [];
+
+      let targetStudents = STATE.master.students || [];
+      if (clsId) {
+        targetStudents = targetStudents.filter(st => String(st.ClassID) === String(clsId));
+      } else if (allowedClsIds.length > 0 && !allowedClsIds.includes('ALL')) {
+        targetStudents = targetStudents.filter(st => allowedClsIds.includes(String(st.ClassID)));
+      }
+
+      const notesMap = window._attendanceNotesMap || {};
+      const absentList = [];
+      targetStudents.forEach((st, idx) => {
+        const ket = String(notesMap[String(st.StudentID)] || '').trim();
+        if (ket) {
+          absentList.push({
+            noUrut: idx + 1,
+            nisn: st.NISN || st.NIS || '-',
+            name: st.FullName || '-',
+            className: st.ClassName || '',
+            keterangan: ket
+          });
+        }
+      });
+      return absentList;
     }
 
     function generateBeritaAcaraPreview() {
@@ -7025,53 +8939,228 @@
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
+      const baAttEl = document.getElementById('baAttendanceCount');
+      const attText = (baAttEl && baAttEl.value.trim()) ? baAttEl.value.trim() : getAttendanceSummaryFromList().formatted;
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const cleanCity = getCleanSchoolCity();
       const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
+      const formatIndoDate = (dStr) => {
+        if (!dStr) return '-';
+        const m = String(dStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return dStr;
+        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const mIdx = parseInt(m[2], 10) - 1;
+        return `${parseInt(m[3], 10)} ${months[mIdx] || m[2]} ${m[1]}`;
+      };
+      const examDateIndo = ex.ExamDate ? formatIndoDate(ex.ExamDate) : '-';
+      const examDateIndoSign = ex.ExamDate ? formatIndoDate(ex.ExamDate) : '';
+
+      const absentStudents = getAbsentStudentsFromAttendanceList();
+      const absentCountText = absentStudents.length > 0 ? String(absentStudents.length) : '……………..';
+      const absentNamesText = absentStudents.length > 0
+        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nisn)}${a.className ? ' - ' + escapeHtml(a.className) : ''})`).join(', ')
+        : '…………….';
+      const absentReasonsText = absentStudents.length > 0
+        ? absentStudents.map(a => `${escapeHtml(a.name)}: ${escapeHtml(a.keterangan)}`).join('; ')
+        : '………………………………';
+
+      const examTypeText = ex.ExamTitle ? escapeHtml(ex.ExamTitle) : '…………………………';
+      const subjectText = ex.SubjectName ? escapeHtml(ex.SubjectName) : '………………………………';
+      const subjectCodeObj = (STATE.master.subjects || []).find(sub =>
+        String(sub.SubjectID) === String(ex.SubjectID) || String(sub.SubjectName) === String(ex.SubjectName)
+      );
+      const subjectCodeText = (subjectCodeObj && subjectCodeObj.SubjectCode)
+        ? escapeHtml(subjectCodeObj.SubjectCode)
+        : '……………………………';
 
       document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
-        <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
-          <p style="margin-bottom:12px;">
-            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
-            telah diselenggarakan Ujian Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
-          </p>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
-            <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
-          </table>
-          <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
-          <div style="text-align:center; width:210px;">
-            <div>Proktor,</div>
-            <div style="height:56px;"></div>
-            <div><strong>${escapeHtml(procName)}</strong></div>
+        <div class="berita-acara-a4-sheet">
+          ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
+          <div style="font-size:12px; line-height:1.5; text-align:justify; margin-top:6px;">
+            <p style="margin-bottom:8px;">
+              Pada hari ini, tanggal <strong>${escapeHtml(examDateIndo)}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
+            </p>
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px;">
+              <tr><td style="padding:4.5px 6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(examDateIndo)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
+            </table>
+            <div class="ba-absent-box" style="border:1px solid #000; padding:7px 10px; margin-bottom:10px; background:#f8fafc; font-size:11.5px; line-height:1.55;">
+              <div style="margin-bottom:4px;">
+                Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCountText}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesText}</strong>. Dengan Keterangan : <strong>${absentReasonsText}</strong>
+              </div>
+              <div>
+                Telah dimulai <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
+              </div>
+            </div>
+           <p style="margin-bottom:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
           </div>
-          <div style="text-align:center; width:210px;">
-            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
-            <div>Pengawas Ruang,</div>
-            <div style="height:44px;"></div>
-            <div><strong>${escapeHtml(supName)}</strong></div>
+         <div class="ba-sign-row" style="display:flex; justify-content:space-between; margin-top:28px; font-size:11.5px; page-break-inside:avoid;">
+            <div style="text-align:center; width:230px;">
+              <div>Proktor,</div>
+              <div class="ba-sign-space-lg" style="height:50px;"></div>
+              <div style="white-space:nowrap; font-size:10.5px;"><strong>${escapeHtml(procName)}</strong></div>
+            </div>
+            <div style="text-align:center; width:230px;">
+              <div>Pengawas Ruang,</div>
+              <div class="ba-sign-space-lg" style="height:50px;"></div>
+              <div style="white-space:nowrap; font-size:10.5px;"><strong>${escapeHtml(supName)}</strong></div>
+            </div>
           </div>
+          ${showSign ? `<div class="ba-sign-principal" style="text-align:center; margin-top:14px; font-size:11.5px; page-break-inside:avoid;">
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah</div>
+            <div class="ba-sign-space-lg" style="height:42px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>` : ''}
         </div>
-        ${showSign ? `<div style="text-align:center; margin-top:26px; font-size:12px; page-break-inside:avoid;">
-          <div>Mengetahui,</div>
-          <div>Kepala Sekolah</div>
-          <div style="height:54px;"></div>
-          <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
-          <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-        </div>` : ''}
       `;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
+    }
+
+    window._attendanceNotesMap = window._attendanceNotesMap || {};
+
+    function updateAttendanceStatusSummary(list) {
+      const sumEl = document.getElementById('attStatusSummaryText');
+      if (!sumEl) return;
+      const targetList = Array.isArray(list)
+        ? list
+        : (STATE.master.students || []).filter(s => {
+            const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+            return !clsId || String(s.ClassID) === String(clsId);
+          });
+      let sCnt = 0, iCnt = 0, aCnt = 0;
+      targetList.forEach(st => {
+        const val = (window._attendanceNotesMap && window._attendanceNotesMap[String(st.StudentID)]) || '';
+        if (val === 'Sakit') sCnt++;
+        else if (val === 'Izin') iCnt++;
+        else if (val === 'Tanpa Keterangan') aCnt++;
+      });
+      const totalMarked = sCnt + iCnt + aCnt;
+      if (totalMarked === 0) {
+        sumEl.textContent = 'Format default: dikosongkan (terisi otomatis jika ada status dipilih).';
+      } else {
+        sumEl.textContent = `Terisi: ${totalMarked} siswa (Sakit: ${sCnt}, Izin: ${iCnt}, Tanpa Keterangan: ${aCnt}).`;
+      }
+    }
+
+    function applyBulkAttendanceStatus() {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const list = (STATE.master.students || []).filter(s => !clsId || String(s.ClassID) === String(clsId));
+      if (list.length === 0) {
+        showToast('Tidak ada data siswa pada kelas terpilih.', 'warning');
+        return;
+      }
+      const val = document.getElementById('attBulkStatusSelect') ? document.getElementById('attBulkStatusSelect').value : '';
+      list.forEach(st => {
+        const key = String(st.StudentID);
+        if (val) {
+          window._attendanceNotesMap[key] = val;
+        } else {
+          delete window._attendanceNotesMap[key];
+        }
+      });
+      updateAttendanceStatusSummary(list);
+      prefillBeritaAcaraFields();
+      showToast(val ? `Keterangan "${val}" diterapkan ke ${list.length} siswa.` : `Keterangan dikosongkan untuk ${list.length} siswa.`, 'success');
+      if (!document.getElementById('printPreviewWrapper').classList.contains('hidden')) {
+        generateAttendanceSheetPreview();
+      }
+    }
+
+    function openAttendanceStatusModal() {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const list = (STATE.master.students || []).filter(s => !clsId || String(s.ClassID) === String(clsId));
+      if (list.length === 0) {
+        showToast('Tidak ada data siswa pada kelas terpilih.', 'warning');
+        return;
+      }
+      const optionsChoices = ['', 'Sakit', 'Izin', 'Tanpa Keterangan'];
+      const rowsHtml = list.map((st, idx) => {
+        const curVal = (window._attendanceNotesMap && window._attendanceNotesMap[String(st.StudentID)]) || '';
+        const opts = optionsChoices.map(opt =>
+          `<option value="${escapeHtml(opt)}" ${curVal === opt ? 'selected' : ''}>${opt ? escapeHtml(opt) : '(Kosongkan)'}</option>`
+        ).join('');
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${escapeHtml(st.NIS)}</td>
+            <td><strong>${escapeHtml(st.FullName)}</strong></td>
+            <td style="text-align:center;">${escapeHtml(st.ClassName)}</td>
+            <td>
+              <select class="form-control att-row-note-select" data-sid="${escapeHtml(String(st.StudentID))}" style="padding:6px 8px; font-size:12.5px;">
+                ${opts}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const body = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+          <div style="font-size:12.5px; color:var(--text-muted);">
+            Pilih <strong>(Kosongkan)</strong> agar kolom keterangan kosong pada hasil cetak.
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="setAllModalAttendanceNotes('')">Kosongkan Semua</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setAllModalAttendanceNotes('Sakit')">Semua Sakit</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setAllModalAttendanceNotes('Izin')">Semua Izin</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setAllModalAttendanceNotes('Tanpa Keterangan')">Semua Tanpa Keterangan</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:45px; text-align:center;">No</th>
+                <th>NIS</th>
+                <th>Nama Siswa</th>
+                <th style="text-align:center;">Kelas</th>
+                <th style="width:190px;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        <button class="btn btn-success" onclick="saveModalAttendanceNotes()"><i class="fa-solid fa-check"></i> Simpan Keterangan</button>
+      `;
+      openUniversalModal('Atur Keterangan Daftar Hadir Siswa', body, footer, true);
+    }
+
+    function setAllModalAttendanceNotes(val) {
+      document.querySelectorAll('.att-row-note-select').forEach(sel => {
+        sel.value = val;
+      });
+    }
+
+    function saveModalAttendanceNotes() {
+      document.querySelectorAll('.att-row-note-select').forEach(sel => {
+        const sid = sel.getAttribute('data-sid');
+        const val = sel.value;
+        if (val) {
+          window._attendanceNotesMap[sid] = val;
+        } else {
+          delete window._attendanceNotesMap[sid];
+        }
+      });
+      closeUniversalModal();
+      updateAttendanceStatusSummary();
+      prefillBeritaAcaraFields();
+      showToast('Keterangan daftar hadir berhasil disimpan.', 'success');
+      if (!document.getElementById('printPreviewWrapper').classList.contains('hidden')) {
+        generateAttendanceSheetPreview();
+      }
     }
 
     function generateAttendanceSheetPreview() {
@@ -7084,56 +9173,73 @@
         return;
       }
 
+      updateAttendanceStatusSummary(list);
+      prefillBeritaAcaraFields();
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
-      const rowsHtml = list.map((st, idx) => `
-        <tr>
-          <td style="text-align:center; border:1px solid #000; padding:6px;">${idx + 1}</td>
-          <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS)}</td>
-          <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.FullName)}</td>
-          <td style="text-align:center; border:1px solid #000; padding:6px;">${escapeHtml(st.ClassName)}</td>
-          <td style="border:1px solid #000; padding:6px; width:125px;">${idx % 2 === 0 ? (idx + 1) + '................' : ''}</td>
-          <td style="border:1px solid #000; padding:6px; width:125px;">${idx % 2 === 1 ? (idx + 1) + '................' : ''}</td>
+      const rowsHtml = list.map((st, idx) => {
+        const noteVal = (window._attendanceNotesMap && window._attendanceNotesMap[String(st.StudentID)]) || '';
+        return `
+        <tr class="daftar-hadir-row">
+          <td class="col-no" style="border:1px solid #000; padding:5px;">${idx + 1}</td>
+          <td class="col-nisn" style="border:1px solid #000; padding:5px;">${escapeHtml(st.NISN || '-')}</td>
+          <td class="col-nama" style="border:1px solid #000; padding:5px;">${escapeHtml(st.FullName)}</td>
+          <td class="col-kelas" style="border:1px solid #000; padding:5px;">${escapeHtml(st.ClassName)}</td>
+          <td class="col-ttd" style="border:1px solid #000; padding:5px;">${idx % 2 === 0 ? (idx + 1) + '...........' : ''}</td>
+          <td class="col-ttd" style="border:1px solid #000; padding:5px;">${idx % 2 === 1 ? (idx + 1) + '...........' : ''}</td>
+          <td class="col-ket" style="border:1px solid #000; padding:5px;">${noteVal ? escapeHtml(noteVal) : ''}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN BERBASIS KOMPUTER')}
-        <table style="width:100%; font-size:12px; margin-bottom:12px;">
-          <tr>
-            <td><strong>Nama Ujian:</strong> ${ex ? escapeHtml(ex.ExamTitle) : '-'}</td>
-            <td><strong>Tanggal:</strong> ${ex ? escapeHtml(ex.ExamDate) : '-'}</td>
-          </tr>
-          <tr>
-            <td><strong>Mata Pelajaran:</strong> ${ex ? escapeHtml(ex.SubjectName) : '-'}</td>
-            <td><strong>Waktu:</strong> ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}</td>
-          </tr>
-        </table>
-        <table style="width:100%; border-collapse:collapse; font-size:12px;">
-          <thead>
-            <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #000; padding:7px; width:40px; text-align:center;">No</th>
-              <th style="border:1px solid #000; padding:7px; width:110px;">NIS</th>
-              <th style="border:1px solid #000; padding:7px;">Nama Lengkap Siswa</th>
-              <th style="border:1px solid #000; padding:7px; width:85px; text-align:center;">Kelas</th>
-              <th colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">Tanda Tangan</th>
+        <div class="daftar-hadir-a4-sheet">
+          ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
+          <table class="daftar-hadir-meta-table" style="width:100%; font-size:11px; margin-bottom:7px; border-collapse:collapse;">
+            <tr>
+              <td style="padding:1.5px 6px 1.5px 0; width:54%; vertical-align:top;">
+                <span style="display:inline-block; min-width:112px;"><strong>Nama Ujian</strong></span>: ${ex ? escapeHtml(ex.ExamTitle) : '-'}
+              </td>
+              <td style="padding:1.5px 0 1.5px 12px; width:46%; vertical-align:top;">
+                <span style="display:inline-block; min-width:64px;"><strong>Tanggal</strong></span>: ${ex ? escapeHtml(ex.ExamDate) : '-'}
+              </td>
             </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div style="display:flex; justify-content:space-between; margin-top:28px; font-size:12px; page-break-inside:avoid;">
-          <div style="text-align:center; width:220px;">
-            <div>Pengawas Ruang,</div>
-            <div style="height:55px;"></div>
-            <div>( ________________________ )</div>
+            <tr>
+              <td style="padding:1.5px 6px 1.5px 0; width:54%; vertical-align:top;">
+                <span style="display:inline-block; min-width:112px;"><strong>Mata Pelajaran</strong></span>: ${ex ? escapeHtml(ex.SubjectName) : '-'}
+              </td>
+              <td style="padding:1.5px 0 1.5px 12px; width:46%; vertical-align:top;">
+                <span style="display:inline-block; min-width:64px;"><strong>Waktu</strong></span>: ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}
+              </td>
+            </tr>
+          </table>
+          <table class="daftar-hadir-table" style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th class="col-no" style="border:1px solid #000; padding:5px;">No</th>
+                <th class="col-nisn" style="border:1px solid #000; padding:5px;">NISN</th>
+                <th class="col-nama" style="border:1px solid #000; padding:5px;">Nama Lengkap Siswa</th>
+                <th class="col-kelas" style="border:1px solid #000; padding:5px;">Kelas</th>
+                <th colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">Tanda Tangan</th>
+                <th class="col-ket" style="border:1px solid #000; padding:5px;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="daftar-hadir-sign-row" style="display:flex; justify-content:space-between; margin-top:16px; font-size:11px; page-break-inside:avoid; break-inside:avoid;">
+            <div style="text-align:center; width:210px;">
+              <div>Pengawas Ruang,</div>
+              <div class="daftar-hadir-sign-space" style="height:40px;"></div>
+              <div>( ________________________ )</div>
+            </div>
+            ${showSign ? `<div style="text-align:center; width:230px;">
+              <div>Kepala Madrasah,</div>
+              <div class="daftar-hadir-sign-space" style="height:40px;"></div>
+              <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+              <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+            </div>` : ''}
           </div>
-          ${showSign ? `<div style="text-align:center; width:240px;">
-            <div>Kepala Sekolah,</div>
-            <div style="height:55px;"></div>
-            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
-            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-          </div>` : ''}
         </div>
       `;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
@@ -7527,6 +9633,582 @@
       document.getElementById('teacherAppView').classList.remove('hidden');
     }
 
+  </script>
+
+  <!-- ================= FLOATING THEME SWITCHER (POJOK KANAN BAWAH) ================= -->
+  <div id="themeSwitcherWidget">
+    <div id="themePanel" class="hidden" role="dialog" aria-label="Menu Mode Ganti Tema">
+      <div class="theme-panel-header">
+        <span><i class="fa-solid fa-palette" style="color:var(--primary);margin-right:6px;"></i>Mode Tema</span>
+        <button type="button" class="theme-close-btn" onclick="toggleThemePanel(false)" title="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="theme-section-label">Tampilan</div>
+      <div class="theme-mode-row">
+        <button type="button" class="theme-mode-btn" id="themeModeLight" onclick="setThemeMode('light')">
+          <i class="fa-solid fa-sun"></i> Terang
+        </button>
+        <button type="button" class="theme-mode-btn" id="themeModeDark" onclick="setThemeMode('dark')">
+          <i class="fa-solid fa-moon"></i> Gelap
+        </button>
+      </div>
+
+      <div class="theme-section-label">Warna Tema</div>
+      <div class="theme-swatches">
+        <button type="button" class="theme-swatch-btn" data-theme-color="hijau" onclick="setThemeColor('hijau')">
+          <span class="theme-dot" style="background:#047857;"></span> Hijau
+        </button>
+        <button type="button" class="theme-swatch-btn" data-theme-color="biru" onclick="setThemeColor('biru')">
+          <span class="theme-dot" style="background:#1d4ed8;"></span> Biru
+        </button>
+        <button type="button" class="theme-swatch-btn" data-theme-color="ungu" onclick="setThemeColor('ungu')">
+          <span class="theme-dot" style="background:#7c3aed;"></span> Ungu
+        </button>
+        <button type="button" class="theme-swatch-btn" data-theme-color="teal" onclick="setThemeColor('teal')">
+          <span class="theme-dot" style="background:#0f766e;"></span> Teal
+        </button>
+        <button type="button" class="theme-swatch-btn" data-theme-color="oranye" onclick="setThemeColor('oranye')">
+          <span class="theme-dot" style="background:#ea580c;"></span> Oranye
+        </button>
+        <button type="button" class="theme-swatch-btn" data-theme-color="merah" onclick="setThemeColor('merah')">
+          <span class="theme-dot" style="background:#be123c;"></span> Maroon
+        </button>
+      </div>
+    </div>
+
+    <button type="button" id="themeToggleBtn" onclick="toggleThemePanel()" title="Ganti Tema">
+      <i class="fa-solid fa-palette"></i>
+      <span>Tema</span>
+    </button>
+  </div>
+
+  <script>
+    (function() {
+      const THEME_PALETTES = {
+        hijau:  { primary: '#047857', dark: '#064e3b', light: '#d1fae5', secondary: '#059669' },
+        biru:   { primary: '#1d4ed8', dark: '#1e3a8a', light: '#dbeafe', secondary: '#2563eb' },
+        ungu:   { primary: '#7c3aed', dark: '#5b21b6', light: '#ede9fe', secondary: '#8b5cf6' },
+        teal:   { primary: '#0f766e', dark: '#115e59', light: '#ccfbf1', secondary: '#14b8a6' },
+        oranye: { primary: '#ea580c', dark: '#9a3412', light: '#ffedd5', secondary: '#f97316' },
+        merah:  { primary: '#be123c', dark: '#881337', light: '#ffe4e6', secondary: '#e11d48' }
+      };
+
+      window.toggleThemePanel = function(forceState) {
+        const panel = document.getElementById('themePanel');
+        if (!panel) return;
+        if (typeof forceState === 'boolean') {
+          panel.classList.toggle('hidden', !forceState);
+        } else {
+          panel.classList.toggle('hidden');
+        }
+      };
+
+      window.setThemeColor = function(colorKey) {
+        const palette = THEME_PALETTES[colorKey] || THEME_PALETTES.hijau;
+        const root = document.documentElement;
+        root.style.setProperty('--primary', palette.primary);
+        root.style.setProperty('--primary-dark', palette.dark);
+        root.style.setProperty('--primary-light', palette.light);
+        root.style.setProperty('--secondary', palette.secondary);
+        localStorage.setItem('siapus_theme_color', colorKey);
+
+        document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-color') === colorKey);
+        });
+      };
+
+      window.setThemeMode = function(mode) {
+        const finalMode = mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme-mode', finalMode);
+        localStorage.setItem('siapus_theme_mode', finalMode);
+
+        const lightBtn = document.getElementById('themeModeLight');
+        const darkBtn = document.getElementById('themeModeDark');
+        if (lightBtn) lightBtn.classList.toggle('active', finalMode === 'light');
+        if (darkBtn) darkBtn.classList.toggle('active', finalMode === 'dark');
+      };
+
+      // Tutup panel jika klik di luar widget
+      document.addEventListener('click', function(e) {
+        const widget = document.getElementById('themeSwitcherWidget');
+        const panel = document.getElementById('themePanel');
+        if (widget && panel && !panel.classList.contains('hidden') && !widget.contains(e.target)) {
+          panel.classList.add('hidden');
+        }
+      });
+
+      // Muat preferensi tema tersimpan
+      const savedColor = localStorage.getItem('siapus_theme_color') || 'hijau';
+      const savedMode = localStorage.getItem('siapus_theme_mode') || 'light';
+      window.setThemeColor(savedColor);
+      window.setThemeMode(savedMode);
+    })();
+  
+    /* ================= TAMBAHAN MENU CETAK: JADWAL, DENAH RUANG, DAFTAR NAMA / RUANG ================= */
+    function _getStudentsForRoom(roomObj) {
+      const allStudents = (STATE.master && STATE.master.students) ? STATE.master.students : [];
+      if (!roomObj) return allStudents.slice().sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+      const allowedClasses = roomObj.ClassIDs ? String(roomObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      const excludedIds = roomObj.ExcludedStudentIDs ? String(roomObj.ExcludedStudentIDs).split(',').map(x => x.trim()).filter(Boolean) : [];
+      return allStudents.filter(st => {
+        if (allowedClasses.length > 0 && !allowedClasses.includes(String(st.ClassID))) return false;
+        if (excludedIds.includes(String(st.StudentID))) return false;
+        return true;
+      }).sort((a, b) => String(a.FullName).localeCompare(String(b.FullName)));
+    }
+
+    function _renderPrintSignBlock() {
+      const chk = document.getElementById('printIncludePrincipalSign');
+      if (!chk || !chk.checked) return '';
+      const s = STATE.settings || {};
+      const city = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : '') || s.SCHOOL_CITY || '';
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      return `
+        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:12px; page-break-inside:avoid;">
+          <div style="text-align:center; width:240px;">
+            <div>${city ? escapeHtml(city) + ', ' : ''}${escapeHtml(dateStr)}</div>
+            <div>Mengetahui, Kepala Madrasah</div>
+            <div style="height:56px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateExamSchedulePreview() {
+      const clsFilter = document.getElementById('printSchedClassSelect') ? document.getElementById('printSchedClassSelect').value : '';
+      const noteText = document.getElementById('printSchedNote') ? document.getElementById('printSchedNote').value.trim() : '';
+      const clsMap = {};
+      (STATE.master.classes || []).forEach(c => { clsMap[String(c.ClassID)] = c.ClassName; });
+
+      let exams = (STATE.master.exams || []).slice();
+      if (clsFilter) {
+        exams = exams.filter(ex => {
+          const cids = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+          return cids.length === 0 || cids.includes(String(clsFilter));
+        });
+      }
+      exams.sort((a, b) => {
+        const d = String(a.ExamDate || '').localeCompare(String(b.ExamDate || ''));
+        return d !== 0 ? d : String(a.StartTime || '').localeCompare(String(b.StartTime || ''));
+      });
+
+      const s = STATE.settings || {};
+      const tz = s.TIMEZONE || 'WIB';
+      const clsLabel = clsFilter ? (clsMap[clsFilter] || clsFilter) : 'Semua Kelas';
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('JADWAL PELAKSANAAN UJIAN')
+        : `<h2 style="text-align:center;">JADWAL PELAKSANAAN UJIAN</h2>`;
+
+      const rowsHtml = exams.length === 0
+        ? '<tr><td colspan="7" style="text-align:center; padding:14px;">Belum ada jadwal ujian.</td></tr>'
+        : exams.map((ex, i) => {
+            const cNames = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean).map(id => clsMap[id] || id).join(', ') || 'Semua Kelas';
+            return `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.ExamDate || '-')}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(ex.StartTime || '-')} - ${escapeHtml(ex.EndTime || '-')} ${escapeHtml(tz)}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(ex.SubjectName || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(cNames)}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(String(ex.DurationMinutes || 60))} Menit</td>
+              </tr>
+            `;
+          }).join('');
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Kelas:</strong> ${escapeHtml(clsLabel)}</div>
+            <div><strong>Tahun Pelajaran:</strong> ${escapeHtml(s.ACADEMIC_YEAR || '-')} (${escapeHtml(s.SEMESTER || '-')})</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:6px; width:95px;">Tanggal</th>
+                <th style="border:1px solid #000; padding:6px; width:130px; text-align:center;">Waktu</th>
+                <th style="border:1px solid #000; padding:6px;">Nama Ujian</th>
+                <th style="border:1px solid #000; padding:6px;">Mata Pelajaran</th>
+                <th style="border:1px solid #000; padding:6px;">Kelas Peserta</th>
+                <th style="border:1px solid #000; padding:6px; width:80px; text-align:center;">Durasi</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${noteText ? `<div style="margin-top:12px; font-size:11.5px;"><strong>Catatan:</strong> ${escapeHtml(noteText)}</div>` : ''}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomFloorPlanPreview() {
+      const roomId = document.getElementById('printFloorRoomSelect') ? document.getElementById('printFloorRoomSelect').value : '';
+      const cols = Math.max(1, Math.min(10, parseInt(document.getElementById('printFloorCols')?.value || '4', 10)));
+      const orderMode = document.getElementById('printFloorOrder') ? document.getElementById('printFloorOrder').value : 'ZIGZAG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+      const roomObj = rooms.find(r => String(r.RoomID) === String(roomId)) || null;
+      const roomTitle = roomObj ? roomObj.RoomName : 'Semua Ruang';
+      const students = _getStudentsForRoom(roomObj);
+
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('DENAH TEMPAT DUDUK RUANG UJIAN')
+        : `<h2 style="text-align:center;">DENAH TEMPAT DUDUK RUANG UJIAN</h2>`;
+
+      const rows = Math.ceil(students.length / cols);
+      let gridCellsHtml = '';
+      if (students.length === 0) {
+        gridCellsHtml = '<div style="text-align:center; padding:24px; border:1px dashed #94a3b8;">Belum ada siswa pada ruang ini.</div>';
+      } else {
+        const seatMatrix = [];
+        for (let r = 0; r < rows; r++) {
+          const rowItems = students.slice(r * cols, (r + 1) * cols);
+          while (rowItems.length < cols) rowItems.push(null);
+          if (orderMode === 'ZIGZAG' && r % 2 === 1) rowItems.reverse();
+          seatMatrix.push(rowItems);
+        }
+        gridCellsHtml = `
+          <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:10px; margin-top:12px;">
+            ${seatMatrix.map((rowItems, rIdx) => rowItems.map((st, cIdx) => {
+              if (!st) {
+                return `<div style="border:1px dashed #cbd5e1; border-radius:6px; padding:10px; min-height:68px; text-align:center; color:#94a3b8; font-size:11px; display:flex; align-items:center; justify-content:center;">Kosong</div>`;
+              }
+              const seatNo = (rIdx * cols) + (orderMode === 'ZIGZAG' && rIdx % 2 === 1 ? (cols - cIdx) : (cIdx + 1));
+              return `
+                <div style="border:1.5px solid #0f172a; border-radius:6px; padding:8px; min-height:68px; background:#fff; page-break-inside:avoid;">
+                  <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:2px;">KURSI #${seatNo}</div>
+                  <div style="font-size:11px; font-weight:700; line-height:1.25;">${escapeHtml(st.FullName)}</div>
+                  <div style="font-size:10px; color:#334155; margin-top:2px;">${escapeHtml(st.NIS || '-')} • ${escapeHtml(st.ClassName || '-')}</div>
+                </div>
+              `;
+            }).join('')).join('')}
+          </div>
+        `;
+      }
+
+      const htmlOut = `
+        <div style="background:#fff; color:#000; padding:14px;">
+          ${kopHtml}
+          <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><strong>Ruang Ujian:</strong> ${escapeHtml(roomTitle)}</div>
+            <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa | <strong>Urutan:</strong> ${orderMode === 'ZIGZAG' ? 'Zig-Zag' : 'Per Baris'}</div>
+          </div>
+          <div style="border:2px solid #0f172a; background:#f8fafc; text-align:center; font-weight:800; font-size:12px; padding:8px; border-radius:6px; letter-spacing:1px;">
+            MEJA PENGAWAS / PAPAN TULIS
+          </div>
+          ${gridCellsHtml}
+          ${_renderPrintSignBlock()}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = htmlOut;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRoomRosterPreview() {
+      const roomId = document.getElementById('printRosterRoomSelect') ? document.getElementById('printRosterRoomSelect').value : '';
+      const customTitle = document.getElementById('printRosterTitle') ? document.getElementById('printRosterTitle').value.trim() : '';
+      const docTitle = customTitle || 'DAFTAR NAMA PESERTA PER RUANG';
+      const rooms = (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+
+      let targetRooms = [];
+      if (roomId) {
+        const found = rooms.find(r => String(r.RoomID) === String(roomId));
+        if (found) targetRooms = [found];
+      } else if (rooms.length > 0) {
+        targetRooms = rooms.slice();
+      } else {
+        targetRooms = [{ RoomID: '', RoomName: 'Semua Peserta', ClassIDs: '', ExcludedStudentIDs: '', Capacity: 0 }];
+      }
+
+      const sectionsHtml = targetRooms.map((rm, rIdx) => {
+        const students = _getStudentsForRoom(rm);
+        const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+          ? renderDocumentLetterheadHtml(docTitle)
+          : `<h2 style="text-align:center;">${escapeHtml(docTitle)}</h2>`;
+
+        const rowsHtml = students.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; padding:12px;">Belum ada siswa pada ruang ini.</td></tr>'
+          : students.map((st, i) => `
+              <tr>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NISN || '-')}</td>
+                <td style="border:1px solid #000; padding:6px;"><strong>${escapeHtml(st.FullName || '-')}</strong></td>
+                <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
+              </tr>
+            `).join('');
+
+        return `
+          <div style="background:#fff; color:#000; padding:14px; ${rIdx > 0 ? 'page-break-before:always; margin-top:20px; border-top:2px dashed #cbd5e1;' : ''}">
+            ${kopHtml}
+            <div style="font-size:12px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <div><strong>Ruang Ujian:</strong> ${escapeHtml(rm.RoomName)}</div>
+              <div><strong>Jumlah Peserta:</strong> ${students.length} Siswa${rm.Capacity ? ' (Kapasitas: ' + rm.Capacity + ')' : ''}</div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
+                  <th style="border:1px solid #000; padding:6px; width:110px;">NIS</th>
+                  <th style="border:1px solid #000; padding:6px; width:120px;">NISN</th>
+                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
+                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            ${_renderPrintSignBlock()}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = sectionsHtml;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
+      document.getElementById('printPreviewWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+  </script>
+
+
+  <script>
+    function switchPrintMenuPanel(panelId) {
+      document.querySelectorAll('.print-menu-tile').forEach(function(btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-print-panel') === panelId);
+      });
+      document.querySelectorAll('.print-menu-panels > .print-menu-panel').forEach(function(panel) {
+        panel.classList.toggle('hidden', panel.id !== panelId);
+      });
+    }
+  </script>
+
+  <div id="studentLiveCamPreviewBox" class="hidden">
+    <video id="studentLiveCamVideo" autoplay playsinline muted></video>
+  </div>
+  <canvas id="studentLiveCamCanvas" width="320" height="240" class="hidden"></canvas>
+  <script>
+    /* ================= LIVE SNAPSHOT KAMERA ENGINE ================= */
+    let _studentCamStream = null;
+    let _studentCamInterval = null;
+    let _monCamRefreshInterval = null;
+
+    function isLiveCamEnabledForExam(examId) {
+      if (!examId) return true;
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      if (cfg.examCam && Object.prototype.hasOwnProperty.call(cfg.examCam, String(examId))) {
+        return Number(cfg.examCam[String(examId)]) !== 0;
+      }
+      return true;
+    }
+
+    function isTokenRequiredForExam(examId) {
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const globalTokenActive = Boolean(cfg && cfg.tok);
+      const ex = (STATE.master && Array.isArray(STATE.master.exams))
+        ? STATE.master.exams.find(e => String(e.ExamID) === String(examId))
+        : (STATE.examRunner && STATE.examRunner.exam && String(STATE.examRunner.exam.ExamID) === String(examId) ? STATE.examRunner.exam : null);
+      const examHasToken = Boolean(ex && String(ex.Token || '').trim() !== '');
+      return globalTokenActive || examHasToken;
+    }
+
+    function shouldActivateStudentCameraOnExam(examId, hasTokenParam, tokenEntered) {
+      if (STATE.examRunner && STATE.examRunner.isPreview) return false;
+      if (!isLiveCamEnabledForExam(examId)) return false;
+      const tokenRequired = Boolean(hasTokenParam) || isTokenRequiredForExam(examId);
+      if (!tokenRequired) return false;
+      return Boolean(tokenEntered);
+    }
+
+    async function startStudentLiveCameraSnapshot(examId, studentId) { const _pb = document.getElementById("studentLiveCamPreviewBox"); if (_pb) _pb.classList.remove("hidden");
+      stopStudentLiveCameraSnapshot();
+      const badge = document.getElementById('runnerCameraBadge');
+      if (badge) badge.classList.add('hidden');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (typeof showToast === 'function') showToast('Browser tidak mendukung akses kamera.', 'warning');
+        return;
+      }
+      try {
+        _studentCamStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
+          audio: false
+        });
+        const video = document.getElementById('studentLiveCamVideo');
+        if (video) {
+          video.srcObject = _studentCamStream;
+          await video.play().catch(() => {});
+        }
+        const previewBox = document.getElementById('studentLiveCamPreviewBox');
+        if (previewBox) previewBox.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
+
+        setTimeout(() => captureAndUploadLiveSnapshot(examId, studentId), 1200);
+        _studentCamInterval = setInterval(() => {
+          captureAndUploadLiveSnapshot(examId, studentId);
+        }, 10000);
+      } catch (err) {
+        const previewBox = document.getElementById('studentLiveCamPreviewBox');
+        if (previewBox) previewBox.classList.add('hidden');
+        if (badge) badge.classList.add('hidden');
+        if (typeof showToast === 'function') {
+          showToast('Izin kamera ditolak atau tidak tersedia. Aktifkan kamera untuk pemantauan ujian.', 'warning');
+        }
+      }
+    }
+
+    function stopStudentLiveCameraSnapshot() { const _pb = document.getElementById("studentLiveCamPreviewBox"); if (_pb) _pb.classList.add("hidden");
+      if (_studentCamInterval) {
+        clearInterval(_studentCamInterval);
+        _studentCamInterval = null;
+      }
+      if (_studentCamStream) {
+        _studentCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        _studentCamStream = null;
+      }
+      const video = document.getElementById('studentLiveCamVideo');
+      if (video) video.srcObject = null;
+      const previewBox = document.getElementById('studentLiveCamPreviewBox');
+      if (previewBox) previewBox.classList.add('hidden');
+      const badge = document.getElementById('runnerCameraBadge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    let _snapshotUploadInFlight = false;
+    let _snapshotSeq = 0;
+
+    async function captureAndUploadLiveSnapshot(examId, studentId) {
+      if (_snapshotUploadInFlight) return;
+      if (!_studentCamStream || !examId || !studentId) return;
+      const video = document.getElementById('studentLiveCamVideo');
+      const canvas = document.getElementById('studentLiveCamCanvas');
+      if (!video || !canvas) return;
+      if (video.paused || video.ended) {
+        await video.play().catch(() => {});
+      }
+      if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+      _snapshotUploadInFlight = true;
+      try {
+        const ctx = canvas.getContext('2d', { willReadFrequently: false });
+        canvas.width = 320;
+        canvas.height = 240;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.68));
+        if (!blob) return;
+
+        const cfg = getSupabaseConfig();
+        const safeExam = String(examId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(studentId).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const fname = `live_snap_${safeExam}_${safeStu}.jpg`;
+        _snapshotSeq += 1;
+
+        await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.key,
+            'Authorization': `Bearer ${cfg.key}`,
+            'Content-Type': 'image/jpeg',
+            'x-upsert': 'true',
+            'cache-control': 'no-cache, no-store, must-revalidate, max-age=0',
+            'x-snapshot-seq': String(_snapshotSeq)
+          },
+          body: blob
+        });
+      } catch (e) {}
+      finally {
+        _snapshotUploadInFlight = false;
+      }
+    }
+
+    function switchMonitoringSubTab(mode) {
+      const isCam = (mode === 'CAMERA');
+      const btnTbl = document.getElementById('btnMonSubTable');
+      const btnCam = document.getElementById('btnMonSubCamera');
+      const pnlTbl = document.getElementById('monitoringTablePanel');
+      const pnlCam = document.getElementById('monitoringCameraPanel');
+      const btnRef = document.getElementById('btnRefreshLiveSnapshots');
+
+      if (btnTbl) btnTbl.classList.toggle('active', !isCam);
+      if (btnCam) btnCam.classList.toggle('active', isCam);
+      if (pnlTbl) pnlTbl.classList.toggle('hidden', isCam);
+      if (pnlCam) pnlCam.classList.toggle('hidden', !isCam);
+      if (btnRef) btnRef.classList.toggle('hidden', !isCam);
+
+      if (_monCamRefreshInterval) {
+        clearInterval(_monCamRefreshInterval);
+        _monCamRefreshInterval = null;
+      }
+      if (isCam) {
+        renderLiveSnapshotGrid(true);
+        _monCamRefreshInterval = setInterval(() => {
+          const tabMon = document.getElementById('tabMonitoring');
+          if (!tabMon || tabMon.classList.contains('hidden') || !pnlCam || pnlCam.classList.contains('hidden')) {
+            clearInterval(_monCamRefreshInterval);
+            _monCamRefreshInterval = null;
+            return;
+          }
+          renderLiveSnapshotGrid(false);
+        }, 10000);
+      }
+    }
+
+    function renderLiveSnapshotGrid(forceToast) {
+      const grid = document.getElementById('liveSnapshotGrid');
+      if (!grid) return;
+      const list = window._monitoringFilteredCache || window._monitoringCache || [];
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada peserta ujian sesuai filter saat ini.</div>';
+        return;
+      }
+      let cfg;
+      try { cfg = getSupabaseConfig(); } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--danger);">Konfigurasi Supabase Storage belum siap.</div>';
+        return;
+      }
+      const ts = Date.now();
+      grid.innerHTML = list.map(m => {
+        const safeExam = String(m.ExamID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeStu = String(m.StudentID || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const imgUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/live_snap_${safeExam}_${safeStu}.jpg?t=${ts}&s=${_snapshotSeq}&r=${Math.random().toString(36).slice(2,8)}`;
+        const statusColor = m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow';
+        return `
+          <div class="live-snap-card">
+            <div class="live-snap-img-wrap" onclick="window.open('${imgUrl}', '_blank')" title="Klik untuk memperbesar snapshot">
+              <img src="${imgUrl}" alt="Snapshot ${escapeHtml(m.StudentName)}"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="live-snap-placeholder" style="display:none; flex-direction:column; align-items:center; gap:6px;">
+                <i class="fa-solid fa-video-slash" style="font-size:24px; opacity:0.6;"></i>
+                <span>Belum ada snapshot</span>
+              </div>
+              <span class="live-snap-badge"><span class="live-dot"></span> ${escapeHtml(m.Status === 'IN_PROGRESS' ? 'LIVE' : m.Status)}</span>
+            </div>
+            <div class="live-snap-info">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.StudentName)}</div>
+              <div style="color:var(--text-muted); font-size:11px;">NIS: ${escapeHtml(m.NIS)} • ${escapeHtml(m.ClassName)}</div>
+              <div style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.ExamTitle)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                <span class="badge ${statusColor}">${escapeHtml(m.Status)}</span>
+                ${m.CheatCount > 0 ? `<span class="badge badge-red">${m.CheatCount}x Pelanggaran</span>` : '<span class="badge badge-green">Aman</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (forceToast && typeof showToast === 'function') {
+        showToast('Live Snapshot Kamera diperbarui.', 'info');
+      }
+    }
   </script>
 </body>
 </html>
