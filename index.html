@@ -10043,10 +10043,7 @@
 
     function shouldActivateStudentCameraOnExam(examId, hasTokenParam, tokenEntered) {
       if (STATE.examRunner && STATE.examRunner.isPreview) return false;
-      if (!isLiveCamEnabledForExam(examId)) return false;
-      const tokenRequired = Boolean(hasTokenParam) || isTokenRequiredForExam(examId);
-      if (!tokenRequired) return false;
-      return Boolean(tokenEntered);
+      return isLiveCamEnabledForExam(examId);
     }
 
     async function startStudentLiveCameraSnapshot(examId, studentId) { const _pb = document.getElementById("studentLiveCamPreviewBox"); if (_pb) _pb.classList.remove("hidden");
