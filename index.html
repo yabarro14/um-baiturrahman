@@ -3039,6 +3039,7 @@
       try {
         const pub = await callBackend('getPublicSettings', [], null);
         if (pub) {
+          if (typeof applySavedThemeAndDarkMode === 'function') applySavedThemeAndDarkMode();
           STATE.settings = pub;
           applySchoolBranding();
         }
@@ -8321,13 +8322,14 @@
       teal:    { primary: '#0d9488', dark: '#115e59', secondary: '#14b8a6', light: '#f0fdfa', darkLight: 'rgba(13, 148, 136, 0.22)' }
     };
 
-    function applySavedThemeAndDarkMode() {
+   function applySavedThemeAndDarkMode() {
       const dark = localStorage.getItem('CBT_PRO_DARK_MODE') === '1';
       document.body.classList.toggle('dark-mode', dark);
       const icon = document.getElementById('v60DarkIcon');
       if (icon) icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-      const th = localStorage.getItem('CBT_PRO_THEME_COLOR') || 'blue';
-      setThemeColor(th, true);
+      const serverTheme = (typeof STATE !== 'undefined' && STATE.settings && STATE.settings.THEME_COLOR) || '';
+      const th = serverTheme || localStorage.getItem('CBT_PRO_THEME_COLOR') || 'blue';
+      setThemeColor(th, true, false);
     }
 
     function toggleDarkMode() {
@@ -8336,7 +8338,7 @@
       applySavedThemeAndDarkMode();
     }
 
-    function setThemeColor(name, silent) {
+    function setThemeColor(name, silent, syncToServer = true) {
       const pal = V60_THEMES[name] || V60_THEMES.blue;
       const root = document.documentElement;
       root.style.setProperty('--primary', pal.primary);
@@ -8351,6 +8353,26 @@
       document.querySelectorAll('.v60-theme-dot').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-theme') === name);
       });
+
+      // Jika Admin yang mengubah warna, simpan ke database agar Guru & Siswa ikut otomatis
+      if (
+        syncToServer &&
+        !silent &&
+        typeof STATE !== 'undefined' &&
+        STATE.session &&
+        STATE.session.Role === 'ADMIN' &&
+        STATE.token
+      ) {
+        STATE.settings = STATE.settings || {};
+        STATE.settings.THEME_COLOR = name;
+        callBackend('saveSchoolSettings', [STATE.token, { THEME_COLOR: name }], null)
+          .then(res => {
+            if (res && res.success && res.settings) {
+              STATE.settings = Object.assign({}, STATE.settings, res.settings);
+            }
+          });
+      }
+
       if (!silent) showToast('Tema warna diperbarui!', 'info');
     }
 
