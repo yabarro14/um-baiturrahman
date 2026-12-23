@@ -8400,10 +8400,11 @@
         .sort((a, b) => String(a.ExamDate || '').localeCompare(String(b.ExamDate || '')) || String(a.StartTime || '').localeCompare(String(b.StartTime || '')));
       const includeSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const s = STATE.settings || {};
+      const schoolCity = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : (s.SCHOOL_CITY || '')).trim();
       const signHtml = includeSign ? `
         <div style="display:flex; justify-content:flex-end; margin-top:32px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
-            <div>${escapeHtml(s.SCHOOL_CITY || '')}${s.SCHOOL_CITY ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
+            <div>${escapeHtml(schoolCity)}${schoolCity ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
             <div>Kepala Sekolah,</div><div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
