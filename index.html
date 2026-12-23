@@ -8679,46 +8679,78 @@
       const cityStr = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : (s.SCHOOL_CITY || '')).trim();
       const cityDateLine = (cityStr ? (escapeHtml(cityStr) + ', ') : '') + escapeHtml(dateDisp);
       const signBlockHtml = `
-        <div style="display:flex; justify-content:${includePrincipal ? 'space-between' : 'flex-end'}; align-items:flex-start; margin-top:32px; font-size:12.5px; page-break-inside:avoid;">
+        <div class="att-sign-block" style="display:flex; justify-content:${includePrincipal ? 'space-between' : 'flex-end'}; align-items:flex-start; margin-top:16px; font-size:11px; page-break-inside:avoid;">
           ${includePrincipal ? `
-          <div style="text-align:center; min-width:220px;">
+          <div style="text-align:center; min-width:190px;">
             <div>Mengetahui,</div>
             <div>Kepala Sekolah,</div>
-            <div style="height:64px;"></div>
+            <div class="att-sign-space" style="height:40px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>` : ''}
-          <div style="text-align:center; min-width:220px;">
+          <div style="text-align:center; min-width:190px;">
             <div>${cityDateLine}</div>
             <div>Pengawas Ruang,</div>
-            <div style="height:64px;"></div>
+            <div class="att-sign-space" style="height:40px;"></div>
             <div>( ...................................... )</div>
             <div>NIP. ..................................</div>
           </div>
         </div>`;
+      const rowCount = stus.length;
+      const compactCls = rowCount > 36 ? ' att-ultra-compact' : (rowCount > 24 ? ' att-compact' : '');
       const htmlOut = `
-        <div style="background:#fff; color:#000; padding:20px;">
+        <style>
+          @page { size: A4 portrait; margin: 8mm 10mm; }
+          .att-print-sheet { background:#fff; color:#000; padding:6px 8px; width:100%; box-sizing:border-box; }
+          .att-print-sheet .kop-box, .att-print-sheet table { width:100%; }
+          .att-print-table { width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed; }
+          .att-print-table th, .att-print-table td { border:1px solid #000; padding:3.5px 5px; line-height:1.2; word-wrap:break-word; }
+          .att-print-table .col-no { width:30px; text-align:center; }
+          .att-print-table .col-nopes { width:92px; text-align:center; }
+          .att-print-table .col-nama { width:auto; }
+          .att-print-table .col-kelas { width:62px; text-align:center; }
+          .att-print-table .col-ttd { width:118px; }
+          .att-print-table .col-ket { width:84px; text-align:center; }
+          .att-print-sheet.att-compact .att-print-table { font-size:9.5px; }
+          .att-print-sheet.att-compact .att-print-table th, .att-print-sheet.att-compact .att-print-table td { padding:2.2px 4px; line-height:1.12; }
+          .att-print-sheet.att-compact .att-sign-block { margin-top:10px; font-size:10px; }
+          .att-print-sheet.att-compact .att-sign-space { height:28px !important; }
+          .att-print-sheet.att-ultra-compact .att-print-table { font-size:8.5px; }
+          .att-print-sheet.att-ultra-compact .att-print-table th, .att-print-sheet.att-ultra-compact .att-print-table td { padding:1.5px 3.5px; line-height:1.05; }
+          .att-print-sheet.att-ultra-compact .att-sign-block { margin-top:8px; font-size:9.5px; }
+          .att-print-sheet.att-ultra-compact .att-sign-space { height:22px !important; }
+          @media print {
+            body.printing-custom-area #printArea .att-print-sheet {
+              page-break-inside: avoid;
+              break-inside: avoid;
+              transform-origin: top left;
+            }
+          }
+        </style>
+        <div class="att-print-sheet${compactCls}" id="attendanceSingleSheet">
           ${typeof renderDocumentLetterheadHtml === 'function' ? renderDocumentLetterheadHtml() : ''}
-          <h3 style="text-align:center; margin:14px 0 4px;">DAFTAR HADIR PESERTA UJIAN</h3>
-          <div style="text-align:center; font-size:12.5px; margin-bottom:14px;">Ujian: <strong>${escapeHtml(ex.ExamTitle || '-')}</strong> | Mapel: ${escapeHtml(ex.SubjectName || '-')} | Hari/Tanggal: ${escapeHtml(dateDisp)}</div>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <h3 style="text-align:center; margin:8px 0 2px; font-size:13.5px;">DAFTAR HADIR PESERTA UJIAN</h3>
+          <div style="text-align:center; font-size:11px; margin-bottom:8px;">Ujian: <strong>${escapeHtml(ex.ExamTitle || '-')}</strong> | Mapel: ${escapeHtml(ex.SubjectName || '-')} | Hari/Tanggal: ${escapeHtml(dateDisp)}</div>
+          <table class="att-print-table">
             <thead>
               <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #000; padding:6px; width:36px;">No</th>
-                <th style="border:1px solid #000; padding:6px; width:130px;">No. Peserta</th>
-                <th style="border:1px solid #000; padding:6px;">Nama Lengkap</th>
-                <th style="border:1px solid #000; padding:6px; width:80px;">Kelas</th>
-                <th style="border:1px solid #000; padding:6px; width:150px;">Tanda Tangan</th>
+                <th class="col-no">No</th>
+                <th class="col-nopes">No. Peserta</th>
+                <th class="col-nama">Nama Lengkap</th>
+                <th class="col-kelas">Kelas</th>
+                <th class="col-ttd">Tanda Tangan</th>
+                <th class="col-ket">Keterangan</th>
               </tr>
             </thead>
             <tbody>
               ${stus.map((st, i) => `
                 <tr>
-                  <td style="border:1px solid #000; padding:6px; text-align:center;">${i + 1}</td>
-                  <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(pNumMap[st.StudentID] || st.NIS)}</td>
-                  <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.FullName)}</td>
-                  <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(st.ClassName)}</td>
-                  <td style="border:1px solid #000; padding:6px;">${i + 1}. ................</td>
+                  <td class="col-no">${i + 1}</td>
+                  <td class="col-nopes">${escapeHtml(pNumMap[st.StudentID] || st.NIS)}</td>
+                  <td class="col-nama">${escapeHtml(st.FullName)}</td>
+                  <td class="col-kelas">${escapeHtml(st.ClassName)}</td>
+                  <td class="col-ttd">${i + 1}. ............</td>
+                  <td class="col-ket"></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -8726,8 +8758,20 @@
           ${signBlockHtml}
         </div>`;
       showPrintPreviewArea(htmlOut);
+      setTimeout(() => {
+        const sheet = document.getElementById('attendanceSingleSheet');
+        if (!sheet) return;
+        const a4ContentHeightPx = 1040;
+        const rectH = sheet.scrollHeight;
+        if (rectH > a4ContentHeightPx) {
+          const scale = Math.max(0.62, (a4ContentHeightPx / rectH) * 0.98);
+          sheet.style.transform = `scale(${scale.toFixed(3)})`;
+          sheet.style.transformOrigin = 'top center';
+          sheet.style.width = `${(100 / scale).toFixed(2)}%`;
+          sheet.style.marginLeft = `${((100 - (100 / scale)) / 2).toFixed(2)}%`;
+        }
+      }, 60);
     }
-
     function previewPrintBeritaAcara() {
       const exId = document.getElementById('printBaExamSelect') ? document.getElementById('printBaExamSelect').value : '';
       const rmName = document.getElementById('printBaRoomName') ? document.getElementById('printBaRoomName').value.trim() : 'Ruang 01';
