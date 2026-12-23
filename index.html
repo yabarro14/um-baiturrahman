@@ -8412,22 +8412,20 @@
       const rmSel = document.getElementById('printSchedRoomSelect');
       const supSel = document.getElementById('printSchedSupervisorSelect');
       const selectedRoom = rmSel ? rmSel.value.trim() : '';
-      if (supSel && selectedRoom) {
-        const sups = STATE.master.supervisors || [];
-        const matched = sups.find(sp => String(sp.RoomName || '').trim().toLowerCase() === selectedRoom.toLowerCase());
-        if (matched && matched.FullName) {
-          supSel.value = matched.FullName;
-        }
-      }
+      const selectedSupervisor = supSel ? supSel.value.trim() : '';
       const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
-      if (hasChecked) {
+      if (selectedRoom && selectedSupervisor && hasChecked) {
         previewPrintExamSchedule();
       }
     }
 
     function onPrintSchedSupervisorChange() {
+      const rmSel = document.getElementById('printSchedRoomSelect');
+      const supSel = document.getElementById('printSchedSupervisorSelect');
+      const selectedRoom = rmSel ? rmSel.value.trim() : '';
+      const selectedSupervisor = supSel ? supSel.value.trim() : '';
       const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
-      if (hasChecked) {
+      if (selectedRoom && selectedSupervisor && hasChecked) {
         previewPrintExamSchedule();
       }
     }
