@@ -8612,35 +8612,43 @@
       const kop1 = (document.getElementById('printCardHeaderLine1') ? document.getElementById('printCardHeaderLine1').value.trim() : '') || 'KARTU PESERTA UJIAN CBT';
       const kop2 = (document.getElementById('printCardHeaderLine2') ? document.getElementById('printCardHeaderLine2').value.trim() : '') || (s.SCHOOL_NAME || 'SEKOLAH');
       const kopSub = document.getElementById('printCardHeaderSub') ? document.getElementById('printCardHeaderSub').value.trim() : '';
+      const principalName = s.PRINCIPAL_NAME || '-';
       const defLogo = 'https:/' + '/cdn-icons-png.flaticon.com/512/3135/3135755.png';
 
       const cardsHtml = stus.map(st => {
         const noPeserta = pNumMap[st.StudentID] || st.NIS || '-';
         const uname = st.Username || st.NIS || '-';
         const passVal = credMap[st.StudentID] || st.PlainPassword || st.NIS || '-';
-        const qrSvg = generateQrCodeSvg('CBTQR|' + uname + '|' + passVal, 82);
+        const qrSvg = generateQrCodeSvg('CBTQR|' + uname + '|' + passVal, 74);
         return `
-          <div style="border:1.5px solid #000; border-radius:8px; padding:12px; page-break-inside:avoid; background:#fff; color:#000;">
-            <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #000; padding-bottom:6px; margin-bottom:8px;">
-              <img src="${escapeHtml(s.SCHOOL_LOGO || defLogo)}" style="width:38px; height:38px; object-fit:contain;">
-              <div style="font-size:11px; line-height:1.3; flex:1;">
-                <div style="font-weight:800; text-transform:uppercase;">${escapeHtml(kop1)}</div>
-                <div style="font-weight:700;">${escapeHtml(kop2)}</div>
-                ${kopSub ? `<div style="font-size:10px; color:#334155;">${escapeHtml(kopSub)}</div>` : ''}
+          <div style="border:1.5px solid #000; border-radius:8px; padding:12px; page-break-inside:avoid; background:#fff; color:#000; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="position:relative; display:flex; align-items:center; justify-content:center; border-bottom:1.5px solid #000; padding-bottom:6px; margin-bottom:8px; min-height:48px;">
+                <img src="${escapeHtml(s.SCHOOL_LOGO || defLogo)}" style="position:absolute; left:0; top:0; width:38px; height:38px; object-fit:contain;">
+                <div style="font-size:11px; line-height:1.3; text-align:center; padding:0 46px;">
+                  <div style="font-weight:800; text-transform:uppercase;">${escapeHtml(kop1)}</div>
+                  <div style="font-weight:700;">${escapeHtml(kop2)}</div>
+                  ${kopSub ? `<div style="font-size:10px; color:#334155;">${escapeHtml(kopSub)}</div>` : ''}
+                </div>
               </div>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-              <table style="flex:1; font-size:11px; line-height:1.45;">
-                <tr><td style="width:86px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
+              <table style="width:100%; font-size:11px; line-height:1.45;">
+                <tr><td style="width:88px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
                 <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
                 <tr><td>Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
                 <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
                 <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
                 ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
               </table>
-              <div style="text-align:center; flex-shrink:0;">
+            </div>
+            <div style="margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1; display:flex; align-items:flex-end; justify-content:space-between; gap:10px;">
+              <div style="text-align:center;">
                 ${qrSvg}
                 <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:700;">SCAN LOGIN</div>
+              </div>
+              <div style="font-size:10px; line-height:1.35; text-align:center; min-width:145px;">
+                <div>Kepala Sekolah,</div>
+                <div style="height:34px;"></div>
+                <div style="font-weight:700; text-decoration:underline;">${escapeHtml(principalName)}</div>
               </div>
             </div>
           </div>`;
