@@ -2238,6 +2238,8 @@
               <div class="form-group"><label>Judul Jadwal</label><input type="text" id="printSchedTitle" class="form-control" value="JADWAL PELAKSANAAN UJIAN BERBASIS KOMPUTER"></div>
               <div class="form-group"><label>Dari Tanggal (Opsional)</label><input type="date" id="printSchedStart" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
               <div class="form-group"><label>Sampai Tanggal (Opsional)</label><input type="date" id="printSchedEnd" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
+              <div class="form-group"><label>Nama Ruang (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedRoomSelect" class="form-control" onchange="onPrintSchedRoomChange()"><option value="">-- Pilih Nama Ruang --</option></select>
+              <div class="form-group"><label>Nama Pengawas (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedSupervisorSelect" class="form-control" onchange="onPrintSchedSupervisorChange()"><option value="">-- Pilih Nama Pengawas --</option></select>
             </div>
             <div class="form-group">
               <label>Pilih Ujian yang Dimasukkan ke Jadwal:</label>
@@ -8358,6 +8360,20 @@
     }
 
     function renderPrintScheduleExamChecklist() {
+      const rmSel = document.getElementById('printSchedRoomSelect');
+      if (rmSel) {
+        const curRm = rmSel.value;
+        const rooms = (STATE.master.rooms && STATE.master.rooms.length > 0) ? STATE.master.rooms : (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
+        rmSel.innerHTML = '<option value="">-- Pilih Nama Ruang --</option>' + rooms.map(r => `<option value="${escapeHtml(r.RoomName)}">${escapeHtml(r.RoomName)}</option>`).join('');
+        rmSel.value = curRm;
+      }
+      const supSel = document.getElementById('printSchedSupervisorSelect');
+      if (supSel) {
+        const curSup = supSel.value;
+        const sups = STATE.master.supervisors || [];
+        supSel.innerHTML = '<option value="">-- Pilih Nama Pengawas --</option>' + sups.map(sp => `<option value="${escapeHtml(sp.FullName)}">${escapeHtml(sp.FullName)}${sp.RoomName ? ' (' + escapeHtml(sp.RoomName) + ')' : ''}</option>`).join('');
+        supSel.value = curSup;
+      }
       const box = document.getElementById('printSchedExamChecks');
       if (!box) return;
       const dStart = document.getElementById('printSchedStart') ? document.getElementById('printSchedStart').value : '';
@@ -8391,6 +8407,34 @@
       const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       return days[dt.getDay()] + ', ' + d + ' ' + months[m - 1] + ' ' + y;
     }
+    function onPrintSchedRoomChange() {
+      const rmSel = document.getElementById('printSchedRoomSelect');
+      const supSel = document.getElementById('printSchedSupervisorSelect');
+      const selectedRoom = rmSel ? rmSel.value.trim() : '';
+
+      // Otomatis pilihkan pengawas yang terdaftar pada ruang tersebut (jika ada)
+      if (supSel && selectedRoom) {
+        const sups = STATE.master.supervisors || [];
+        const matched = sups.find(sp => String(sp.RoomName || '').trim().toLowerCase() === selectedRoom.toLowerCase());
+        if (matched && matched.FullName) {
+          supSel.value = matched.FullName;
+        }
+      }
+
+      // Langsung perbarui pratinjau tabel JADWAL PELAKSANAAN UJIAN BERBASIS KOMPUTER
+      const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
+      if (hasChecked) {
+        previewPrintExamSchedule();
+      }
+    }
+
+    function onPrintSchedSupervisorChange() {
+      // Langsung perbarui pratinjau tabel JADWAL PELAKSANAAN UJIAN BERBASIS KOMPUTER
+      const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
+      if (hasChecked) {
+        previewPrintExamSchedule();
+      }
+    }
 
     function previewPrintExamSchedule() {
       const ids = Array.from(document.querySelectorAll('input[name="printSchedChk"]:checked')).map(el => el.value);
@@ -8416,10 +8460,7 @@
         <div style="background:#fff; color:#000; padding:20px;">
           ${typeof renderDocumentLetterheadHtml === 'function' ? renderDocumentLetterheadHtml() : ''}
           <h3 style="text-align:center; margin:14px 0 4px; text-transform:uppercase;">${escapeHtml(title)}</h3>
-          <div style="text-align:center; font-size:13px; margin-bottom:8px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
-          <div style="text-align:center; font-size:13px; font-weight:700; margin-bottom:14px;">
-            Ruang: ${escapeHtml(selectedRoom)} &nbsp;|&nbsp; Pengawas: ${escapeHtml(selectedSupervisor)}
-          </div>
+          <div style="text-align:center; font-size:13px; margin-bottom:16px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
             <thead><tr style="background:#f1f5f9;">
               <th style="border:1px solid #000; padding:8px; width:40px;">No</th>
@@ -9295,104 +9336,4 @@
           vid.srcObject = stream;
           try { await vid.play(); } catch (e) {}
         }
-        if (statusEl) statusEl.textContent = 'Kamera aktif — arahkan ke QR Code kartu siswa...';
-        window._qrLoginTimer = setInterval(async () => {
-          if (!vid || vid.readyState < 2 || !vid.videoWidth) return;
-          const val = await decodeQrFromCanvasOrElement(vid, vid.videoWidth, vid.videoHeight);
-          if (val) applyScannedQrPayload(val);
-        }, 380);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Izin kamera ditolak atau kamera tidak ditemukan. Gunakan tombol Pilih Gambar QR di bawah.';
-      }
-    }
-
-    async function handleQrLoginFileUpload(ev) {
-      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
-      ev.target.value = '';
-      if (!file) return;
-      if (typeof window.jsQR !== 'function' && typeof window.BarcodeDetector === 'undefined') {
-        showToast('Pustaka pemindai QR belum termuat. Silakan login manual.', 'warning');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const val = await decodeQrFromCanvasOrElement(img, img.width, img.height);
-          if (val) applyScannedQrPayload(val);
-          else showToast('QR Code tidak terdeteksi pada gambar. Pastikan foto jelas dan tidak buram.', 'warning');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    /* --- ZOOM IN / OUT SOAL UJIAN (KHUSUSNYA MODE MOBILE) --- */
-    window._examZoomPct = parseInt(localStorage.getItem('CBT_PRO_EXAM_ZOOM') || '100', 10) || 100;
-
-    function applyExamQuestionZoom(pct) {
-      const clamped = Math.min(140, Math.max(70, pct));
-      window._examZoomPct = clamped;
-      localStorage.setItem('CBT_PRO_EXAM_ZOOM', String(clamped));
-      const factor = clamped / 100;
-      const stage = document.querySelector('#examRunnerView .question-stage');
-      if (stage) {
-        stage.style.fontSize = factor + 'em';
-      }
-      const qText = document.getElementById('runnerQuestionText');
-      if (qText) {
-        qText.style.fontSize = (15.5 * factor).toFixed(1) + 'px';
-      }
-      const lbl = document.getElementById('examZoomPctLabel');
-      if (lbl) lbl.textContent = clamped + '%';
-    }
-
-    function adjustExamQuestionZoom(delta) {
-      if (delta === 0) applyExamQuestionZoom(100);
-      else applyExamQuestionZoom((window._examZoomPct || 100) + delta);
-    }
-
-    function populateAdminBankAndExamFilters() {
-      const bSubj = document.getElementById('filterBankSubject');
-      if (bSubj) {
-        const prev = bSubj.value;
-        bSubj.innerHTML = '<option value="">-- Semua Mata Pelajaran --</option>' +
-          (STATE.master.subjects || []).map(s => `<option value="${s.SubjectID}">${escapeHtml(s.SubjectName)}</option>`).join('');
-        bSubj.value = prev;
-      }
-      const bGrade = document.getElementById('filterBankGrade');
-      if (bGrade) {
-        const prev = bGrade.value;
-        const grades = Array.from(new Set((STATE.master.classes || []).map(c => String(c.GradeLevel || '')).filter(Boolean))).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
-        bGrade.innerHTML = '<option value="">-- Semua Tingkat Kelas --</option>' +
-          grades.map(g => `<option value="${escapeHtml(g)}">Kelas ${escapeHtml(g)}</option>`).join('');
-        bGrade.value = prev;
-      }
-      const eCls = document.getElementById('filterExamClass');
-      if (eCls) {
-        const prev = eCls.value;
-        eCls.innerHTML = '<option value="">-- Semua Kelas --</option>' +
-          (STATE.master.classes || []).map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)}</option>`).join('');
-        eCls.value = prev;
-      }
-    }
-
-  </script>
-  <div class="v60-theme-bar no-print" id="v60ThemeBar" title="Ubah Mode Gelap/Terang & Warna Tema">
-    <div class="v60-theme-panel" id="v60ThemePanel">
-      <button type="button" class="v60-dark-btn" onclick="toggleDarkMode()" title="Mode Gelap / Terang">
-        <i id="v60DarkIcon" class="fa-solid fa-moon"></i>
-      </button>
-      <span class="v60-theme-dot" data-theme="blue" style="background:#2563eb;" onclick="setThemeColor('blue')" title="Tema Biru"></span>
-      <span class="v60-theme-dot" data-theme="emerald" style="background:#059669;" onclick="setThemeColor('emerald')" title="Tema Hijau Emerald"></span>
-      <span class="v60-theme-dot" data-theme="purple" style="background:#7c3aed;" onclick="setThemeColor('purple')" title="Tema Ungu"></span>
-      <span class="v60-theme-dot" data-theme="rose" style="background:#e11d48;" onclick="setThemeColor('rose')" title="Tema Merah Rose"></span>
-      <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber')" title="Tema Oranye Amber"></span>
-      <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal')" title="Tema Teal"></span>
-    </div>
-    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Klik untuk Ubah Mode Gelap/Terang & Warna Tema">
-      <i class="fa-solid fa-palette"></i>
-    </button>
-  </div>
-</body>
-</html>
+        if (statusEl) sta
