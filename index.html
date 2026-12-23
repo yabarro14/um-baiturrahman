@@ -867,7 +867,7 @@
     .login-split-box { display: grid; grid-template-columns: 1.7fr 1fr; width: calc(100% - 24px); max-width: none; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); align-items: stretch; }
     .login-left-panel { position: relative; background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%); color: #fff; display: flex; flex-direction: column; align-items: stretch; justify-content: stretch; padding: 0; min-height: 100%; overflow: hidden; text-align: center; }
     .login-left-box { width: 100%; height: 100%; flex: 1; background: transparent; border: none; border-radius: 0; padding: 0; box-shadow: none; display: flex; flex-direction: column; align-items: stretch; justify-content: stretch; position: relative; }
-    .login-left-panel img.login-banner-img { width: 100%; height: auto; min-height: 0; max-height: 46%; object-fit: contain; border-radius: 0; display: block; margin: 0; position: static; z-index: 1; }
+    .login-left-panel img.login-banner-img { width: 100%; height: 100%; min-height: 100%; max-height: none; object-fit: cover; border-radius: 0; display: block; margin: 0; position: static; z-index: 1; }
     .login-left-overlay { position: relative; z-index: 2; text-align: center; width: 100%; }
     .login-right-panel { padding: 40px 42px; display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; }
     .password-input-wrap { position: relative; display: flex; align-items: center; }
@@ -1034,8 +1034,8 @@
       <div class="login-left-panel" id="loginLeftPanel">
         <div class="login-left-box">
           <img id="loginBannerImg" class="login-banner-img hidden" src="" alt="Banner Ujian">
-          <div id="loginDefaultArt" class="login-left-overlay" style="display:flex; flex-direction:column; align-items:center; justify-content:flex-start; height:100%; padding:24px 32px 28px;">
-            <svg viewBox="0 0 320 220" style="width:100%; max-width:250px; max-height:165px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
+          <div id="loginDefaultArt" class="login-left-overlay" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; padding:28px 32px;">
+            <svg viewBox="0 0 320 220" style="width:100%; max-width:300px; height:auto; filter:drop-shadow(0 12px 24px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
               <rect x="28" y="24" width="264" height="156" rx="16" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
               <rect x="44" y="42" width="232" height="118" rx="10" fill="#ffffff" fill-opacity="0.95"/>
               <rect x="60" y="58" width="120" height="10" rx="5" style="fill:var(--primary);"/>
