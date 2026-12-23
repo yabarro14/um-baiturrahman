@@ -1200,7 +1200,6 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <img id="topbarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" style="width:36px; height:36px; border-radius:8px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
           <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
           <span class="app-version-pill">v6.0</span>
         </div>
@@ -3063,7 +3062,7 @@
       }
       document.getElementById('sidebarLogo').src = effectiveSidebarLogo;
       const topbarLogoEl = document.getElementById('topbarLogo');
-      if (topbarLogoEl) topbarLogoEl.src = effectiveSidebarLogo;
+      if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
 
       document.getElementById('studentTopLogo').src = logo;
@@ -3368,8 +3367,6 @@
 
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
-      const _existingV51Cfg = (typeof parseV51Config === 'function' ? parseV51Config() : {});
-      const _existingSidebarLogo = (STATE.settings && STATE.settings.SIDEBAR_LOGO) || _existingV51Cfg.sidebarLogo || '';
       const payload = {
         SCHOOL_NAME: document.getElementById('setSchoolName').value.trim(),
         ACADEMIC_YEAR: document.getElementById('setAcademicYear').value.trim(),
@@ -3377,7 +3374,7 @@
         PRINCIPAL_NAME: document.getElementById('setPrincipalName').value.trim(),
         PRINCIPAL_NIP: document.getElementById('setPrincipalNip').value.trim(),
         SCHOOL_LOGO: document.getElementById('setSchoolLogoUrl').value.trim(),
-        SIDEBAR_LOGO: (document.getElementById('setSidebarLogoUrl') && document.getElementById('setSidebarLogoUrl').value.trim()) ? document.getElementById('setSidebarLogoUrl').value.trim() : _existingSidebarLogo,
+        SIDEBAR_LOGO: document.getElementById('setSidebarLogoUrl') ? document.getElementById('setSidebarLogoUrl').value.trim() : '',
         SCHOOL_ADDRESS: document.getElementById('setSchoolAddress').value.trim(),
         TIMEZONE: document.getElementById('setTimezone').value,
         SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', parseV51Config()),
@@ -3399,7 +3396,7 @@
         payload.SIDEBAR_LOGO = await uploadBase64ToSupabase(sbData.base64, sbData.mimeType || 'image/png', 'sidebar_logo_');
       }
       const _v51CfgForSb = parseV51Config();
-      _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || _existingSidebarLogo || '';
+      _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || '';
       payload.SCHOOL_CITY = encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', _v51CfgForSb);
       const lbFileInput = document.getElementById('setLoginBannerFile');
       if (lbFileInput && lbFileInput.files && lbFileInput.files[0]) {
