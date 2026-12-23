@@ -1289,7 +1289,7 @@
                   <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
                   <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
                   <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
-                  <div class="form-group"><label>Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*" onchange="handleSidebarLogoFilePreview(event)"></div>
+                  <div class="form-group"><label style="white-space:nowrap;">Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*" onchange="handleSidebarLogoFilePreview(event)"></div>
                 </div>
               </div>
 
@@ -2972,6 +2972,11 @@
 
     /* ================= INISIALISASI SAAT HALAMAN DIMUAT ================= */
     window.addEventListener('DOMContentLoaded', async () => {
+      const _localSbLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO');
+      if (_localSbLogo) {
+        const _sb = document.getElementById('sidebarLogo');
+        if (_sb) _sb.src = _localSbLogo;
+      }
       if (STATE.token) {
         try {
           const res = await callBackend('validateSessionToken', [STATE.token], 'Memeriksa sesi login...');
@@ -3006,7 +3011,8 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      document.getElementById('sidebarLogo').src = s.SIDEBAR_LOGO || logo;
+      const savedSidebarLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO') || '';
+      document.getElementById('sidebarLogo').src = savedSidebarLogo || s.SIDEBAR_LOGO || logo;
       const topbarLogoEl = document.getElementById('topbarLogo');
       if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
@@ -3276,6 +3282,7 @@
       reader.onload = function(e) {
         const dataUrl = e.target && e.target.result ? e.target.result : '';
         if (!dataUrl) return;
+        localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', dataUrl);
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = dataUrl;
       };
@@ -3330,6 +3337,7 @@
         STATE.settings = Object.assign({}, STATE.settings, res.settings || {});
         if (uploadedSidebarLogo) {
           STATE.settings.SIDEBAR_LOGO = uploadedSidebarLogo;
+          localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', uploadedSidebarLogo);
           const sbImg = document.getElementById('sidebarLogo');
           if (sbImg) sbImg.src = uploadedSidebarLogo;
         }
