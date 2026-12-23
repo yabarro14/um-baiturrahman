@@ -812,7 +812,6 @@
     .print-only-signature { display: none; }
 
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
       .sidebar, .topbar, .no-print, #toastContainer, #loadingOverlay {
@@ -2238,8 +2237,6 @@
               <div class="form-group"><label>Judul Jadwal</label><input type="text" id="printSchedTitle" class="form-control" value="JADWAL PELAKSANAAN UJIAN BERBASIS KOMPUTER"></div>
               <div class="form-group"><label>Dari Tanggal (Opsional)</label><input type="date" id="printSchedStart" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
               <div class="form-group"><label>Sampai Tanggal (Opsional)</label><input type="date" id="printSchedEnd" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
-              <div class="form-group"><label>Nama Ruang (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedRoomSelect" class="form-control"><option value="">-- Pilih Nama Ruang --</option></select></div>
-              <div class="form-group"><label>Nama Pengawas (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedSupervisorSelect" class="form-control"><option value="">-- Pilih Nama Pengawas --</option></select></div>
             </div>
             <div class="form-group">
               <label>Pilih Ujian yang Dimasukkan ke Jadwal:</label>
@@ -8360,20 +8357,6 @@
     }
 
     function renderPrintScheduleExamChecklist() {
-      const rmSel = document.getElementById('printSchedRoomSelect');
-      if (rmSel) {
-        const curRm = rmSel.value;
-        const rooms = (STATE.master.rooms && STATE.master.rooms.length > 0) ? STATE.master.rooms : (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
-        rmSel.innerHTML = '<option value="">-- Pilih Nama Ruang --</option>' + rooms.map(r => `<option value="${escapeHtml(r.RoomName)}">${escapeHtml(r.RoomName)}</option>`).join('');
-        rmSel.value = curRm;
-      }
-      const supSel = document.getElementById('printSchedSupervisorSelect');
-      if (supSel) {
-        const curSup = supSel.value;
-        const sups = STATE.master.supervisors || [];
-        supSel.innerHTML = '<option value="">-- Pilih Nama Pengawas --</option>' + sups.map(sp => `<option value="${escapeHtml(sp.FullName)}">${escapeHtml(sp.FullName)}${sp.RoomName ? ' (' + escapeHtml(sp.RoomName) + ')' : ''}</option>`).join('');
-        supSel.value = curSup;
-      }
       const box = document.getElementById('printSchedExamChecks');
       if (!box) return;
       const dStart = document.getElementById('printSchedStart') ? document.getElementById('printSchedStart').value : '';
@@ -8412,17 +8395,14 @@
       const ids = Array.from(document.querySelectorAll('input[name="printSchedChk"]:checked')).map(el => el.value);
       if (ids.length === 0) { showToast('Pilih minimal 1 jadwal ujian.', 'warning'); return; }
       const title = (document.getElementById('printSchedTitle') ? document.getElementById('printSchedTitle').value.trim() : '') || 'JADWAL PELAKSANAAN UJIAN';
-      const selectedRoom = (document.getElementById('printSchedRoomSelect') ? document.getElementById('printSchedRoomSelect').value.trim() : '') || '-';
-      const selectedSupervisor = (document.getElementById('printSchedSupervisorSelect') ? document.getElementById('printSchedSupervisorSelect').value.trim() : '') || '-';
       const exams = (STATE.master.exams || []).filter(ex => ids.includes(ex.ExamID))
         .sort((a, b) => String(a.ExamDate || '').localeCompare(String(b.ExamDate || '')) || String(a.StartTime || '').localeCompare(String(b.StartTime || '')));
       const includeSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const s = STATE.settings || {};
-      const schoolCity = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : (s.SCHOOL_CITY || '')).trim();
       const signHtml = includeSign ? `
         <div style="display:flex; justify-content:flex-end; margin-top:32px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
-            <div>${escapeHtml(schoolCity)}${schoolCity ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
+            <div>${escapeHtml(s.SCHOOL_CITY || '')}${s.SCHOOL_CITY ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
             <div>Kepala Sekolah,</div><div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8441,8 +8421,6 @@
               <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
               <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
               <th style="border:1px solid #000; padding:8px;">Durasi</th>
-              <th style="border:1px solid #000; padding:8px;">Nama Ruang</th>
-              <th style="border:1px solid #000; padding:8px;">Nama Pengawas</th>
             </tr></thead>
             <tbody>${exams.map((ex, i) => `
               <tr>
@@ -8452,8 +8430,6 @@
                 <td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
                 <td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName || '-')}</td>
                 <td style="border:1px solid #000; padding:7px; text-align:center;">${ex.DurationMinutes || 60} Menit</td>
-                <td style="border:1px solid #000; padding:7px;">${escapeHtml(selectedRoom)}</td>
-                <td style="border:1px solid #000; padding:7px;">${escapeHtml(selectedSupervisor)}</td>
               </tr>`).join('')}</tbody>
           </table>${signHtml}
         </div>`;
@@ -8812,11 +8788,8 @@
             <tr><td>Waktu Pelaksanaan</td><td>: ${escapeHtml(ex.StartTime || '-')} s.d. ${escapeHtml(ex.EndTime || '-')}</td></tr>
             <tr><td>Jumlah Peserta Hadir</td><td>: ......... orang (Tidak Hadir: ......... orang)</td></tr>
           </table>
-          <style>@page { size: A4 portrait; margin: 12mm; }</style>
-          <p style="margin-bottom:10px;">Telah dilaksanakannya Ujian Madrasah dengan kode Mata Pelajaran &#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;*</p>
           <p>Catatan selama pelaksanaan ujian: ................................................................................................</p>
-          <p style="margin-top:12px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk di pergunakan sebagai mana mestinya</p>
-          <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:32px; text-align:center; page-break-inside:avoid;">
+          <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:40px; text-align:center; page-break-inside:avoid;">
             ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Sekolah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
             <div style="min-width:200px;">Pengawas Ruang,<div style="height:64px;"></div>( ...................................... )<br>NIP. ..................................</div>
           </div>
@@ -9308,4 +9281,104 @@
           vid.srcObject = stream;
           try { await vid.play(); } catch (e) {}
         }
-        if (statusEl) sta
+        if (statusEl) statusEl.textContent = 'Kamera aktif — arahkan ke QR Code kartu siswa...';
+        window._qrLoginTimer = setInterval(async () => {
+          if (!vid || vid.readyState < 2 || !vid.videoWidth) return;
+          const val = await decodeQrFromCanvasOrElement(vid, vid.videoWidth, vid.videoHeight);
+          if (val) applyScannedQrPayload(val);
+        }, 380);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Izin kamera ditolak atau kamera tidak ditemukan. Gunakan tombol Pilih Gambar QR di bawah.';
+      }
+    }
+
+    async function handleQrLoginFileUpload(ev) {
+      const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+      ev.target.value = '';
+      if (!file) return;
+      if (typeof window.jsQR !== 'function' && typeof window.BarcodeDetector === 'undefined') {
+        showToast('Pustaka pemindai QR belum termuat. Silakan login manual.', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const val = await decodeQrFromCanvasOrElement(img, img.width, img.height);
+          if (val) applyScannedQrPayload(val);
+          else showToast('QR Code tidak terdeteksi pada gambar. Pastikan foto jelas dan tidak buram.', 'warning');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* --- ZOOM IN / OUT SOAL UJIAN (KHUSUSNYA MODE MOBILE) --- */
+    window._examZoomPct = parseInt(localStorage.getItem('CBT_PRO_EXAM_ZOOM') || '100', 10) || 100;
+
+    function applyExamQuestionZoom(pct) {
+      const clamped = Math.min(140, Math.max(70, pct));
+      window._examZoomPct = clamped;
+      localStorage.setItem('CBT_PRO_EXAM_ZOOM', String(clamped));
+      const factor = clamped / 100;
+      const stage = document.querySelector('#examRunnerView .question-stage');
+      if (stage) {
+        stage.style.fontSize = factor + 'em';
+      }
+      const qText = document.getElementById('runnerQuestionText');
+      if (qText) {
+        qText.style.fontSize = (15.5 * factor).toFixed(1) + 'px';
+      }
+      const lbl = document.getElementById('examZoomPctLabel');
+      if (lbl) lbl.textContent = clamped + '%';
+    }
+
+    function adjustExamQuestionZoom(delta) {
+      if (delta === 0) applyExamQuestionZoom(100);
+      else applyExamQuestionZoom((window._examZoomPct || 100) + delta);
+    }
+
+    function populateAdminBankAndExamFilters() {
+      const bSubj = document.getElementById('filterBankSubject');
+      if (bSubj) {
+        const prev = bSubj.value;
+        bSubj.innerHTML = '<option value="">-- Semua Mata Pelajaran --</option>' +
+          (STATE.master.subjects || []).map(s => `<option value="${s.SubjectID}">${escapeHtml(s.SubjectName)}</option>`).join('');
+        bSubj.value = prev;
+      }
+      const bGrade = document.getElementById('filterBankGrade');
+      if (bGrade) {
+        const prev = bGrade.value;
+        const grades = Array.from(new Set((STATE.master.classes || []).map(c => String(c.GradeLevel || '')).filter(Boolean))).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+        bGrade.innerHTML = '<option value="">-- Semua Tingkat Kelas --</option>' +
+          grades.map(g => `<option value="${escapeHtml(g)}">Kelas ${escapeHtml(g)}</option>`).join('');
+        bGrade.value = prev;
+      }
+      const eCls = document.getElementById('filterExamClass');
+      if (eCls) {
+        const prev = eCls.value;
+        eCls.innerHTML = '<option value="">-- Semua Kelas --</option>' +
+          (STATE.master.classes || []).map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)}</option>`).join('');
+        eCls.value = prev;
+      }
+    }
+
+  </script>
+  <div class="v60-theme-bar no-print" id="v60ThemeBar" title="Ubah Mode Gelap/Terang & Warna Tema">
+    <div class="v60-theme-panel" id="v60ThemePanel">
+      <button type="button" class="v60-dark-btn" onclick="toggleDarkMode()" title="Mode Gelap / Terang">
+        <i id="v60DarkIcon" class="fa-solid fa-moon"></i>
+      </button>
+      <span class="v60-theme-dot" data-theme="blue" style="background:#2563eb;" onclick="setThemeColor('blue')" title="Tema Biru"></span>
+      <span class="v60-theme-dot" data-theme="emerald" style="background:#059669;" onclick="setThemeColor('emerald')" title="Tema Hijau Emerald"></span>
+      <span class="v60-theme-dot" data-theme="purple" style="background:#7c3aed;" onclick="setThemeColor('purple')" title="Tema Ungu"></span>
+      <span class="v60-theme-dot" data-theme="rose" style="background:#e11d48;" onclick="setThemeColor('rose')" title="Tema Merah Rose"></span>
+      <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber')" title="Tema Oranye Amber"></span>
+      <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal')" title="Tema Teal"></span>
+    </div>
+    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Klik untuk Ubah Mode Gelap/Terang & Warna Tema">
+      <i class="fa-solid fa-palette"></i>
+    </button>
+  </div>
+</body>
+</html>
