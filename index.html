@@ -1282,6 +1282,8 @@
                   <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
                   <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
                   <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
+                  <div class="form-group"><label>URL Logo Menu Sidebar Kiri Atas (Opsional)</label><input type="text" id="setSidebarLogoUrl" class="form-control" placeholder="Kosongkan jika sama dengan Logo Madrasah"></div>
+                  <div class="form-group"><label>Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*"></div>
                 </div>
               </div>
 
@@ -2927,6 +2929,10 @@
             args[1].SCHOOL_LOGO = await uploadBase64ToSupabase(args[1].logoBase64, args[1].logoMimeType || 'image/png', 'school_logo_');
             delete args[1].logoBase64; delete args[1].logoMimeType;
           }
+          if (args[1].sidebarLogoBase64) {
+            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
+            delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
+          }
           if (args[1].letterheadBase64) {
             args[1].SCHOOL_LETTERHEAD_IMAGE = await uploadBase64ToSupabase(args[1].letterheadBase64, args[1].letterheadMimeType || 'image/png', 'school_kop_');
             delete args[1].letterheadBase64; delete args[1].letterheadMimeType;
@@ -3007,7 +3013,7 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      document.getElementById('sidebarLogo').src = logo;
+      document.getElementById('sidebarLogo').src = s.SIDEBAR_LOGO || logo;
       const topbarLogoEl = document.getElementById('topbarLogo');
       if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
@@ -3023,6 +3029,8 @@
       document.getElementById('setPrincipalName').value = s.PRINCIPAL_NAME || '';
       document.getElementById('setPrincipalNip').value = s.PRINCIPAL_NIP || '';
       document.getElementById('setSchoolLogoUrl').value = s.SCHOOL_LOGO || '';
+      const sbLogoEl = document.getElementById('setSidebarLogoUrl');
+      if (sbLogoEl) sbLogoEl.value = s.SIDEBAR_LOGO || '';
       document.getElementById('setSchoolAddress').value = s.SCHOOL_ADDRESS || '';
       const tzEl = document.getElementById('setTimezone');
       if (tzEl) tzEl.value = s.TIMEZONE || 'WIB';
@@ -3277,6 +3285,7 @@
         PRINCIPAL_NAME: document.getElementById('setPrincipalName').value.trim(),
         PRINCIPAL_NIP: document.getElementById('setPrincipalNip').value.trim(),
         SCHOOL_LOGO: document.getElementById('setSchoolLogoUrl').value.trim(),
+        SIDEBAR_LOGO: document.getElementById('setSidebarLogoUrl') ? document.getElementById('setSidebarLogoUrl').value.trim() : '',
         SCHOOL_ADDRESS: document.getElementById('setSchoolAddress').value.trim(),
         TIMEZONE: document.getElementById('setTimezone').value,
         SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', parseV51Config()),
@@ -3291,6 +3300,12 @@
         const fileData = await readFileAsBase64(fileInput.files[0]);
         payload.logoBase64 = fileData.base64;
         payload.logoMimeType = fileData.mimeType;
+      }
+      const sbLogoFileInput = document.getElementById('setSidebarLogoFileInput');
+      if (sbLogoFileInput && sbLogoFileInput.files && sbLogoFileInput.files[0]) {
+        const sbData = await readFileAsBase64(sbLogoFileInput.files[0]);
+        payload.sidebarLogoBase64 = sbData.base64;
+        payload.sidebarLogoMimeType = sbData.mimeType;
       }
       const lbFileInput = document.getElementById('setLoginBannerFile');
       if (lbFileInput && lbFileInput.files && lbFileInput.files[0]) {
@@ -3308,6 +3323,7 @@
         STATE.settings = res.settings;
         applySchoolBranding();
         fileInput.value = '';
+        if (sbLogoFileInput) sbLogoFileInput.value = '';
         showToast(res.message, 'success');
       } else {
         showToast(res.message, 'error');
