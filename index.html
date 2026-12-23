@@ -812,6 +812,7 @@
     .print-only-signature { display: none; }
 
     @media print {
+      @page { size: A4 portrait; margin: 10mm; }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
       .sidebar, .topbar, .no-print, #toastContainer, #loadingOverlay {
@@ -8395,14 +8396,17 @@
       const ids = Array.from(document.querySelectorAll('input[name="printSchedChk"]:checked')).map(el => el.value);
       if (ids.length === 0) { showToast('Pilih minimal 1 jadwal ujian.', 'warning'); return; }
       const title = (document.getElementById('printSchedTitle') ? document.getElementById('printSchedTitle').value.trim() : '') || 'JADWAL PELAKSANAAN UJIAN';
+      const selectedRoom = (document.getElementById('printSchedRoomSelect') ? document.getElementById('printSchedRoomSelect').value.trim() : '') || '-';
+      const selectedSupervisor = (document.getElementById('printSchedSupervisorSelect') ? document.getElementById('printSchedSupervisorSelect').value.trim() : '') || '-';
       const exams = (STATE.master.exams || []).filter(ex => ids.includes(ex.ExamID))
         .sort((a, b) => String(a.ExamDate || '').localeCompare(String(b.ExamDate || '')) || String(a.StartTime || '').localeCompare(String(b.StartTime || '')));
       const includeSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const s = STATE.settings || {};
+      const schoolCity = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : (s.SCHOOL_CITY || '')).trim();
       const signHtml = includeSign ? `
         <div style="display:flex; justify-content:flex-end; margin-top:32px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
-            <div>${escapeHtml(s.SCHOOL_CITY || '')}${s.SCHOOL_CITY ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
+            <div>${escapeHtml(schoolCity)}${schoolCity ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
             <div>Kepala Sekolah,</div><div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8412,7 +8416,10 @@
         <div style="background:#fff; color:#000; padding:20px;">
           ${typeof renderDocumentLetterheadHtml === 'function' ? renderDocumentLetterheadHtml() : ''}
           <h3 style="text-align:center; margin:14px 0 4px; text-transform:uppercase;">${escapeHtml(title)}</h3>
-          <div style="text-align:center; font-size:13px; margin-bottom:16px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
+          <div style="text-align:center; font-size:13px; margin-bottom:8px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
+          <div style="text-align:center; font-size:13px; font-weight:700; margin-bottom:14px;">
+            Ruang: ${escapeHtml(selectedRoom)} &nbsp;|&nbsp; Pengawas: ${escapeHtml(selectedSupervisor)}
+          </div>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
             <thead><tr style="background:#f1f5f9;">
               <th style="border:1px solid #000; padding:8px; width:40px;">No</th>
@@ -8421,6 +8428,8 @@
               <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
               <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
               <th style="border:1px solid #000; padding:8px;">Durasi</th>
+              <th style="border:1px solid #000; padding:8px;">Nama Ruang</th>
+              <th style="border:1px solid #000; padding:8px;">Nama Pengawas</th>
             </tr></thead>
             <tbody>${exams.map((ex, i) => `
               <tr>
@@ -8430,6 +8439,8 @@
                 <td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
                 <td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName || '-')}</td>
                 <td style="border:1px solid #000; padding:7px; text-align:center;">${ex.DurationMinutes || 60} Menit</td>
+                <td style="border:1px solid #000; padding:7px;">${escapeHtml(selectedRoom)}</td>
+                <td style="border:1px solid #000; padding:7px;">${escapeHtml(selectedSupervisor)}</td>
               </tr>`).join('')}</tbody>
           </table>${signHtml}
         </div>`;
@@ -8788,8 +8799,11 @@
             <tr><td>Waktu Pelaksanaan</td><td>: ${escapeHtml(ex.StartTime || '-')} s.d. ${escapeHtml(ex.EndTime || '-')}</td></tr>
             <tr><td>Jumlah Peserta Hadir</td><td>: ......... orang (Tidak Hadir: ......... orang)</td></tr>
           </table>
+          <style>@page { size: A4 portrait; margin: 12mm; }</style>
+          <p style="margin-bottom:10px;">Telah dilaksanakannya Ujian Madrasah dengan kode Mata Pelajaran &#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;&#8230;*</p>
           <p>Catatan selama pelaksanaan ujian: ................................................................................................</p>
-          <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:40px; text-align:center; page-break-inside:avoid;">
+          <p style="margin-top:12px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk di pergunakan sebagai mana mestinya</p>
+          <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:32px; text-align:center; page-break-inside:avoid;">
             ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Sekolah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
             <div style="min-width:200px;">Pengawas Ruang,<div style="height:64px;"></div>( ...................................... )<br>NIP. ..................................</div>
           </div>
