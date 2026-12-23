@@ -1282,8 +1282,7 @@
                   <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
                   <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
                   <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
-                  <div class="form-group"><label>URL Logo Menu Sidebar Kiri Atas (Opsional)</label><input type="text" id="setSidebarLogoUrl" class="form-control" placeholder="Kosongkan jika sama dengan Logo Madrasah"></div>
-                  <div class="form-group"><label>Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*"></div>
+                  <div class="form-group"><label>Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*" onchange="handleSidebarLogoFilePreview(event)"></div>
                 </div>
               </div>
 
@@ -3263,6 +3262,19 @@
     }
 
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
+    function handleSidebarLogoFilePreview(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target && e.target.result ? e.target.result : '';
+        if (!dataUrl) return;
+        const sbImg = document.getElementById('sidebarLogo');
+        if (sbImg) sbImg.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
       const payload = {
@@ -3307,7 +3319,13 @@
 
       const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
       if (res.success) {
-        STATE.settings = res.settings;
+        const uploadedSidebarLogo = (res.settings && res.settings.SIDEBAR_LOGO) || payload.SIDEBAR_LOGO || '';
+        STATE.settings = Object.assign({}, STATE.settings, res.settings || {});
+        if (uploadedSidebarLogo) {
+          STATE.settings.SIDEBAR_LOGO = uploadedSidebarLogo;
+          const sbImg = document.getElementById('sidebarLogo');
+          if (sbImg) sbImg.src = uploadedSidebarLogo;
+        }
         applySchoolBranding();
         fileInput.value = '';
         if (sbLogoFileInput) sbLogoFileInput.value = '';
