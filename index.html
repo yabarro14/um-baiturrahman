@@ -1122,6 +1122,7 @@
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand">
+        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo">
       </div>
 
       <nav class="sidebar-nav">
@@ -1199,6 +1200,7 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
+          <img id="topbarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" style="width:36px; height:36px; border-radius:8px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
           <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
           <span class="app-version-pill">v6.0</span>
         </div>
@@ -3059,7 +3061,12 @@
       if (s.SIDEBAR_LOGO || v51SidebarLogo) {
         try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO || v51SidebarLogo); } catch (e) {}
       }
-      const _sbEl = document.getElementById('sidebarLogo'); if (_sbEl) _sbEl.src = effectiveSidebarLogo;
+      const _sbLogoEl = document.getElementById('sidebarLogo');
+      if (_sbLogoEl) {
+        _sbLogoEl.src = (effectiveSidebarLogo && effectiveSidebarLogo.startsWith('http'))
+          ? effectiveSidebarLogo + (effectiveSidebarLogo.includes('?') ? '&' : '?') + 't=' + Date.now()
+          : effectiveSidebarLogo;
+      }
       const topbarLogoEl = document.getElementById('topbarLogo');
       if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
@@ -3393,6 +3400,8 @@
       if (sbLogoFileInput && sbLogoFileInput.files && sbLogoFileInput.files[0]) {
         const sbData = await readFileAsBase64(sbLogoFileInput.files[0]);
         payload.SIDEBAR_LOGO = await uploadBase64ToSupabase(sbData.base64, sbData.mimeType || 'image/png', 'sidebar_logo_');
+      } else if (!payload.SIDEBAR_LOGO && STATE.settings && STATE.settings.SIDEBAR_LOGO) {
+        payload.SIDEBAR_LOGO = STATE.settings.SIDEBAR_LOGO;
       }
       const _v51CfgForSb = parseV51Config();
       _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || '';
