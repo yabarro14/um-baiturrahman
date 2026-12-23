@@ -3055,13 +3055,11 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
+      const v51SidebarLogo = (typeof parseV51Config === 'function' ? (parseV51Config().sidebarLogo || '') : '');
       const savedSidebarLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO') || '';
-      const isAdminUser = Boolean(STATE.session && STATE.session.Role === 'GURU' && !getCurrentProctorInfo() && (STATE.session.IsAdmin !== false));
-      const effectiveSidebarLogo = s.SIDEBAR_LOGO || (isAdminUser ? savedSidebarLogo : '') || logo;
-      if (s.SIDEBAR_LOGO) {
-        try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO); } catch (e) {}
-      } else if (STATE.session && STATE.session.Role === 'GURU' && !isAdminUser) {
-        try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO'); } catch (e) {}
+      const effectiveSidebarLogo = s.SIDEBAR_LOGO || v51SidebarLogo || savedSidebarLogo || logo;
+      if (s.SIDEBAR_LOGO || v51SidebarLogo) {
+        try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO || v51SidebarLogo); } catch (e) {}
       }
       document.getElementById('sidebarLogo').src = effectiveSidebarLogo;
       const topbarLogoEl = document.getElementById('topbarLogo');
@@ -3080,7 +3078,7 @@
       document.getElementById('setPrincipalNip').value = s.PRINCIPAL_NIP || '';
       document.getElementById('setSchoolLogoUrl').value = s.SCHOOL_LOGO || '';
       const sbLogoEl = document.getElementById('setSidebarLogoUrl');
-      if (sbLogoEl) sbLogoEl.value = s.SIDEBAR_LOGO || '';
+      if (sbLogoEl) sbLogoEl.value = s.SIDEBAR_LOGO || v51SidebarLogo || '';
       document.getElementById('setSchoolAddress').value = s.SCHOOL_ADDRESS || '';
       const tzEl = document.getElementById('setTimezone');
       if (tzEl) tzEl.value = s.TIMEZONE || 'WIB';
@@ -3163,7 +3161,6 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
-        STATE.session.IsAdmin = isAdmin;
         applySchoolBranding();
         const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
@@ -3397,9 +3394,11 @@
       const sbLogoFileInput = document.getElementById('setSidebarLogoFileInput');
       if (sbLogoFileInput && sbLogoFileInput.files && sbLogoFileInput.files[0]) {
         const sbData = await readFileAsBase64(sbLogoFileInput.files[0]);
-        payload.sidebarLogoBase64 = sbData.base64;
-        payload.sidebarLogoMimeType = sbData.mimeType;
+        payload.SIDEBAR_LOGO = await uploadBase64ToSupabase(sbData.base64, sbData.mimeType || 'image/png', 'sidebar_logo_');
       }
+      const _v51CfgForSb = parseV51Config();
+      _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || '';
+      payload.SCHOOL_CITY = encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', _v51CfgForSb);
       const lbFileInput = document.getElementById('setLoginBannerFile');
       if (lbFileInput && lbFileInput.files && lbFileInput.files[0]) {
         const lbData = await readFileAsBase64(lbFileInput.files[0]);
