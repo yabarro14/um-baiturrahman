@@ -2238,8 +2238,8 @@
               <div class="form-group"><label>Judul Jadwal</label><input type="text" id="printSchedTitle" class="form-control" value="JADWAL PELAKSANAAN UJIAN BERBASIS KOMPUTER"></div>
               <div class="form-group"><label>Dari Tanggal (Opsional)</label><input type="date" id="printSchedStart" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
               <div class="form-group"><label>Sampai Tanggal (Opsional)</label><input type="date" id="printSchedEnd" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
-              <div class="form-group"><label>Nama Ruang (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedRoomSelect" class="form-control" onchange="onPrintSchedRoomChange()"><option value="">-- Pilih Nama Ruang --</option></select></div>
-              <div class="form-group"><label>Nama Pengawas (Otomatis dari Menu Ruang &amp; Pengawas)</label><select id="printSchedSupervisorSelect" class="form-control" onchange="onPrintSchedSupervisorChange()"><option value="">-- Pilih Nama Pengawas --</option></select></div>
+              <div class="form-group"><label>Nama Ruang 1</label><select id="printSchedRoomSelect" class="form-control" onchange="onPrintSchedRoomChange()"><option value="">-- Pilih Nama Guru (R01) --</option></select></div>
+              <div class="form-group"><label>Nama Ruang 2</label><select id="printSchedSupervisorSelect" class="form-control" onchange="onPrintSchedSupervisorChange()"><option value="">-- Pilih Nama Guru (R02) --</option></select></div>
             </div>
             <div class="form-group">
               <label>Pilih Ujian yang Dimasukkan ke Jadwal:</label>
@@ -8360,18 +8360,17 @@
     }
 
     function renderPrintScheduleExamChecklist() {
+      const sups = STATE.master.supervisors || [];
       const rmSel = document.getElementById('printSchedRoomSelect');
       if (rmSel) {
         const curRm = rmSel.value;
-        const rooms = (STATE.master.rooms && STATE.master.rooms.length > 0) ? STATE.master.rooms : (typeof parseV51Config === 'function' ? (parseV51Config().rooms || []) : []);
-        rmSel.innerHTML = '<option value="">-- Pilih Nama Ruang --</option>' + rooms.map(r => `<option value="${escapeHtml(r.RoomName)}">${escapeHtml(r.RoomName)}</option>`).join('');
+        rmSel.innerHTML = '<option value="">-- Pilih Nama Guru (R01) --</option>' + sups.map(sp => `<option value="${escapeHtml(sp.FullName)}">${escapeHtml(sp.FullName)}${sp.RoomName ? ' (' + escapeHtml(sp.RoomName) + ')' : ''}</option>`).join('');
         rmSel.value = curRm;
       }
       const supSel = document.getElementById('printSchedSupervisorSelect');
       if (supSel) {
         const curSup = supSel.value;
-        const sups = STATE.master.supervisors || [];
-        supSel.innerHTML = '<option value="">-- Pilih Nama Pengawas --</option>' + sups.map(sp => `<option value="${escapeHtml(sp.FullName)}">${escapeHtml(sp.FullName)}${sp.RoomName ? ' (' + escapeHtml(sp.RoomName) + ')' : ''}</option>`).join('');
+        supSel.innerHTML = '<option value="">-- Pilih Nama Guru (R02) --</option>' + sups.map(sp => `<option value="${escapeHtml(sp.FullName)}">${escapeHtml(sp.FullName)}${sp.RoomName ? ' (' + escapeHtml(sp.RoomName) + ')' : ''}</option>`).join('');
         supSel.value = curSup;
       }
       const box = document.getElementById('printSchedExamChecks');
@@ -8409,23 +8408,15 @@
     }
 
     function onPrintSchedRoomChange() {
-      const rmSel = document.getElementById('printSchedRoomSelect');
-      const supSel = document.getElementById('printSchedSupervisorSelect');
-      const selectedRoom = rmSel ? rmSel.value.trim() : '';
-      const selectedSupervisor = supSel ? supSel.value.trim() : '';
       const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
-      if (selectedRoom && selectedSupervisor && hasChecked) {
+      if (hasChecked) {
         previewPrintExamSchedule();
       }
     }
 
     function onPrintSchedSupervisorChange() {
-      const rmSel = document.getElementById('printSchedRoomSelect');
-      const supSel = document.getElementById('printSchedSupervisorSelect');
-      const selectedRoom = rmSel ? rmSel.value.trim() : '';
-      const selectedSupervisor = supSel ? supSel.value.trim() : '';
       const hasChecked = document.querySelectorAll('input[name="printSchedChk"]:checked').length > 0;
-      if (selectedRoom && selectedSupervisor && hasChecked) {
+      if (hasChecked) {
         previewPrintExamSchedule();
       }
     }
@@ -8463,8 +8454,8 @@
               <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
               <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
               <th style="border:1px solid #000; padding:8px;">Durasi</th>
-              <th style="border:1px solid #000; padding:8px;">Nama Ruang</th>
-              <th style="border:1px solid #000; padding:8px;">Nama Pengawas</th>
+              <th style="border:1px solid #000; padding:8px;">R01</th>
+              <th style="border:1px solid #000; padding:8px;">R02</th>
             </tr></thead>
             <tbody>${exams.map((ex, i) => `
               <tr>
