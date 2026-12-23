@@ -3056,9 +3056,12 @@
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
       const savedSidebarLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO') || '';
-      const effectiveSidebarLogo = s.SIDEBAR_LOGO || savedSidebarLogo || logo;
+      const isAdminUser = Boolean(STATE.session && STATE.session.Role === 'GURU' && !getCurrentProctorInfo() && (STATE.session.IsAdmin !== false));
+      const effectiveSidebarLogo = s.SIDEBAR_LOGO || (isAdminUser ? savedSidebarLogo : '') || logo;
       if (s.SIDEBAR_LOGO) {
         try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO); } catch (e) {}
+      } else if (STATE.session && STATE.session.Role === 'GURU' && !isAdminUser) {
+        try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO'); } catch (e) {}
       }
       document.getElementById('sidebarLogo').src = effectiveSidebarLogo;
       const topbarLogoEl = document.getElementById('topbarLogo');
@@ -3160,6 +3163,7 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
+        STATE.session.IsAdmin = isAdmin;
         applySchoolBranding();
         const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
