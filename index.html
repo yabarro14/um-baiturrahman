@@ -3056,7 +3056,9 @@
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
       const savedSidebarLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO') || '';
-      document.getElementById('sidebarLogo').src = savedSidebarLogo || s.SIDEBAR_LOGO || logo;
+      const activeSidebarLogo = s.SIDEBAR_LOGO || savedSidebarLogo || logo;
+      if (s.SIDEBAR_LOGO) localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO);
+      document.getElementById('sidebarLogo').src = activeSidebarLogo;
       const topbarLogoEl = document.getElementById('topbarLogo');
       if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
