@@ -8380,6 +8380,24 @@
       } catch (e) {}
     }
 
+    function unlockPrintSchedExam(exId) {
+      const id = String(exId || '');
+      if (!id) return;
+      const map = getPrintSchedSavedMap();
+      if (!map[id]) return;
+      if (!confirm('Yakin ingin mengaktifkan/membuka kunci mapel ini agar bisa diedit kembali?')) return;
+      delete map[id];
+      savePrintSchedSavedMap(map);
+      renderPrintScheduleExamChecklist();
+      showToast('Kunci mapel berhasil dibuka dan siap diedit kembali.', 'success');
+      if (Object.keys(map).length > 0) {
+        previewPrintExamSchedule();
+      } else {
+        const area = document.getElementById('printPreviewArea');
+        if (area) area.innerHTML = '';
+      }
+    }
+
     function onPrintSchedExamCheckChange(chkEl) {
       if (!chkEl) return;
       const exId = String(chkEl.value || '');
@@ -8391,8 +8409,13 @@
         return;
       }
       if (chkEl.checked) {
-        const r1 = (document.getElementById('printSchedRoomSelect') ? document.getElementById('printSchedRoomSelect').value.trim() : '') || '-';
-        const r2 = (document.getElementById('printSchedSupervisorSelect') ? document.getElementById('printSchedSupervisorSelect').value.trim() : '') || '-';
+        const r1 = (document.getElementById('printSchedRoomSelect') ? document.getElementById('printSchedRoomSelect').value.trim() : '');
+        const r2 = (document.getElementById('printSchedSupervisorSelect') ? document.getElementById('printSchedSupervisorSelect').value.trim() : '');
+        if (!r1 || !r2) {
+          chkEl.checked = false;
+          showToast('Pilih nama pengawas Ruang 1 (R01) dan Ruang 2 (R02) terlebih dahulu sebelum masuk ke kolom jadwal.', 'warning');
+          return;
+        }
         map[exId] = { r1: r1, r2: r2, savedAt: Date.now() };
         savePrintSchedSavedMap(map);
         renderPrintScheduleExamChecklist();
@@ -8429,9 +8452,12 @@
         const saved = savedMap[String(ex.ExamID)];
         const isLocked = !!saved;
         return `
-        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:${isLocked ? 'not-allowed' : 'pointer'}; opacity:${isLocked ? '0.85' : '1'}; background:var(--bg-body); padding:6px 8px; border-radius:6px;">
-          <input type="checkbox" name="printSchedChk" value="${ex.ExamID}" ${isLocked ? 'checked disabled' : ''} onchange="onPrintSchedExamCheckChange(this)">
-          <span><strong>${escapeHtml(ex.ExamTitle)}</strong>${isLocked ? ' <small style="color:var(--success); font-weight:600;">(Terkunci)</small>' : ''}<br><small style="color:var(--text-muted);">${escapeHtml(ex.ExamDate)} | ${escapeHtml(ex.StartTime)}-${escapeHtml(ex.EndTime)} | ${escapeHtml(ex.SubjectName)}</small>${isLocked ? `<br><small style="color:var(--primary);">R01: ${escapeHtml(saved.r1 || '-')} | R02: ${escapeHtml(saved.r2 || '-')}</small>` : ''}</span>
+        <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; cursor:${isLocked ? 'not-allowed' : 'pointer'}; opacity:${isLocked ? '0.9' : '1'}; background:var(--bg-body); padding:6px 8px; border-radius:6px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" name="printSchedChk" value="${ex.ExamID}" ${isLocked ? 'checked disabled' : ''} onchange="onPrintSchedExamCheckChange(this)">
+            <span><strong>${escapeHtml(ex.ExamTitle)}</strong>${isLocked ? ' <small style="color:var(--success); font-weight:600;">(Terkunci)</small>' : ''}<br><small style="color:var(--text-muted);">${escapeHtml(ex.ExamDate)} | ${escapeHtml(ex.StartTime)}-${escapeHtml(ex.EndTime)} | ${escapeHtml(ex.SubjectName)}</small>${isLocked ? `<br><small style="color:var(--primary);">R01: ${escapeHtml(saved.r1 || '-')} | R02: ${escapeHtml(saved.r2 || '-')}</small>` : ''}</span>
+          </div>
+          ${isLocked ? `<button type="button" class="btn btn-warning btn-sm" style="padding:3px 8px; font-size:11px; white-space:nowrap; cursor:pointer;" onclick="event.preventDefault(); event.stopPropagation(); unlockPrintSchedExam('${escapeHtml(ex.ExamID)}')"><i class="fa-solid fa-unlock-keyhole"></i> Aktifkan</button>` : ''}
         </label>`;
       }).join('');
     }
@@ -8462,8 +8488,7 @@
 
     function previewPrintExamSchedule() {
       const savedMap = getPrintSchedSavedMap();
-      const checkedIds = Array.from(document.querySelectorAll('input[name="printSchedChk"]:checked')).map(el => String(el.value));
-      const ids = Array.from(new Set(checkedIds.concat(Object.keys(savedMap))));
+      const ids = Object.keys(savedMap);
       if (ids.length === 0) { showToast('Pilih minimal 1 jadwal ujian.', 'warning'); return; }
       const title = (document.getElementById('printSchedTitle') ? document.getElementById('printSchedTitle').value.trim() : '') || 'JADWAL PELAKSANAAN UJIAN';
       const exams = (STATE.master.exams || []).filter(ex => ids.includes(String(ex.ExamID)))
