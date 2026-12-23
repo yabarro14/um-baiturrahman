@@ -3061,14 +3061,9 @@
       if (s.SIDEBAR_LOGO || v51SidebarLogo) {
         try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO', s.SIDEBAR_LOGO || v51SidebarLogo); } catch (e) {}
       }
-      const _sbLogoEl = document.getElementById('sidebarLogo');
-      if (_sbLogoEl) {
-        _sbLogoEl.src = (effectiveSidebarLogo && effectiveSidebarLogo.startsWith('http'))
-          ? effectiveSidebarLogo + (effectiveSidebarLogo.includes('?') ? '&' : '?') + 't=' + Date.now()
-          : effectiveSidebarLogo;
-      }
+      document.getElementById('sidebarLogo').src = effectiveSidebarLogo;
       const topbarLogoEl = document.getElementById('topbarLogo');
-      if (topbarLogoEl) topbarLogoEl.src = logo;
+      if (topbarLogoEl) topbarLogoEl.src = effectiveSidebarLogo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
 
       document.getElementById('studentTopLogo').src = logo;
@@ -3373,6 +3368,8 @@
 
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
+      const _existingV51Cfg = (typeof parseV51Config === 'function' ? parseV51Config() : {});
+      const _existingSidebarLogo = (STATE.settings && STATE.settings.SIDEBAR_LOGO) || _existingV51Cfg.sidebarLogo || '';
       const payload = {
         SCHOOL_NAME: document.getElementById('setSchoolName').value.trim(),
         ACADEMIC_YEAR: document.getElementById('setAcademicYear').value.trim(),
@@ -3380,7 +3377,7 @@
         PRINCIPAL_NAME: document.getElementById('setPrincipalName').value.trim(),
         PRINCIPAL_NIP: document.getElementById('setPrincipalNip').value.trim(),
         SCHOOL_LOGO: document.getElementById('setSchoolLogoUrl').value.trim(),
-        SIDEBAR_LOGO: document.getElementById('setSidebarLogoUrl') ? document.getElementById('setSidebarLogoUrl').value.trim() : '',
+        SIDEBAR_LOGO: (document.getElementById('setSidebarLogoUrl') && document.getElementById('setSidebarLogoUrl').value.trim()) ? document.getElementById('setSidebarLogoUrl').value.trim() : _existingSidebarLogo,
         SCHOOL_ADDRESS: document.getElementById('setSchoolAddress').value.trim(),
         TIMEZONE: document.getElementById('setTimezone').value,
         SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', parseV51Config()),
@@ -3400,11 +3397,9 @@
       if (sbLogoFileInput && sbLogoFileInput.files && sbLogoFileInput.files[0]) {
         const sbData = await readFileAsBase64(sbLogoFileInput.files[0]);
         payload.SIDEBAR_LOGO = await uploadBase64ToSupabase(sbData.base64, sbData.mimeType || 'image/png', 'sidebar_logo_');
-      } else if (!payload.SIDEBAR_LOGO && STATE.settings && STATE.settings.SIDEBAR_LOGO) {
-        payload.SIDEBAR_LOGO = STATE.settings.SIDEBAR_LOGO;
       }
       const _v51CfgForSb = parseV51Config();
-      _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || '';
+      _v51CfgForSb.sidebarLogo = payload.SIDEBAR_LOGO || _existingSidebarLogo || '';
       payload.SCHOOL_CITY = encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', _v51CfgForSb);
       const lbFileInput = document.getElementById('setLoginBannerFile');
       if (lbFileInput && lbFileInput.files && lbFileInput.files[0]) {
