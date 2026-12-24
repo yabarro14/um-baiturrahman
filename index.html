@@ -1404,9 +1404,9 @@
                 <thead>
                   <tr>
                     <th>NIP</th>
-                    <th>Nama Lengkap</th>
+                    <th style="white-space:nowrap;">Nama Lengkap</th>
                     <th>Username</th>
-                    <th id="thTeacherPassword" class="hidden">Password</th>
+                    <th id="thTeacherPassword" class="hidden" style="white-space:nowrap;">Password</th>
                     <th>Mata Pelajaran Diampu</th>
                     <th>No. HP</th>
                     <th>Aksi</th>
@@ -3511,9 +3511,9 @@
         return `<tr>
           <td style="text-align:center;">${i + 1}</td>
           <td>${escapeHtml(t.NIP || '-')}</td>
-          <td><strong>${escapeHtml(t.FullName || '')}</strong></td>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(t.FullName || '')}</strong></td>
           <td>${escapeHtml(t.Username || '')}</td>
-          <td><code>${escapeHtml(pwVal)}</code></td>
+          <td style="white-space:nowrap;"><code>${escapeHtml(pwVal)}</code></td>
           <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
           <td>${escapeHtml(t.Phone || '-')}</td>
         </tr>`;
@@ -3529,7 +3529,7 @@
     h2 { margin: 0 0 4px; font-size: 17px; text-align: center; }
     p { margin: 0 0 14px; text-align: center; color: #475569; font-size: 12px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #334155; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th, td { border: 1px solid #334155; padding: 7px 8px; text-align: left; vertical-align: top; } th.nowrap, td.nowrap { white-space: nowrap; }
     th { background: #e2e8f0; font-weight: 700; }
     code { font-family: Consolas, monospace; font-weight: 700; }
     @media print { body { margin: 10mm; } }
@@ -3543,9 +3543,9 @@
       <tr>
         <th style="width:40px;">No</th>
         <th>NIP</th>
-        <th>Nama Lengkap</th>
+        <th style="white-space:nowrap;">Nama Lengkap</th>
         <th>Username</th>
-        <th>Password</th>
+        <th style="white-space:nowrap;">Password</th>
         <th>Mata Pelajaran Diampu</th>
         <th>No. HP</th>
       </tr>
@@ -3594,9 +3594,9 @@
         return `
           <tr>
             <td>${escapeHtml(t.NIP || '-')}</td>
-            <td><strong>${escapeHtml(t.FullName)}</strong></td>
+            <td style="white-space:nowrap;"><strong>${escapeHtml(t.FullName)}</strong></td>
             <td><span class="badge badge-blue">${escapeHtml(t.Username)}</span></td>
-            ${showPw ? `<td><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(pwVal)}</code></td>` : ''}
+            ${showPw ? `<td style="white-space:nowrap;"><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(pwVal)}</code></td>` : ''}
             <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
             <td>${escapeHtml(t.Phone || '-')}</td>
             <td>
@@ -3654,9 +3654,9 @@
           <div class="form-group"><label>Nama Lengkap Guru *</label><input type="text" id="mdlTchName" class="form-control" value="${escapeHtml(t.FullName || '')}" required></div>
           <div class="form-group"><label>Username Login (Otomatis dari NIP) *</label><input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || t.NIP || '')}" oninput="this.dataset.manualEdited='1'" required></div>
           <div class="form-group">
-            <label>Password (GRU-XXXXXX — Otomatis / Manual) ${teacherId ? '(Kosongkan jika tidak diubah)' : '*'}</label>
+            <label>Password (Manual / Otomatis) ${teacherId ? '(Kosongkan jika tidak diubah)' : '*'}</label>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(defaultPass)}" placeholder="${teacherId ? (existingPw ? 'Tersimpan: ' + existingPw : 'Biarkan kosong jika tetap') : 'GRU-XXXXXX'}">
+              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(defaultPass)}" placeholder="${teacherId ? (existingPw ? 'Tersimpan: ' + existingPw : 'Biarkan kosong jika tetap') : 'Masukkan password manual atau klik acak'}">
               <button type="button" class="btn btn-outline btn-sm" onclick="regenerateTeacherGruPassword()" title="Generate Password GRU-XXXXXX"><i class="fa-solid fa-rotate"></i></button>
             </div>
           </div>
@@ -3702,10 +3702,7 @@
       const userVal = document.getElementById('mdlTchUser').value.trim() || nipVal;
       const passVal = document.getElementById('mdlTchPass').value.trim();
 
-      if (passVal && !/^GRU-\d{6}$/.test(passVal)) {
-        showToast('Format password guru harus GRU-XXXXXX (GRU diikuti 6 digit angka, contoh: GRU-123456).', 'warning');
-        return;
-      }
+      
 
       const payload = {
         TeacherID: teacherId,
