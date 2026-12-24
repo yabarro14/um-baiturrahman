@@ -927,6 +927,21 @@
     transform-origin: center center;
     flex-shrink: 0;
   }
+  .login-left-panel {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-dark, #0f5132);
+  }
+  .login-left-panel img.login-banner-img,
+  .login-left-panel img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
   .match-board-wrap {
     grid-template-columns: 1fr 44px 1fr;
   }
