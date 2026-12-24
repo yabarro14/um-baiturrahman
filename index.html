@@ -2274,6 +2274,20 @@
               <div class="form-group"><label>Dari Tanggal (Opsional)</label><input type="date" id="printSchedStart" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
               <div class="form-group"><label>Sampai Tanggal (Opsional)</label><input type="date" id="printSchedEnd" class="form-control" onchange="renderPrintScheduleExamChecklist()"></div>
             </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nama Ruang 1 (R01)</label>
+                <select id="printSchedRoom1Proctor" class="form-control">
+                  <option value="">-- Pilih Guru / Pengawas R01 --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Ruang 2 (R02)</label>
+                <select id="printSchedRoom2Proctor" class="form-control">
+                  <option value="">-- Pilih Guru / Pengawas R02 --</option>
+                </select>
+              </div>
+            </div>
             <div class="form-group">
               <label>Pilih Ujian yang Dimasukkan ke Jadwal:</label>
               <div id="printSchedExamChecks" style="max-height:170px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:10px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px;"></div>
@@ -8332,7 +8346,7 @@
       if (target) target.classList.remove('hidden');
       const prev = document.getElementById('printPreviewContainer');
       if (prev) prev.classList.add('hidden');
-      if (paneId === 'panePrintSchedule') renderPrintScheduleExamChecklist();
+      if (paneId === 'panePrintSchedule') { renderPrintScheduleExamChecklist(); populatePrintScheduleProctorSelects(); }
       if (paneId === 'panePrintSeatPlan') { populatePrintRoomSelects(); initSeatPlanForSelectedRoom(); }
       if (paneId === 'panePrintRoomRoster') populatePrintRoomSelects();
     }
@@ -8345,6 +8359,29 @@
       ['printSeatRoomSelect', 'printRosterRoomSelect'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
+      });
+    }
+
+    function populatePrintScheduleProctorSelects() {
+      const rooms = getGasRoomsList();
+      const teacherSet = new Set();
+      rooms.forEach(r => {
+        [r.ProctorName, r.Proctor, r.SupervisorName, r.Pengawas, r.TeacherName].forEach(val => {
+          String(val || '').split(/[,;\n]/).forEach(name => {
+            const clean = name.trim();
+            if (clean) teacherSet.add(clean);
+          });
+        });
+      });
+      const teachers = Array.from(teacherSet).sort((a, b) => a.localeCompare(b));
+      const opts = '<option value="">-- Pilih Guru / Pengawas --</option>' +
+        teachers.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      ['printSchedRoom1Proctor', 'printSchedRoom2Proctor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prevVal = el.value;
+        el.innerHTML = opts;
+        if (prevVal && teachers.includes(prevVal)) el.value = prevVal;
       });
     }
 
@@ -8387,6 +8424,8 @@
       const ids = Array.from(document.querySelectorAll('input[name="printSchedChk"]:checked')).map(el => el.value);
       if (ids.length === 0) { showToast('Pilih minimal 1 jadwal ujian.', 'warning'); return; }
       const title = (document.getElementById('printSchedTitle') ? document.getElementById('printSchedTitle').value.trim() : '') || 'JADWAL PELAKSANAAN UJIAN';
+      const proctorR01 = document.getElementById('printSchedRoom1Proctor') ? document.getElementById('printSchedRoom1Proctor').value.trim() : '';
+      const proctorR02 = document.getElementById('printSchedRoom2Proctor') ? document.getElementById('printSchedRoom2Proctor').value.trim() : '';
       const exams = (STATE.master.exams || []).filter(ex => ids.includes(ex.ExamID))
         .sort((a, b) => String(a.ExamDate || '').localeCompare(String(b.ExamDate || '')) || String(a.StartTime || '').localeCompare(String(b.StartTime || '')));
       const includeSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
@@ -8414,6 +8453,8 @@
               <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
               <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
               <th style="border:1px solid #000; padding:8px;">Durasi</th>
+              <th style="border:1px solid #000; padding:8px;">R01</th>
+              <th style="border:1px solid #000; padding:8px;">R02</th>
             </tr></thead>
             <tbody>${exams.map((ex, i) => `
               <tr>
@@ -8423,6 +8464,8 @@
                 <td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
                 <td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName || '-')}</td>
                 <td style="border:1px solid #000; padding:7px; text-align:center;">${ex.DurationMinutes || 60} Menit</td>
+                <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(proctorR01 || '-')}</td>
+                <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(proctorR02 || '-')}</td>
               </tr>`).join('')}</tbody>
           </table>${signHtml}
         </div>`;
