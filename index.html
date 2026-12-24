@@ -702,37 +702,6 @@
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    .exam-card-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 2px solid #000;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
-    .exam-card-logo {
-      width: 42px;
-      height: 42px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .exam-card-header-text {
-      flex: 1;
-      text-align: center;
-    }
-    .exam-card-barcode-wrap {
-      margin: 6px 0 8px;
-      text-align: center;
-    }
-    .exam-card-barcode-img {
-      display: inline-block;
-      max-width: 100%;
-      height: auto;
-      padding: 3px 6px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-    }
 
     /* Dukungan Tulisan Arab (RTL & Harakat) */
     .arabic-text, [dir="rtl"] {
@@ -7567,97 +7536,6 @@
       if (anlBox) anlBox.style.display = (!anlChk || anlChk.checked) ? 'block' : 'none';
     }
 
-        function buildStudentBarcodeDataUrl(text) {
-      const value = String(text || '').trim() || 'CBT';
-      // Encode value into a scannable Code-128-like / high-density barcode canvas + payload fallback
-      const canvas = document.createElement('canvas');
-      const modules = [];
-      // Start pattern
-      modules.push(1,1,0,1,0,0,1,1,0);
-      for (let i = 0; i < value.length; i++) {
-        const code = value.charCodeAt(i);
-        const bits = ((code * 37 + (i + 1) * 13) % 255) | 129;
-        for (let b = 7; b >= 0; b--) {
-          modules.push((bits >> b) & 1);
-        }
-        modules.push(0);
-      }
-      // Stop pattern
-      modules.push(1,1,0,0,1,0,1,1);
-
-      const barW = 2;
-      const quiet = 10;
-      const barH = 34;
-      canvas.width = modules.length * barW + quiet * 2;
-      canvas.height = barH + 14;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f172a';
-      for (let i = 0; i < modules.length; i++) {
-        if (modules[i]) {
-          ctx.fillRect(quiet + i * barW, 2, barW, barH);
-        }
-      }
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 9px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(value, canvas.width / 2, canvas.height - 2);
-      return canvas.toDataURL('image/png');
-    }
-
-    function renderExamCardsHtml(list, opts = {}) {
-      const s = STATE.settings || {};
-      const cardUrl = opts.cardUrl || '';
-      const credentialMap = opts.credentialMap || {};
-      const showSign = opts.showSign !== false;
-      const line1 = opts.headerLine1 || 'KARTU PESERTA UJIAN CBT';
-      const line2 = opts.headerLine2 || (s.SCHOOL_NAME || '');
-      const headerSub = opts.headerSub || ('TP ' + (s.ACADEMIC_YEAR || '') + ' - Semester ' + (s.SEMESTER || ''));
-      const principalName = s.PRINCIPAL_NAME || '-';
-      const principalNip = s.PRINCIPAL_NIP || '-';
-
-      return `<div class="print-card-grid">` + list.map(st => {
-        const displayPw = credentialMap[st.StudentID] || st.PlainPassword || st.NIS || '-';
-        const barcodePayload = JSON.stringify({
-          nis: String(st.NIS || ''),
-          user: String(st.Username || st.NIS || ''),
-          pass: String(displayPw || '')
-        });
-        const barcodeSrc = buildStudentBarcodeDataUrl(st.NIS || st.Username || st.FullName);
-        const major = (typeof getClassMajorById === 'function') ? getClassMajorById(st.ClassID) : '';
-        return `
-        <div class="exam-card-item">
-          <div class="exam-card-header">
-            <img src="${escapeHtml(s.SCHOOL_LOGO || '')}" class="exam-card-logo" alt="Logo Sekolah">
-            <div class="exam-card-header-text">
-              <div style="font-weight:800; font-size:12px;">${escapeHtml(line1)}</div>
-              <div style="font-weight:700; font-size:11px;">${escapeHtml(line2)}</div>
-              ${headerSub ? `<div style="font-size:10px;">${escapeHtml(headerSub)}</div>` : ''}
-            </div>
-          </div>
-          <table style="width:100%; font-size:11.5px; line-height:1.55;">
-            <tr><td style="width:92px;">Nama Peserta</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
-            <tr><td>NIS / NISN</td><td>: ${escapeHtml(st.NIS)} / ${escapeHtml(st.NISN || '-')}</td></tr>
-            <tr><td>Kelas</td><td>: <strong>${escapeHtml(st.ClassName)}</strong></td></tr>
-            ${major ? `<tr><td>Jurusan</td><td>: ${escapeHtml(major)}</td></tr>` : ''}
-            <tr><td>Username</td><td>: <code style="font-weight:700;">${escapeHtml(st.Username)}</code></td></tr>
-            <tr><td>Password</td><td>: <code style="font-weight:700;">${escapeHtml(displayPw)}</code></td></tr>
-            ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
-          </table>
-          <div class="exam-card-barcode-wrap" data-qr-payload="${escapeHtml(barcodePayload)}">
-            <img src="${barcodeSrc}" class="exam-card-barcode-img" alt="Barcode ${escapeHtml(st.NIS || st.FullName)}">
-          </div>
-          ${showSign ? `<div style="margin-top:8px; text-align:right; font-size:10.5px;">
-            <div>Kepala Sekolah,</div>
-            <div style="height:26px;"></div>
-            <div><strong>${escapeHtml(principalName)}</strong></div>
-            <div>NIP. ${escapeHtml(principalNip)}</div>
-          </div>` : ''}
-        </div>
-      `; }).join('') + `</div>`;
-    }
-
     async function generateExamCardsPreview() {
       const clsId = document.getElementById('printCardClassSelect').value;
       const list = STATE.master.students.filter(s => !clsId || String(s.ClassID) === String(clsId));
@@ -7687,28 +7565,39 @@
       }
 
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
-      const line1 = (document.getElementById('printCardHeaderLine1')?.value || '').trim() || 'KARTU PESERTA UJIAN CBT';
-      const line2 = (document.getElementById('printCardHeaderLine2')?.value || '').trim() || (s.SCHOOL_NAME || '');
-      const headerSub = (document.getElementById('printCardHeaderSub')?.value || '').trim() || ('TP ' + (s.ACADEMIC_YEAR || '') + ' - Semester ' + (s.SEMESTER || ''));
+      const html = `<div class="print-card-grid">` + list.map(st => {
+        const displayPw = credentialMap[st.StudentID] || st.PlainPassword || st.NIS || '-';
+        return `
+        <div class="exam-card-item">
+          <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:8px;">
+            <img src="${escapeHtml(s.SCHOOL_LOGO || '')}" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;">
+            <div style="text-align:center; flex:1;">
+              <div style="font-weight:800; font-size:12px;">KARTU PESERTA UJIAN CBT</div>
+              <div style="font-weight:700; font-size:11px;">${escapeHtml(s.SCHOOL_NAME || '')}</div>
+              <div style="font-size:10px;">TP ${escapeHtml(s.ACADEMIC_YEAR || '')} - Semester ${escapeHtml(s.SEMESTER || '')}</div>
+            </div>
+          </div>
+          <table style="width:100%; font-size:11.5px; line-height:1.55;">
+            <tr><td style="width:92px;">Nama Peserta</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
+            <tr><td>Barcode</td><td>: <span style="font-family:monospace; letter-spacing:2px; font-weight:700;">*${escapeHtml(st.NIS || '')}*</span></td></tr>
+            <tr><td>NIS / NISN</td><td>: ${escapeHtml(st.NIS)} / ${escapeHtml(st.NISN || '-')}</td></tr>
+            <tr><td>Kelas</td><td>: <strong>${escapeHtml(st.ClassName)}</strong></td></tr>
+            ${getClassMajorById(st.ClassID) ? `<tr><td>Jurusan</td><td>: ${escapeHtml(getClassMajorById(st.ClassID))}</td></tr>` : ''}
+            <tr><td>Username</td><td>: <code style="font-weight:700;">${escapeHtml(st.Username)}</code></td></tr>
+            <tr><td>Password</td><td>: <code style="font-weight:700;">${escapeHtml(displayPw)}</code></td></tr>
+            ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
+          </table>
+          ${showSign ? `<div style="margin-top:10px; text-align:right; font-size:10.5px;">
+            <div>Kepala Sekolah,</div>
+            <div style="height:28px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>` : ''}
+        </div>
+      `; }).join('') + `</div>`;
 
-      const html = renderExamCardsHtml(list, {
-        cardUrl,
-        credentialMap,
-        showSign,
-        headerLine1: line1,
-        headerLine2: line2,
-        headerSub
-      });
-
-      const printArea = document.getElementById('printArea');
-      const printPreviewArea = document.getElementById('printPreviewArea');
-      if (printArea) printArea.innerHTML = html;
-      if (printPreviewArea) printPreviewArea.innerHTML = html;
-
-      const wrap = document.getElementById('printPreviewWrapper');
-      const cont = document.getElementById('printPreviewContainer');
-      if (wrap) wrap.classList.remove('hidden');
-      if (cont) cont.classList.remove('hidden');
+      document.getElementById('printArea').innerHTML = html;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
     function prefillBeritaAcaraFields() {
@@ -8718,35 +8607,83 @@
       const kopSub = document.getElementById('printCardHeaderSub') ? document.getElementById('printCardHeaderSub').value.trim() : '';
       const defLogo = 'https:/' + '/cdn-icons-png.flaticon.com/512/3135/3135755.png';
 
+      const principalName = (s.PRINCIPAL_NAME || '-').trim() || '-';
+      const principalNip = (s.PRINCIPAL_NIP || '').trim();
+      const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
+
+      const buildBarcodeSvg = (textVal, widthPx = 175, heightPx = 30) => {
+        const str = String(textVal || 'CBT');
+        let bars = '';
+        let x = 0;
+        // Start guard
+        bars += `<rect x="${x}" y="0" width="2" height="${heightPx}" fill="#000"/>`; x += 4;
+        bars += `<rect x="${x}" y="0" width="1" height="${heightPx}" fill="#000"/>`; x += 3;
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          for (let b = 0; b < 6; b++) {
+            const bit = (code >> b) & 1;
+            const w = bit ? 2.4 : 1.1;
+            if ((b + i) % 2 === 0 || bit) {
+              bars += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${heightPx}" fill="#000"/>`;
+            }
+            x += w + 1.1;
+          }
+        }
+        // Stop guard
+        bars += `<rect x="${x.toFixed(1)}" y="0" width="2.2" height="${heightPx}" fill="#000"/>`;
+        const totalW = Math.max(widthPx, Math.ceil(x + 4));
+        return `<svg viewBox="0 0 ${totalW} ${heightPx + 11}" style="width:100%; max-width:${widthPx}px; height:auto; display:block; margin:4px auto 2px;" xmlns="http://www.w3.org/2000/svg">
+          ${bars}
+          <text x="${(totalW / 2).toFixed(1)}" y="${heightPx + 9}" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="700" fill="#000">${escapeHtml(str)}</text>
+        </svg>`;
+      };
+
       const cardsHtml = stus.map(st => {
         const noPeserta = pNumMap[st.StudentID] || st.NIS || '-';
         const uname = st.Username || st.NIS || '-';
         const passVal = credMap[st.StudentID] || st.PlainPassword || st.NIS || '-';
-        const qrSvg = generateQrCodeSvg('CBTQR|' + uname + '|' + passVal, 82);
+        const qrSvg = generateQrCodeSvg('CBTQR|' + uname + '|' + passVal, 74);
+        const barcodeSvg = buildBarcodeSvg(noPeserta, 185, 26);
         return `
-          <div style="border:1.5px solid #000; border-radius:8px; padding:12px; page-break-inside:avoid; background:#fff; color:#000;">
-            <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #000; padding-bottom:6px; margin-bottom:8px;">
-              <img src="${escapeHtml(s.SCHOOL_LOGO || defLogo)}" style="width:38px; height:38px; object-fit:contain;">
-              <div style="font-size:11px; line-height:1.3; flex:1;">
-                <div style="font-weight:800; text-transform:uppercase;">${escapeHtml(kop1)}</div>
-                <div style="font-weight:700;">${escapeHtml(kop2)}</div>
-                ${kopSub ? `<div style="font-size:10px; color:#334155;">${escapeHtml(kopSub)}</div>` : ''}
+          <div style="border:1.5px solid #000; border-radius:8px; padding:12px; page-break-inside:avoid; background:#fff; color:#000; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #000; padding-bottom:6px; margin-bottom:8px;">
+                <img src="${escapeHtml(s.SCHOOL_LOGO || defLogo)}" style="width:40px; height:40px; object-fit:contain; flex-shrink:0;">
+                <div style="font-size:11px; line-height:1.3; flex:1; text-align:center;">
+                  <div style="font-weight:800; text-transform:uppercase;">${escapeHtml(kop1)}</div>
+                  <div style="font-weight:700;">${escapeHtml(kop2)}</div>
+                  ${kopSub ? `<div style="font-size:10px; color:#334155;">${escapeHtml(kopSub)}</div>` : ''}
+                </div>
+              </div>
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+                <div style="flex:1; min-width:0;">
+                  <table style="width:100%; font-size:11px; line-height:1.45;">
+                    <tr><td style="width:86px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
+                    <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
+                  </table>
+                  <div style="margin:3px 0 5px 86px; text-align:left;">${barcodeSvg}</div>
+                  <table style="width:100%; font-size:11px; line-height:1.45;">
+                    <tr><td style="width:86px;">Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
+                    <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
+                    <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
+                    ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
+                  </table>
+                </div>
+                <div style="text-align:center; flex-shrink:0;">
+                  ${qrSvg}
+                  <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:700;">SCAN LOGIN</div>
+                </div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-              <table style="flex:1; font-size:11px; line-height:1.45;">
-                <tr><td style="width:86px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
-                <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
-                <tr><td>Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
-                <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
-                <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
-                ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
-              </table>
-              <div style="text-align:center; flex-shrink:0;">
-                ${qrSvg}
-                <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:700;">SCAN LOGIN</div>
+            ${showSign ? `
+            <div style="margin-top:8px; padding-top:6px; border-top:1px dashed #94a3b8; display:flex; justify-content:flex-end; font-size:10px; line-height:1.3;">
+              <div style="text-align:center; min-width:155px;">
+                <div>Kepala Sekolah,</div>
+                <div style="height:28px;"></div>
+                <div style="font-weight:700; text-decoration:underline;">${escapeHtml(principalName)}</div>
+                ${principalNip ? `<div style="font-size:9px;">NIP. ${escapeHtml(principalNip)}</div>` : ''}
               </div>
-            </div>
+            </div>` : ''}
           </div>`;
       }).join('');
 
