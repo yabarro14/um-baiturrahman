@@ -871,7 +871,11 @@
     .password-eye-btn { position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; font-size: 15px; }
     .password-eye-btn:hover { color: var(--primary); }
 
-    .v60-theme-bar { position: fixed; bottom: 16px; right: 16px; z-index: 950; display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+    .v60-theme-bar { position: fixed; bottom: 16px; right: 16px; z-index: 950; display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+    .v60-theme-toggle-btn { border: none; background: var(--primary); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .v60-theme-toggle-btn:hover { background: var(--primary-dark); }
+    .v60-theme-options { display: none; align-items: center; gap: 6px; padding-left: 4px; }
+    .v60-theme-bar.open .v60-theme-options { display: flex; }
     .v60-theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,0.2); transition: transform 0.15s; }
     .v60-theme-dot:hover { transform: scale(1.18); }
     .v60-theme-dot.active { box-shadow: 0 0 0 2px var(--text-main); transform: scale(1.15); }
@@ -3053,7 +3057,7 @@
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
       document.getElementById('loginSchoolLogo').src = logo;
-      document.getElementById('loginSchoolName').textContent = name;
+      document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
       document.getElementById('sidebarLogo').src = logo;
@@ -9268,16 +9272,21 @@
     }
 
   </script>
-  <div class="v60-theme-bar no-print" title="Ubah Mode Gelap/Terang & Warna Tema">
-    <button type="button" class="v60-dark-btn" onclick="toggleDarkMode()" title="Mode Gelap / Terang">
-      <i id="v60DarkIcon" class="fa-solid fa-moon"></i>
+  <div id="v60ThemeBar" class="v60-theme-bar no-print" title="Ubah Mode Gelap/Terang & Warna Tema">
+    <div class="v60-theme-options">
+      <button type="button" class="v60-dark-btn" onclick="toggleDarkMode(); document.getElementById('v60ThemeBar').classList.remove('open');" title="Mode Gelap / Terang">
+        <i id="v60DarkIcon" class="fa-solid fa-moon"></i>
+      </button>
+      <span class="v60-theme-dot" data-theme="blue" style="background:#2563eb;" onclick="setThemeColor('blue'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Biru"></span>
+      <span class="v60-theme-dot" data-theme="emerald" style="background:#059669;" onclick="setThemeColor('emerald'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Hijau Emerald"></span>
+      <span class="v60-theme-dot" data-theme="purple" style="background:#7c3aed;" onclick="setThemeColor('purple'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Ungu"></span>
+      <span class="v60-theme-dot" data-theme="rose" style="background:#e11d48;" onclick="setThemeColor('rose'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Merah Rose"></span>
+      <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Oranye Amber"></span>
+      <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Teal"></span>
+    </div>
+    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Tema & Mode Gelap/Terang">
+      <i class="fa-solid fa-fill-drip"></i>
     </button>
-    <span class="v60-theme-dot" data-theme="blue" style="background:#2563eb;" onclick="setThemeColor('blue')" title="Tema Biru"></span>
-    <span class="v60-theme-dot" data-theme="emerald" style="background:#059669;" onclick="setThemeColor('emerald')" title="Tema Hijau Emerald"></span>
-    <span class="v60-theme-dot" data-theme="purple" style="background:#7c3aed;" onclick="setThemeColor('purple')" title="Tema Ungu"></span>
-    <span class="v60-theme-dot" data-theme="rose" style="background:#e11d48;" onclick="setThemeColor('rose')" title="Tema Merah Rose"></span>
-    <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber')" title="Tema Oranye Amber"></span>
-    <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal')" title="Tema Teal"></span>
   </div>
 </body>
 </html>
