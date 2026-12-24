@@ -8416,13 +8416,13 @@
         const prev = sel1.value;
         sel1.innerHTML = opts;
         if (prev && names.includes(prev)) sel1.value = prev;
-        else if (autoR01 && names.includes(autoR01)) sel1.value = autoR01;
+        else sel1.value = '';
       }
       if (sel2) {
         const prev = sel2.value;
         sel2.innerHTML = opts;
         if (prev && names.includes(prev)) sel2.value = prev;
-        else if (autoR02 && names.includes(autoR02)) sel2.value = autoR02;
+        else sel2.value = '';
       }
     }
 
