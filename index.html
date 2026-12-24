@@ -2276,15 +2276,15 @@
             </div>
             <div class="form-grid">
               <div class="form-group">
-                <label>Nama Ruang 1 (R01)</label>
+                <label>Ruang 01 (Pengawas Otomatis dari Data Pengawas)</label>
                 <select id="printSchedRoom1Proctor" class="form-control">
-                  <option value="">-- Pilih Guru / Pengawas R01 --</option>
+                  <option value="">-- Pilih Pengawas Ruang 01 --</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Nama Ruang 2 (R02)</label>
+                <label>Ruang 02 (Pengawas Otomatis dari Data Pengawas)</label>
                 <select id="printSchedRoom2Proctor" class="form-control">
-                  <option value="">-- Pilih Guru / Pengawas R02 --</option>
+                  <option value="">-- Pilih Pengawas Ruang 02 --</option>
                 </select>
               </div>
             </div>
@@ -8363,26 +8363,55 @@
     }
 
     function populatePrintScheduleProctorSelects() {
-      const rooms = getGasRoomsList();
-      const teacherSet = new Set();
-      rooms.forEach(r => {
-        [r.ProctorName, r.Proctor, r.SupervisorName, r.Pengawas, r.TeacherName].forEach(val => {
-          String(val || '').split(/[,;\n]/).forEach(name => {
-            const clean = name.trim();
-            if (clean) teacherSet.add(clean);
-          });
+      const supervisors = Array.isArray(STATE.master.supervisors) ? STATE.master.supervisors : [];
+      const rooms = typeof getGasRoomsList === 'function' ? getGasRoomsList() : (STATE.master.rooms || []);
+
+      // Ambil daftar nama unik pengawas dari Menu Ruang & Pengawas (Tambah Pengawas Ruang)
+      const nameSet = new Set();
+      supervisors.forEach(s => {
+        const clean = String(s.FullName || '').trim();
+        if (clean) nameSet.add(clean);
+      });
+
+      const names = Array.from(nameSet).sort((a, b) => a.localeCompare(b));
+      const opts = '<option value="">-- Pilih Pengawas --</option>' +
+        names.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      const sel1 = document.getElementById('printSchedRoom1Proctor');
+      const sel2 = document.getElementById('printSchedRoom2Proctor');
+
+      const findAutoProctor = (patterns) => {
+        const matched = supervisors.find(s => {
+          const rName = String(s.RoomName || '').toLowerCase();
+          return patterns.some(p => rName.includes(p));
         });
-      });
-      const teachers = Array.from(teacherSet).sort((a, b) => a.localeCompare(b));
-      const opts = '<option value="">-- Pilih Guru / Pengawas --</option>' +
-        teachers.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-      ['printSchedRoom1Proctor', 'printSchedRoom2Proctor'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const prevVal = el.value;
-        el.innerHTML = opts;
-        if (prevVal && teachers.includes(prevVal)) el.value = prevVal;
-      });
+        if (matched && matched.FullName) return String(matched.FullName).trim();
+        const rm = rooms.find(r => {
+          const rName = String(r.RoomName || '').toLowerCase();
+          return patterns.some(p => rName.includes(p));
+        });
+        if (rm) {
+          const byId = supervisors.find(s => String(s.RoomID) === String(rm.RoomID));
+          if (byId && byId.FullName) return String(byId.FullName).trim();
+        }
+        return '';
+      };
+
+      const autoR01 = findAutoProctor(['ruang 01', 'ruang 1', 'r01', 'r1']) || (names[0] || '');
+      const autoR02 = findAutoProctor(['ruang 02', 'ruang 2', 'r02', 'r2']) || (names[1] || '');
+
+      if (sel1) {
+        const prev = sel1.value;
+        sel1.innerHTML = opts;
+        if (prev && names.includes(prev)) sel1.value = prev;
+        else if (autoR01 && names.includes(autoR01)) sel1.value = autoR01;
+      }
+      if (sel2) {
+        const prev = sel2.value;
+        sel2.innerHTML = opts;
+        if (prev && names.includes(prev)) sel2.value = prev;
+        else if (autoR02 && names.includes(autoR02)) sel2.value = autoR02;
+      }
     }
 
     function renderPrintScheduleExamChecklist() {
@@ -8453,8 +8482,8 @@
               <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
               <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
               <th style="border:1px solid #000; padding:8px;">Durasi</th>
-              <th style="border:1px solid #000; padding:8px;">R01</th>
-              <th style="border:1px solid #000; padding:8px;">R02</th>
+              <th style="border:1px solid #000; padding:8px;">Ruang 01</th>
+              <th style="border:1px solid #000; padding:8px;">Ruang 02</th>
             </tr></thead>
             <tbody>${exams.map((ex, i) => `
               <tr>
