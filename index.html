@@ -3067,14 +3067,9 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const cachedSidebarLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
-      const sidebarLogoSrc = cachedSidebarLogo || s.SIDEBAR_LOGO || logo;
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
       document.getElementById('sidebarLogo').src = sidebarLogoSrc;
-      try {
-        if (s.SIDEBAR_LOGO && !cachedSidebarLogo) {
-          localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO);
-        }
-      } catch(e) {}
+      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3399,16 +3394,6 @@
           STATE.settings.SIDEBAR_LOGO = payload.SIDEBAR_LOGO;
         }
         applySchoolBranding();
-        try {
-          const effectiveLogo = (STATE.settings && STATE.settings.SIDEBAR_LOGO) || payload.SIDEBAR_LOGO || '';
-          if (effectiveLogo) {
-            localStorage.setItem('cbt_sidebar_logo_custom', effectiveLogo);
-            localStorage.setItem('CBT_PRO_SETTINGS_SYNC', JSON.stringify({ SIDEBAR_LOGO: effectiveLogo, ts: Date.now() }));
-            if (window.__cbtLogoChannel) {
-              window.__cbtLogoChannel.postMessage({ type: 'SIDEBAR_LOGO', src: effectiveLogo });
-            }
-          }
-        } catch(err) {}
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
@@ -9367,50 +9352,10 @@
         });
       }
       window.addEventListener('storage', function(e) {
-        if (e.key === 'cbt_sidebar_logo_custom') {
-          if (e.newValue) {
-            syncSidebarLogo(e.newValue);
-            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = e.newValue;
-          } else if (window.STATE && STATE.settings) {
-            STATE.settings.SIDEBAR_LOGO = '';
-            if (typeof applySchoolBranding === 'function') applySchoolBranding();
-          }
-        } else if (e.key === 'CBT_PRO_SETTINGS_SYNC' && e.newValue) {
-          try {
-            const parsed = JSON.parse(e.newValue);
-            if (parsed && parsed.SIDEBAR_LOGO) {
-              syncSidebarLogo(parsed.SIDEBAR_LOGO);
-              if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = parsed.SIDEBAR_LOGO;
-            }
-          } catch(err) {}
+        if (e.key === 'cbt_sidebar_logo_custom' && e.newValue) {
+          syncSidebarLogo(e.newValue);
         }
       });
-      // BroadcastChannel untuk sinkronisasi antar tab/halaman di origin yang sama
-      if (typeof BroadcastChannel !== 'undefined') {
-        const logoChannel = new BroadcastChannel('cbt_branding_sync');
-        logoChannel.addEventListener('message', function(ev) {
-          const data = ev && ev.data;
-          if (!data) return;
-          if (data.type === 'SIDEBAR_LOGO' && data.src) {
-            syncSidebarLogo(data.src);
-            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = data.src;
-            try { localStorage.setItem('cbt_sidebar_logo_custom', data.src); } catch(err) {}
-          }
-        });
-        window.__cbtLogoChannel = logoChannel;
-      }
-      // Polling ringan saat tab guru aktif (jaga-jaga jika storage event terlewat)
-      let lastKnownLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(err) { return ''; } })();
-      setInterval(function() {
-        try {
-          const cur = localStorage.getItem('cbt_sidebar_logo_custom') || '';
-          if (cur && cur !== lastKnownLogo) {
-            lastKnownLogo = cur;
-            syncSidebarLogo(cur);
-            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = cur;
-          }
-        } catch(err) {}
-      }, 1500);
     });
   </script>
 </body>
