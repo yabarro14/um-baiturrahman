@@ -2290,6 +2290,18 @@
             </div>
             <div class="form-group">
               <label>Pilih Ujian yang Dimasukkan ke Jadwal:</label>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; background:var(--bg-body); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
+                <span style="font-size:12.5px; font-weight:700;"><i class="fa-solid fa-unlock"></i> Buka Kunci Mapel Terkunci:</span>
+                <select id="printSchedUnlockSelect" class="form-control" style="min-width:240px; padding:6px 10px; font-size:12.5px;">
+                  <option value="">-- Pilih mapel terkunci --</option>
+                </select>
+                <button type="button" class="btn btn-warning btn-sm" onclick="unlockSelectedPrintScheduleExam()">
+                  <i class="fa-solid fa-lock-open"></i> Aktifkan / Buka Kunci
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="unlockAllPrintScheduleExams()">
+                  Buka Semua Kunci
+                </button>
+              </div>
               <div id="printSchedExamChecks" style="max-height:170px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:10px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px;"></div>
             </div>
             <button class="btn btn-primary" onclick="previewPrintExamSchedule()"><i class="fa-solid fa-eye"></i> Tampilkan Pratinjau Jadwal Ujian</button>
@@ -8430,16 +8442,66 @@
       } catch (e) {}
     }
 
+    function syncPrintScheduleUnlockOptions() {
+      const sel = document.getElementById('printSchedUnlockSelect');
+      if (!sel) return;
+      const saved = getSavedPrintScheduleItems();
+      const examMap = {};
+      (STATE.master.exams || []).forEach(ex => { examMap[String(ex.ExamID)] = ex; });
+      sel.innerHTML = '<option value="">-- Pilih mapel terkunci --</option>' +
+        saved.map(it => {
+          const ex = examMap[String(it.examId)];
+          const label = ex ? `${ex.ExamTitle} (${ex.SubjectName} - ${ex.ExamDate})` : String(it.examId);
+          return `<option value="${escapeHtml(String(it.examId))}">${escapeHtml(label)}</option>`;
+        }).join('');
+    }
+
+    function unlockSelectedPrintScheduleExam() {
+      const sel = document.getElementById('printSchedUnlockSelect');
+      const examId = sel ? sel.value : '';
+      if (!examId) {
+        showToast('Pilih mapel yang terkunci terlebih dahulu.', 'warning');
+        return;
+      }
+      const filtered = getSavedPrintScheduleItems().filter(it => String(it.examId) !== String(examId));
+      savePrintScheduleItems(filtered);
+      renderPrintScheduleExamChecklist();
+      if (filtered.length > 0) {
+        previewPrintExamSchedule();
+      } else {
+        const prevArea = document.getElementById('printPreviewArea');
+        if (prevArea) prevArea.innerHTML = '';
+      }
+      showToast('Mapel berhasil dibuka kuncinya dan dapat diedit/dicentang ulang.', 'success');
+    }
+
+    function unlockAllPrintScheduleExams() {
+      if (getSavedPrintScheduleItems().length === 0) return;
+      savePrintScheduleItems([]);
+      renderPrintScheduleExamChecklist();
+      const prevArea = document.getElementById('printPreviewArea');
+      if (prevArea) prevArea.innerHTML = '';
+      showToast('Semua kunci mapel pada jadwal telah dibuka.', 'success');
+    }
+
     function onPrintScheduleExamCheck(checkboxEl, examId) {
       if (!checkboxEl || !checkboxEl.checked) return;
+
+      const proctorR01 = document.getElementById('printSchedRoom1Proctor') ? document.getElementById('printSchedRoom1Proctor').value.trim() : '';
+      const proctorR02 = document.getElementById('printSchedRoom2Proctor') ? document.getElementById('printSchedRoom2Proctor').value.trim() : '';
+
+      if (!proctorR01 || !proctorR02) {
+        checkboxEl.checked = false;
+        showToast('Pilih nama pengawas Ruang 01 dan Ruang 02 terlebih dahulu sebelum memasukkan mapel ke jadwal.', 'warning');
+        return;
+      }
+
       const saved = getSavedPrintScheduleItems();
       if (saved.some(item => String(item.examId) === String(examId))) {
         checkboxEl.checked = true;
         checkboxEl.disabled = true;
         return;
       }
-      const proctorR01 = document.getElementById('printSchedRoom1Proctor') ? document.getElementById('printSchedRoom1Proctor').value.trim() : '';
-      const proctorR02 = document.getElementById('printSchedRoom2Proctor') ? document.getElementById('printSchedRoom2Proctor').value.trim() : '';
       saved.push({ examId: String(examId), proctorR01, proctorR02 });
       savePrintScheduleItems(saved);
       checkboxEl.disabled = true;
@@ -8448,6 +8510,7 @@
         lbl.style.opacity = '0.72';
         lbl.style.cursor = 'not-allowed';
       }
+      syncPrintScheduleUnlockOptions();
       previewPrintExamSchedule();
     }
 
@@ -8473,6 +8536,7 @@
         </label>
       `;
       }).join('');
+          syncPrintScheduleUnlockOptions();
     }
 
     function formatIndoDayDate(dateStr) {
