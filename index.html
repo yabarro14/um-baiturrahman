@@ -1040,6 +1040,41 @@
       gap: 8px;
     }
 
+  
+    @page { size: A4 portrait; margin: 12mm; }
+    .print-schedule-flat-wrap,
+    .print-schedule-flat-wrap * {
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    .print-schedule-flat-wrap .card,
+    .print-schedule-flat-wrap .schedule-box,
+    .print-schedule-flat-wrap .jadwal-box,
+    .print-schedule-flat-wrap [class*="box"] {
+      border: none !important;
+      background: transparent !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    .print-schedule-flat-wrap table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+    }
+    .print-schedule-flat-wrap th,
+    .print-schedule-flat-wrap td {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      font-size: 10.5px !important;
+      padding: 5px 6px !important;
+      border-left: none !important;
+      border-right: none !important;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+
   </style>
 </head>
 <body>
@@ -2598,6 +2633,14 @@
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 250);
       }, 4200);
+    }
+
+    
+    function formatDateDMY(rawDate) {
+      const s = String(rawDate || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
     }
 
     function escapeHtml(str) {
@@ -9554,5 +9597,44 @@
       });
     });
   </script>
+<script>
+    function normalizeSchedulePrintLayout() {
+      const area = document.getElementById('printPreviewArea');
+      if (!area) return;
+      const txt = area.innerText || '';
+      if (/jadwal/i.test(txt)) {
+        area.classList.add('print-schedule-flat-wrap');
+        area.querySelectorAll('table tr').forEach(tr => {
+          const cells = Array.from(tr.children);
+          if (cells.length >= 2) {
+            cells.forEach(c => {
+              c.style.whiteSpace = 'nowrap';
+              c.style.borderLeft = 'none';
+              c.style.borderRight = 'none';
+              c.style.borderRadius = '0';
+              c.style.boxShadow = 'none';
+            });
+          }
+        });
+        area.querySelectorAll('div, section').forEach(el => {
+          const st = el.getAttribute('style') || '';
+          if (/border\s*:/i.test(st) && el !== area) {
+            el.style.border = 'none';
+            el.style.borderRadius = '0';
+            el.style.boxShadow = 'none';
+          }
+        });
+      }
+      area.innerHTML = area.innerHTML.replace(
+        /(Pada hari ini tanggal\s+)(\d{4})-(\d{2})-(\d{2})/g,
+        '$1$4-$3-$2'
+      );
+    }
+    const _origPrint = window.print.bind(window);
+    window.print = function() {
+      normalizeSchedulePrintLayout();
+      return _origPrint();
+    };
+</script>
 </body>
 </html>
