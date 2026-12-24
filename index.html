@@ -8592,29 +8592,6 @@
       if (wrap) { wrap.classList.remove('hidden'); wrap.scrollIntoView({ behavior: 'smooth' }); }
     }
 
-        function generateSimpleBarcodeSvg(text, width = 210, height = 34) {
-      const val = String(text || 'CBT').replace(/[^A-Za-z0-9\-_.]/g, '') || 'CBT';
-      let bars = '';
-      let x = 4;
-      for (let i = 0; i < val.length; i++) {
-        const code = val.charCodeAt(i);
-        const pattern = [
-          (code % 3) + 1,
-          ((code >> 1) % 2) + 1,
-          (code % 2) + 2,
-          1
-        ];
-        pattern.forEach((w, idx) => {
-          if (idx % 2 === 0) {
-            bars += `<rect x="${x}" y="2" width="${w}" height="${height - 10}" fill="#000"/>`;
-          }
-          x += w + 1;
-        });
-      }
-      const totalW = Math.max(width, x + 4);
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${height}" style="width:100%; max-width:${width}px; height:${height}px; display:block; margin:4px auto 0;">${bars}<text x="${totalW / 2}" y="${height - 1}" text-anchor="middle" font-size="8" font-family="monospace" fill="#000">${escapeHtml(val)}</text></svg>`;
-    }
-
     function previewPrintExamCards(overrideCreds) {
       const clsId = document.getElementById('printCardClassSelect') ? document.getElementById('printCardClassSelect').value : '';
       const urlInp = document.getElementById('printCardExamUrl') ? document.getElementById('printCardExamUrl').value.trim() : '';
@@ -8628,13 +8605,13 @@
       const kop2 = (document.getElementById('printCardHeaderLine2') ? document.getElementById('printCardHeaderLine2').value.trim() : '') || (s.SCHOOL_NAME || 'SEKOLAH');
       const kopSub = document.getElementById('printCardHeaderSub') ? document.getElementById('printCardHeaderSub').value.trim() : '';
       const defLogo = 'https:/' + '/cdn-icons-png.flaticon.com/512/3135/3135755.png';
-      const principalName = s.PRINCIPAL_NAME || '-';
+      const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
 
       const cardsHtml = stus.map(st => {
         const noPeserta = pNumMap[st.StudentID] || st.NIS || '-';
         const uname = st.Username || st.NIS || '-';
         const passVal = credMap[st.StudentID] || st.PlainPassword || st.NIS || '-';
-        const barcodeSvg = generateSimpleBarcodeSvg(uname, 210, 34);
+        const qrSvg = generateQrCodeSvg('CBTQR|' + uname + '|' + passVal, 82);
         return `
           <div style="border:1.5px solid #000; border-radius:8px; padding:12px; page-break-inside:avoid; background:#fff; color:#000;">
             <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #000; padding-bottom:6px; margin-bottom:8px;">
@@ -8644,26 +8621,37 @@
                 <div style="font-weight:700;">${escapeHtml(kop2)}</div>
                 ${kopSub ? `<div style="font-size:10px; color:#334155;">${escapeHtml(kopSub)}</div>` : ''}
               </div>
+              <div style="width:38px; flex-shrink:0;"></div>
             </div>
-            <table style="width:100%; font-size:11px; line-height:1.45;">
-              <tr><td style="width:98px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
-              <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
-              <tr><td>Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
-              <tr><td>Kepala Sekolah</td><td>: <strong>${escapeHtml(principalName)}</strong></td></tr>
-              <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
-              <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
-              <tr>
-                <td colspan="2" style="padding-top:6px; text-align:center;">
-                  ${barcodeSvg}
-                </td>
-              </tr>
-              ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
-            </table>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <table style="width:100%; font-size:11px; line-height:1.45;">
+                <tr><td style="width:86px;">No. Peserta</td><td>: <strong style="font-size:12px;">${escapeHtml(noPeserta)}</strong></td></tr>
+                <tr><td>Nama</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
+                <tr><td>Kelas / NIS</td><td>: ${escapeHtml(st.ClassName)} / ${escapeHtml(st.NIS)}</td></tr>
+                <tr><td>Username</td><td>: <code>${escapeHtml(uname)}</code></td></tr>
+                <tr><td>Password</td><td>: <strong><code>${escapeHtml(passVal)}</code></strong></td></tr>
+                ${urlInp ? `<tr><td>Link Ujian</td><td>: <span style="font-size:10px; word-break:break-all;">${escapeHtml(urlInp)}</span></td></tr>` : ''}
+              </table>
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-top:4px;">
+                <div style="text-align:center; flex-shrink:0;">
+                  ${qrSvg}
+                  <div style="font-size:8.5px; color:#334155; margin-top:2px; font-weight:700;">SCAN LOGIN</div>
+                </div>
+                ${showSign ? `<div style="text-align:center; font-size:10px; line-height:1.3; min-width:130px;">
+                  <div>Mengetahui,</div>
+                  <div>Kepala Sekolah</div>
+                  <div style="height:30px;"></div>
+                  <div style="font-weight:800; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
+                  ${s.PRINCIPAL_NIP ? `<div style="font-size:9px; color:#334155;">NIP. ${escapeHtml(s.PRINCIPAL_NIP)}</div>` : ''}
+                </div>` : ''}
+              </div>
+            </div>
           </div>`;
       }).join('');
 
       showPrintPreviewArea(`<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; background:#fff; padding:12px;">${cardsHtml}</div>`);
     }
+
     async function resetAndPreviewExamCards() {
       const clsId = document.getElementById('printCardClassSelect') ? document.getElementById('printCardClassSelect').value : '';
       if (!clsId) { showToast('Pilih satu kelas terlebih dahulu untuk membuat password acak baru.', 'warning'); return; }
