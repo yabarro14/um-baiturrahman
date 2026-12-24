@@ -923,24 +923,31 @@
     width: 780px;
     max-width: none;
     grid-template-columns: 1fr 1fr;
+    align-items: stretch;
     transform: scale(0.46);
     transform-origin: center center;
     flex-shrink: 0;
   }
   .login-left-panel {
+    position: relative;
+    height: auto;
+    min-height: 100%;
+    align-self: stretch;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--primary-dark, #0f5132);
+    padding: 0;
+    background: linear-gradient(180deg, #1b6e3c 0%, #2fa85a 52%, #0e4d29 100%);
   }
   .login-left-panel img.login-banner-img,
   .login-left-panel img {
     width: 100% !important;
     height: 100% !important;
-    max-width: none !important;
+    max-width: 100% !important;
     object-fit: contain !important;
     object-position: center !important;
+    display: block;
   }
   .match-board-wrap {
     grid-template-columns: 1fr 44px 1fr;
