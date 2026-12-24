@@ -871,9 +871,9 @@
     .password-eye-btn { position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; font-size: 15px; }
     .password-eye-btn:hover { color: var(--primary); }
 
-    .v60-theme-bar { position: fixed; bottom: 16px; right: 16px; z-index: 950; display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
-    .v60-theme-toggle-btn { border: none; background: var(--primary); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-    .v60-theme-toggle-btn:hover { background: var(--primary-dark); }
+    .v60-theme-bar { position: fixed; bottom: 16px; right: 16px; z-index: 950; display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); transition: all 0.2s ease; }
+    .v60-theme-toggle-btn { border: none; background: var(--primary); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; transition: transform 0.15s, background 0.15s; }
+    .v60-theme-toggle-btn:hover { background: var(--primary-dark); transform: scale(1.06); }
     .v60-theme-options { display: none; align-items: center; gap: 6px; padding-left: 4px; }
     .v60-theme-bar.open .v60-theme-options { display: flex; }
     .v60-theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,0.2); transition: transform 0.15s; }
@@ -9284,7 +9284,7 @@
       <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Oranye Amber"></span>
       <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Teal"></span>
     </div>
-    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Tema & Mode Gelap/Terang">
+    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Tema & Warna">
       <i class="fa-solid fa-fill-drip"></i>
     </button>
   </div>
