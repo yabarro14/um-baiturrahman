@@ -3079,7 +3079,7 @@
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
-      if (topbarLogoEl) topbarLogoEl.src = logo;
+      if (topbarLogoEl) topbarLogoEl.src = sidebarLogoSrc || logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
 
       document.getElementById('studentTopLogo').src = logo;
