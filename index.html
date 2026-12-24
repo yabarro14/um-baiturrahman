@@ -929,22 +929,22 @@
     flex-shrink: 0;
   }
   .login-left-panel {
-    position: relative;
-    height: auto;
-    min-height: 100%;
+    position: relative !important;
+    height: auto !important;
+    min-height: 100% !important;
     align-self: stretch;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
+    padding: 0 !important;
     background: linear-gradient(180deg, #1b6e3c 0%, #2fa85a 52%, #0e4d29 100%);
   }
   .login-left-panel img.login-banner-img,
   .login-left-panel img {
+    position: absolute !important;
+    inset: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
     object-fit: contain !important;
     object-position: center !important;
     display: block;
