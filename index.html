@@ -1377,12 +1377,6 @@
               <p>Kelola akun guru penyusun soal dan penyelenggara ujian.</p>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn btn-outline" id="btnToggleTeacherPasswords" onclick="toggleTeacherPasswordsVisibility()">
-                <i class="fa-solid fa-eye"></i> Lihat Password
-              </button>
-              <button type="button" class="btn btn-outline" onclick="downloadTeachersPdf()">
-                <i class="fa-solid fa-file-pdf"></i> Download Data Guru PDF
-              </button>
               <button class="btn btn-outline" onclick="downloadTeacherExcelTemplate()">
                 <i class="fa-solid fa-download"></i> Template Excel Guru
               </button>
@@ -1390,6 +1384,12 @@
                 <i class="fa-solid fa-file-excel"></i> Impor Excel Guru
                 <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportTeachersExcel(event)">
               </label>
+              <button class="btn btn-outline" onclick="toggleShowTeachersPassword()">
+                <i id="toggleTeacherPassIcon" class="fa-solid fa-eye"></i> <span id="toggleTeacherPassLabel">Lihat Password</span>
+              </button>
+              <button class="btn btn-outline" onclick="downloadTeachersPdf()">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
               <button class="btn btn-primary" onclick="openTeacherModal()">
                 <i class="fa-solid fa-user-plus"></i> Tambah Guru
               </button>
@@ -3451,118 +3451,97 @@
       document.getElementById('universalModal').classList.add('hidden');
     }
 
-
-    /* ================= FITUR TAMBAHAN DATA GURU (AUTO USERNAME/PASSWORD & PDF) ================= */
-    window._showTeacherPasswords = false;
-
-    function generateTeacherPasswordGRU() {
-      const num = Math.floor(100000 + Math.random() * 900000);
-      return 'GRU-' + num;
-    }
-
-    function regenerateTeacherPasswordGRU() {
-      const passEl = document.getElementById('mdlTchPass');
-      const chkEl = document.getElementById('mdlTchPassAutoChk');
-      if (passEl) passEl.value = generateTeacherPasswordGRU();
-      if (chkEl) chkEl.checked = true;
-    }
-
-    function onToggleTeacherPassAuto() {
-      const chkEl = document.getElementById('mdlTchPassAutoChk');
-      const passEl = document.getElementById('mdlTchPass');
-      if (chkEl && chkEl.checked && passEl && !passEl.value.trim()) {
-        passEl.value = generateTeacherPasswordGRU();
+    /* ================= CRUD 1: DATA GURU ================= */
+    function getTeacherPasswordCache() {
+      try {
+        return JSON.parse(localStorage.getItem('CBT_PRO_TEACHER_PASSWORDS') || '{}') || {};
+      } catch (e) {
+        return {};
       }
     }
 
-    function applyAutoUsernameFromNip(force) {
-      const nipEl = document.getElementById('mdlTchNip');
-      const userEl = document.getElementById('mdlTchUser');
-      if (!nipEl || !userEl) return;
-      const cleanNip = String(nipEl.value || '').trim();
-      if (cleanNip) {
-        userEl.value = cleanNip;
-      } else if (force) {
-        showToast('Isi NIP terlebih dahulu untuk membuat username otomatis.', 'warning');
-      }
+    function saveTeacherPasswordCache(mapObj) {
+      try {
+        localStorage.setItem('CBT_PRO_TEACHER_PASSWORDS', JSON.stringify(mapObj || {}));
+      } catch (e) {}
     }
 
-    function syncTeacherUsernameFromNip() {
-      const chkEl = document.getElementById('mdlTchUserAutoChk');
-      if (chkEl && chkEl.checked) {
-        applyAutoUsernameFromNip(false);
-      }
+    function generateGruPassword() {
+      const n = Math.floor(Math.random() * 1000000);
+      return 'GRU-' + String(n).padStart(6, '0');
     }
 
-    function toggleTeacherPasswordsVisibility() {
-      window._showTeacherPasswords = !window._showTeacherPasswords;
-      const btn = document.getElementById('btnToggleTeacherPasswords');
-      if (btn) {
-        btn.innerHTML = window._showTeacherPasswords
-          ? '<i class="fa-solid fa-eye-slash"></i> Sembunyikan Password'
-          : '<i class="fa-solid fa-eye"></i> Lihat Password';
-      }
+    function toggleShowTeachersPassword() {
+      window._showTeachersPassword = !window._showTeachersPassword;
+      const th = document.getElementById('thTeacherPassword');
+      if (th) th.classList.toggle('hidden', !window._showTeachersPassword);
+      const icon = document.getElementById('toggleTeacherPassIcon');
+      const lbl = document.getElementById('toggleTeacherPassLabel');
+      if (icon) icon.className = window._showTeachersPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+      if (lbl) lbl.textContent = window._showTeachersPassword ? 'Sembunyikan Password' : 'Lihat Password';
       renderTeachersTable();
     }
 
-    function downloadTeachersPdf() {
-      const q = (document.getElementById('searchTeacherInput')?.value || '').toLowerCase();
-      const subjMap = {};
-      (STATE.master.subjects || []).forEach(s => { subjMap[s.SubjectID] = s.SubjectName; });
-      const list = (STATE.master.teachers || []).filter(t => {
+    function getFilteredTeachersList() {
+      const q = ((document.getElementById('searchTeacherInput') && document.getElementById('searchTeacherInput').value) || '').toLowerCase();
+      return (STATE.master.teachers || []).filter(t => {
         if (String(t.NIP || '').indexOf('PROCTOR:') === 0) return false;
         return String(t.FullName || '').toLowerCase().includes(q) ||
           String(t.NIP || '').toLowerCase().includes(q) ||
           String(t.Username || '').toLowerCase().includes(q);
       });
+    }
+
+    function downloadTeachersPdf() {
+      const list = getFilteredTeachersList();
       if (list.length === 0) {
         showToast('Tidak ada data guru untuk diunduh ke PDF.', 'warning');
         return;
       }
+      const subjMap = {};
+      (STATE.master.subjects || []).forEach(s => { subjMap[s.SubjectID] = s.SubjectName; });
+      const pwCache = getTeacherPasswordCache();
       const s = STATE.settings || {};
-      const schoolName = escapeHtml(s.SCHOOL_NAME || 'DATA GURU');
-      const tp = escapeHtml('TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil'));
+      const schoolName = s.SCHOOL_NAME || 'Sistem CBT Sekolah';
+      const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
+
       const rowsHtml = list.map((t, i) => {
-        const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).filter(Boolean).join(', ') || 'Semua Mapel';
-        const passVal = t.PlainPassword || t.Password || t.plain_password || t.password || '-';
+        const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).filter(Boolean).join(', ');
+        const pwVal = t.PlainPassword || t.Password || pwCache[t.TeacherID] || pwCache[t.Username] || '-';
         return `<tr>
           <td style="text-align:center;">${i + 1}</td>
           <td>${escapeHtml(t.NIP || '-')}</td>
-          <td>${escapeHtml(t.FullName || '-')}</td>
-          <td>${escapeHtml(t.Username || '-')}</td>
-          <td>${escapeHtml(passVal)}</td>
-          <td>${escapeHtml(sNames)}</td>
+          <td><strong>${escapeHtml(t.FullName || '')}</strong></td>
+          <td>${escapeHtml(t.Username || '')}</td>
+          <td><code>${escapeHtml(pwVal)}</code></td>
+          <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
           <td>${escapeHtml(t.Phone || '-')}</td>
         </tr>`;
       }).join('');
 
-      const printWin = window.open('', '_blank', 'width=960,height=700');
-      if (!printWin) {
-        showToast('Pop-up diblokir browser. Izinkan pop-up untuk mengunduh PDF.', 'warning');
-        return;
-      }
-      printWin.document.write(`<!DOCTYPE html>
+      const printHtml = `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Data Guru - ${schoolName}</title>
+  <title>Data Guru - ${escapeHtml(schoolName)}</title>
   <style>
-    body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; font-size: 12px; }
-    h2 { margin: 0 0 4px; text-align: center; text-transform: uppercase; }
-    p.sub { margin: 0 0 16px; text-align: center; color: #475569; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 24px; font-size: 12px; }
+    h2 { margin: 0 0 4px; font-size: 17px; text-align: center; }
+    p { margin: 0 0 14px; text-align: center; color: #475569; font-size: 12px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { border: 1px solid #334155; padding: 7px 8px; text-align: left; }
-    th { background: #e2e8f0; }
-    @media print { body { padding: 0; } }
+    th, td { border: 1px solid #334155; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { background: #e2e8f0; font-weight: 700; }
+    code { font-family: Consolas, monospace; font-weight: 700; }
+    @media print { body { margin: 10mm; } }
   </style>
 </head>
 <body>
-  <h2>LAPORAN DATA GURU</h2>
-  <p class="sub">${schoolName} &bull; ${tp}</p>
+  <h2>DATA AKUN GURU — ${escapeHtml(schoolName)}</h2>
+  <p>${escapeHtml(tp)} &bull; Dicetak: ${new Date().toLocaleString('id-ID')}</p>
   <table>
     <thead>
       <tr>
-        <th style="width:40px; text-align:center;">No</th>
+        <th style="width:40px;">No</th>
         <th>NIP</th>
         <th>Nama Lengkap</th>
         <th>Username</th>
@@ -3575,43 +3554,49 @@
   </table>
   <script>window.onload = function(){ window.print(); };<\/script>
 </body>
-</html>`);
-      printWin.document.close();
+</html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+      } else {
+        const blob = new Blob([printHtml], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Data_Guru_CBT_Pro.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Popup diblokir; file cetak HTML diunduh. Buka lalu tekan Ctrl+P untuk Simpan PDF.', 'warning');
+      }
     }
 
-    /* ================= CRUD 1: DATA GURU ================= */
     function renderTeachersTable() {
-      const q = (document.getElementById('searchTeacherInput').value || '').toLowerCase();
       const subjMap = {};
       STATE.master.subjects.forEach(s => { subjMap[s.SubjectID] = s.SubjectName; });
-
-      const list = STATE.master.teachers.filter(t => {
-        if (String(t.NIP || '').indexOf('PROCTOR:') === 0) return false;
-        return String(t.FullName).toLowerCase().includes(q) ||
-          String(t.NIP).toLowerCase().includes(q) ||
-          String(t.Username).toLowerCase().includes(q);
-      });
-
-      const showPass = Boolean(window._showTeacherPasswords);
-      const thPass = document.getElementById('thTeacherPassword');
-      if (thPass) thPass.classList.toggle('hidden', !showPass);
-      const colSpan = showPass ? 7 : 6;
+      const list = getFilteredTeachersList();
+      const showPw = Boolean(window._showTeachersPassword);
+      const thPw = document.getElementById('thTeacherPassword');
+      if (thPw) thPw.classList.toggle('hidden', !showPw);
+      const pwCache = getTeacherPasswordCache();
 
       const tbody = document.getElementById('teachersTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:20px;">Belum ada data guru.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${showPw ? 7 : 6}" style="text-align:center; padding:20px;">Belum ada data guru.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list.map(t => {
         const sNames = String(t.SubjectIDs || '').split(',').map(id => subjMap[id.trim()] || id).join(', ');
-        const passVal = t.PlainPassword || t.Password || t.plain_password || t.password || '-';
+        const pwVal = t.PlainPassword || t.Password || pwCache[t.TeacherID] || pwCache[t.Username] || '-';
         return `
           <tr>
             <td>${escapeHtml(t.NIP || '-')}</td>
             <td><strong>${escapeHtml(t.FullName)}</strong></td>
             <td><span class="badge badge-blue">${escapeHtml(t.Username)}</span></td>
-            ${showPass ? `<td><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(passVal)}</code></td>` : ''}
+            ${showPw ? `<td><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(pwVal)}</code></td>` : ''}
             <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
             <td>${escapeHtml(t.Phone || '-')}</td>
             <td>
@@ -3623,8 +3608,25 @@
       }).join('');
     }
 
+    function syncTeacherUsernameFromNip() {
+      const nipEl = document.getElementById('mdlTchNip');
+      const userEl = document.getElementById('mdlTchUser');
+      if (!nipEl || !userEl || userEl.dataset.manualEdited === '1') return;
+      userEl.value = nipEl.value.trim();
+    }
+
+    function regenerateTeacherGruPassword() {
+      const passEl = document.getElementById('mdlTchPass');
+      if (!passEl) return;
+      passEl.value = generateGruPassword();
+    }
+
     function openTeacherModal(teacherId = '') {
       const t = STATE.master.teachers.find(x => x.TeacherID === teacherId) || {};
+      const isNew = !teacherId;
+      const pwCache = getTeacherPasswordCache();
+      const existingPw = t.PlainPassword || t.Password || pwCache[t.TeacherID] || pwCache[t.Username] || '';
+      const defaultPass = isNew ? generateGruPassword() : '';
       const tMode = String(t.TeacherMode || 'GURU_MAPEL').toUpperCase() === 'GURU_KELAS' ? 'GURU_KELAS' : 'GURU_MAPEL';
       const selectedSubj = String(t.SubjectIDs || '').split(',').map(s => s.trim());
       const selectedCls = String(t.AssignedClassIDs || '').split(',').map(s => s.trim());
@@ -3648,27 +3650,15 @@
 
       const body = `
         <div class="form-grid">
-          <div class="form-group"><label>NIP (Opsional)</label><input type="text" id="mdlTchNip" class="form-control" value="${escapeHtml(t.NIP || '')}" oninput="syncTeacherUsernameFromNip()"></div>
+          <div class="form-group"><label>NIP (Otomatis jadi Username)</label><input type="text" id="mdlTchNip" class="form-control" value="${escapeHtml(t.NIP || '')}" oninput="${isNew ? 'syncTeacherUsernameFromNip()' : ''}"></div>
           <div class="form-group"><label>Nama Lengkap Guru *</label><input type="text" id="mdlTchName" class="form-control" value="${escapeHtml(t.FullName || '')}" required></div>
+          <div class="form-group"><label>Username Login (Otomatis dari NIP) *</label><input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || t.NIP || '')}" oninput="this.dataset.manualEdited='1'" required></div>
           <div class="form-group">
-            <label>Username Login *</label>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || '')}" required>
-              <button type="button" class="btn btn-outline btn-sm" onclick="applyAutoUsernameFromNip(true)" title="Isi otomatis dari NIP">Auto NIP</button>
+            <label>Password (GRU-XXXXXX — Otomatis / Manual) ${teacherId ? '(Kosongkan jika tidak diubah)' : '*'}</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(defaultPass)}" placeholder="${teacherId ? (existingPw ? 'Tersimpan: ' + existingPw : 'Biarkan kosong jika tetap') : 'GRU-XXXXXX'}">
+              <button type="button" class="btn btn-outline btn-sm" onclick="regenerateTeacherGruPassword()" title="Generate Password GRU-XXXXXX"><i class="fa-solid fa-rotate"></i></button>
             </div>
-            <label style="display:inline-flex; align-items:center; gap:5px; margin-top:5px; font-size:11.5px; font-weight:500; color:var(--text-muted); cursor:pointer;">
-              <input type="checkbox" id="mdlTchUserAutoChk" ${!teacherId ? 'checked' : ''} onchange="syncTeacherUsernameFromNip()"> Otomatis dari NIP (bisa diedit manual)
-            </label>
-          </div>
-          <div class="form-group">
-            <label>Password ${teacherId ? '(Kosongkan jika tidak diubah)' : '*'}</label>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="mdlTchPass" class="form-control" value="${!teacherId ? generateTeacherPasswordGRU() : ''}" placeholder="${teacherId ? 'Biarkan kosong jika tetap' : 'GRU-XXXXXX'}">
-              <button type="button" class="btn btn-outline btn-sm" onclick="regenerateTeacherPasswordGRU()" title="Buat ulang otomatis GRU-XXXXXX"><i class="fa-solid fa-rotate"></i></button>
-            </div>
-            <label style="display:inline-flex; align-items:center; gap:5px; margin-top:5px; font-size:11.5px; font-weight:500; color:var(--text-muted); cursor:pointer;">
-              <input type="checkbox" id="mdlTchPassAutoChk" ${!teacherId ? 'checked' : ''} onchange="onToggleTeacherPassAuto()"> Otomatis GRU-XXXXXX (bisa diedit manual)
-            </label>
           </div>
           <div class="form-group"><label>Nomor HP / WhatsApp</label><input type="text" id="mdlTchPhone" class="form-control" value="${escapeHtml(t.Phone || '')}"></div>
           <div class="form-group">
@@ -3708,12 +3698,21 @@
       const tMode = document.getElementById('mdlTchMode') ? document.getElementById('mdlTchMode').value : 'GURU_MAPEL';
       const checkedSubjs = Array.from(document.querySelectorAll('input[name="tchSubjChk"]:checked')).map(el => el.value);
       const checkedCls = Array.from(document.querySelectorAll('input[name="tchClsChk"]:checked')).map(el => el.value);
+      const nipVal = document.getElementById('mdlTchNip').value.trim();
+      const userVal = document.getElementById('mdlTchUser').value.trim() || nipVal;
+      const passVal = document.getElementById('mdlTchPass').value.trim();
+
+      if (passVal && !/^GRU-\d{6}$/.test(passVal)) {
+        showToast('Format password guru harus GRU-XXXXXX (GRU diikuti 6 digit angka, contoh: GRU-123456).', 'warning');
+        return;
+      }
+
       const payload = {
         TeacherID: teacherId,
-        NIP: document.getElementById('mdlTchNip').value.trim(),
+        NIP: nipVal,
         FullName: document.getElementById('mdlTchName').value.trim(),
-        Username: document.getElementById('mdlTchUser').value.trim(),
-        Password: document.getElementById('mdlTchPass').value.trim(),
+        Username: userVal,
+        Password: passVal,
         Phone: document.getElementById('mdlTchPhone').value.trim(),
         TeacherMode: tMode,
         SubjectIDs: tMode === 'GURU_KELAS' ? '' : checkedSubjs.join(','),
@@ -3721,6 +3720,13 @@
       };
       const res = await callBackend('saveTeacher', [STATE.token, payload], 'Menyimpan data guru...');
       if (res.success) {
+        if (passVal) {
+          const pwCache = getTeacherPasswordCache();
+          if (res.teacherId) pwCache[res.teacherId] = passVal;
+          if (teacherId) pwCache[teacherId] = passVal;
+          pwCache[userVal] = passVal;
+          saveTeacherPasswordCache(pwCache);
+        }
         showToast(res.message, 'success');
         closeUniversalModal();
         refreshTeacherData();
