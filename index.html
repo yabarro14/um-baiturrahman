@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <!-- SheetJS (xlsx) untuk Impor & Ekspor Excel Murni di Client-Side -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script ="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <!-- JSZip untuk Impor/Template Word (.docx) -->
-  <script ="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <!-- MathJax 3 untuk Render Math Equation (LaTeX) dari Word & Editor -->
   <script>
     window.MathJax = {
@@ -24,7 +24,7 @@
       svg: { fontCache: 'global' }
     };
   </script>
-  <script id="MathJax-script" async ="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
   <style>
     :root {
@@ -1070,7 +1070,7 @@
   <div id="loginView" class="login-wrapper">
     <div class="login-split-box">
       <div class="login-left-panel" id="loginLeftPanel">
-        <img id="loginBannerImg" class="login-banner-img hidden" ="" alt="Banner Ujian">
+        <img id="loginBannerImg" class="login-banner-img hidden" src="" alt="Banner Ujian">
         <div id="loginDefaultArt" class="login-left-overlay">
           <svg viewBox="0 0 320 220" style="width:100%; max-width:290px; height:auto; margin-bottom:16px; filter:drop-shadow(0 12px 24px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
             <rect x="28" y="24" width="264" height="156" rx="16" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
@@ -1222,7 +1222,7 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <img id="topbarSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:32px; height:32px; border-radius:6px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
+          <img id="topbarSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" style="width:32px; height:32px; border-radius:6px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
           <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
           <span class="app-version-pill">v6.0</span>
         </div>
@@ -2991,10 +2991,6 @@
             args[1].LOGIN_BANNER_IMAGE = await uploadBase64ToSupabase(args[1].loginBannerBase64, args[1].loginBannerMimeType || 'image/png', 'login_banner_');
             delete args[1].loginBannerBase64; delete args[1].loginBannerMimeType;
           }
-          if (args[1].sidebarLogoBase64) {
-            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
-            delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
-          }
         }
         if (funcName === 'saveQuestionItem' && args[1]) {
           if (args[1].questionImageBase64) {
@@ -3072,14 +3068,17 @@
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
       const cachedSidebarLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || cachedSidebarLogo || logo;
-      const sidebarLogoEl = document.getElementById('sidebarLogo');
-      if (sidebarLogoEl) sidebarLogoEl.src = sidebarLogoSrc;
-      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
+      const sidebarLogoSrc = cachedSidebarLogo || s.SIDEBAR_LOGO || logo;
+      document.getElementById('sidebarLogo').src = sidebarLogoSrc;
+      try {
+        if (s.SIDEBAR_LOGO && !cachedSidebarLogo) {
+          localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO);
+        }
+      } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
-      if (topbarLogoEl) topbarLogoEl.src = sidebarLogoSrc || logo;
+      if (topbarLogoEl) topbarLogoEl.src = logo;
       document.getElementById('topbarSchoolTitle').textContent = name + ' (' + tp + ')';
 
       document.getElementById('studentTopLogo').src = logo;
@@ -3400,6 +3399,16 @@
           STATE.settings.SIDEBAR_LOGO = payload.SIDEBAR_LOGO;
         }
         applySchoolBranding();
+        try {
+          const effectiveLogo = (STATE.settings && STATE.settings.SIDEBAR_LOGO) || payload.SIDEBAR_LOGO || '';
+          if (effectiveLogo) {
+            localStorage.setItem('cbt_sidebar_logo_custom', effectiveLogo);
+            localStorage.setItem('CBT_PRO_SETTINGS_SYNC', JSON.stringify({ SIDEBAR_LOGO: effectiveLogo, ts: Date.now() }));
+            if (window.__cbtLogoChannel) {
+              window.__cbtLogoChannel.postMessage({ type: 'SIDEBAR_LOGO', src: effectiveLogo });
+            }
+          }
+        } catch(err) {}
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
@@ -9358,10 +9367,50 @@
         });
       }
       window.addEventListener('storage', function(e) {
-        if (e.key === 'cbt_sidebar_logo_custom' && e.newValue) {
-          syncSidebarLogo(e.newValue);
+        if (e.key === 'cbt_sidebar_logo_custom') {
+          if (e.newValue) {
+            syncSidebarLogo(e.newValue);
+            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = e.newValue;
+          } else if (window.STATE && STATE.settings) {
+            STATE.settings.SIDEBAR_LOGO = '';
+            if (typeof applySchoolBranding === 'function') applySchoolBranding();
+          }
+        } else if (e.key === 'CBT_PRO_SETTINGS_SYNC' && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && parsed.SIDEBAR_LOGO) {
+              syncSidebarLogo(parsed.SIDEBAR_LOGO);
+              if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = parsed.SIDEBAR_LOGO;
+            }
+          } catch(err) {}
         }
       });
+      // BroadcastChannel untuk sinkronisasi antar tab/halaman di origin yang sama
+      if (typeof BroadcastChannel !== 'undefined') {
+        const logoChannel = new BroadcastChannel('cbt_branding_sync');
+        logoChannel.addEventListener('message', function(ev) {
+          const data = ev && ev.data;
+          if (!data) return;
+          if (data.type === 'SIDEBAR_LOGO' && data.src) {
+            syncSidebarLogo(data.src);
+            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = data.src;
+            try { localStorage.setItem('cbt_sidebar_logo_custom', data.src); } catch(err) {}
+          }
+        });
+        window.__cbtLogoChannel = logoChannel;
+      }
+      // Polling ringan saat tab guru aktif (jaga-jaga jika storage event terlewat)
+      let lastKnownLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(err) { return ''; } })();
+      setInterval(function() {
+        try {
+          const cur = localStorage.getItem('cbt_sidebar_logo_custom') || '';
+          if (cur && cur !== lastKnownLogo) {
+            lastKnownLogo = cur;
+            syncSidebarLogo(cur);
+            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = cur;
+          }
+        } catch(err) {}
+      }, 1500);
     });
   </script>
 </body>
