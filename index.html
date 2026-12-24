@@ -1040,41 +1040,6 @@
       gap: 8px;
     }
 
-  
-    @page { size: A4 portrait; margin: 12mm; }
-    .print-schedule-flat-wrap,
-    .print-schedule-flat-wrap * {
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-    .print-schedule-flat-wrap .card,
-    .print-schedule-flat-wrap .schedule-box,
-    .print-schedule-flat-wrap .jadwal-box,
-    .print-schedule-flat-wrap [class*="box"] {
-      border: none !important;
-      background: transparent !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-    }
-    .print-schedule-flat-wrap table {
-      width: 100% !important;
-      border-collapse: collapse !important;
-      table-layout: fixed !important;
-    }
-    .print-schedule-flat-wrap th,
-    .print-schedule-flat-wrap td {
-      white-space: nowrap !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      font-size: 10.5px !important;
-      padding: 5px 6px !important;
-      border-left: none !important;
-      border-right: none !important;
-    }
-    @media print {
-      @page { size: A4 portrait; margin: 12mm; }
-    }
-
   </style>
 </head>
 <body>
@@ -2633,14 +2598,6 @@
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 250);
       }, 4200);
-    }
-
-    
-    function formatDateDMY(rawDate) {
-      const s = String(rawDate || '').trim();
-      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-      return s;
     }
 
     function escapeHtml(str) {
@@ -8598,6 +8555,15 @@
       return days[dt.getDay()] + ', ' + d + ' ' + months[m - 1] + ' ' + y;
     }
 
+    function formatDateDmy(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        return m[3].padStart(2, '0') + '-' + m[2].padStart(2, '0') + '-' + m[1];
+      }
+      return s;
+    }
     function previewPrintExamSchedule() {
       const savedItems = getSavedPrintScheduleItems();
       const savedMap = {};
@@ -8610,52 +8576,79 @@
       const includeSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const s = STATE.settings || {};
       const cleanCity = (typeof getCleanSchoolCity === 'function' ? getCleanSchoolCity() : String(s.SCHOOL_CITY || '').split('||V51:')[0]).trim();
+      const r1Sel = document.getElementById('printSchedRoom1Proctor');
+      const r2Sel = document.getElementById('printSchedRoom2Proctor');
+      const defaultR1 = r1Sel ? r1Sel.value : '';
+      const defaultR2 = r2Sel ? r2Sel.value : '';
       const signHtml = includeSign ? `
-        <div style="display:flex; justify-content:flex-end; margin-top:32px; font-size:13px; page-break-inside:avoid;">
-          <div style="text-align:center; min-width:220px;">
+        <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:11.5px; page-break-inside:avoid;">
+          <div style="text-align:center; min-width:210px;">
             <div>${escapeHtml(cleanCity)}${cleanCity ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
-            <div>Kepala Sekolah,</div><div style="height:64px;"></div>
+            <div>Kepala Sekolah,</div><div style="height:54px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>
         </div>` : '';
       const htmlOut = `
-        <div style="background:#fff; color:#000; padding:20px;">
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          .sched-print-wrap { background:#fff; color:#000; padding:0; }
+          .sched-print-table { width:100%; border-collapse:collapse; font-size:10.5px; table-layout:fixed; }
+          .sched-print-table th, .sched-print-table td { border:1px solid #000; padding:5px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
+          .sched-print-table th { background:#f1f5f9; text-align:center; font-weight:700; }
+          @media print {
+            #printPreviewContainer { border:none !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+            .sched-print-wrap { padding:0 !important; }
+          }
+        </style>
+        <div class="sched-print-wrap">
           ${typeof renderDocumentLetterheadHtml === 'function' ? renderDocumentLetterheadHtml() : ''}
-          <h3 style="text-align:center; margin:14px 0 4px; text-transform:uppercase;">${escapeHtml(title)}</h3>
-          <div style="text-align:center; font-size:13px; margin-bottom:16px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
-            <thead><tr style="background:#f1f5f9;">
-              <th style="border:1px solid #000; padding:8px; width:40px;">No</th>
-              <th style="border:1px solid #000; padding:8px;">Hari / Tanggal</th>
-              <th style="border:1px solid #000; padding:8px;">Waktu</th>
-              <th style="border:1px solid #000; padding:8px;">Nama Ujian</th>
-              <th style="border:1px solid #000; padding:8px;">Mata Pelajaran</th>
-              <th style="border:1px solid #000; padding:8px;">Durasi</th>
-              <th style="border:1px solid #000; padding:8px;">Ruang 01</th>
-              <th style="border:1px solid #000; padding:8px;">Ruang 02</th>
-            </tr></thead>
+          <div style="text-align:center; font-weight:800; font-size:14px; margin:10px 0 2px; text-transform:uppercase;">${escapeHtml(title)}</div>
+          <div style="text-align:center; font-size:11.5px; margin-bottom:10px;">Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '-')} — Semester ${escapeHtml(s.SEMESTER || '-')}</div>
+          <table class="sched-print-table">
+            <thead>
+              <tr>
+                <th style="width:32px;">No</th>
+                <th style="width:118px;">Hari / Tanggal</th>
+                <th style="width:78px;">Waktu</th>
+                <th style="width:130px;">Nama Ujian</th>
+                <th style="width:105px;">Mapel</th>
+                <th style="width:52px;">Durasi</th>
+                <th style="width:92px;">Pengawas R.01</th>
+                <th style="width:92px;">Pengawas R.02</th>
+              </tr>
+            </thead>
             <tbody>${exams.map((ex, i) => {
               const savedEntry = savedMap[String(ex.ExamID)] || {};
+              const p1 = savedEntry.room1Proctor || defaultR1 || '-';
+              const p2 = savedEntry.room2Proctor || defaultR2 || '-';
+              const tglStr = formatDateDmy(ex.ExamDate);
+              const hariStr = (function(d){
+                if (!d) return '';
+                const dt = new Date(String(d).slice(0,10) + 'T00:00:00');
+                if (isNaN(dt.getTime())) return '';
+                const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+                return days[dt.getDay()];
+              })(ex.ExamDate);
               return `
               <tr>
-                <td style="border:1px solid #000; padding:7px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #000; padding:7px;">${escapeHtml(formatIndoDayDate(ex.ExamDate))}</td>
-                <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)}</td>
-                <td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
-                <td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName || '-')}</td>
-                <td style="border:1px solid #000; padding:7px; text-align:center;">${ex.DurationMinutes || 60} Menit</td>
-                <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(savedEntry.proctorR01 || '-')}</td>
-                <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(savedEntry.proctorR02 || '-')}</td>
+                <td style="text-align:center;">${i + 1}</td>
+                <td title="${escapeHtml((hariStr ? hariStr + ', ' : '') + tglStr)}">${escapeHtml((hariStr ? hariStr + ', ' : '') + tglStr)}</td>
+                <td style="text-align:center;">${escapeHtml((ex.StartTime || '') + '-' + (ex.EndTime || ''))}</td>
+                <td title="${escapeHtml(ex.ExamTitle || '')}">${escapeHtml(ex.ExamTitle || '-')}</td>
+                <td title="${escapeHtml(ex.SubjectName || '')}">${escapeHtml(ex.SubjectName || '-')}</td>
+                <td style="text-align:center;">${escapeHtml(String(ex.DurationMinutes || '-'))}m</td>
+                <td title="${escapeHtml(p1)}">${escapeHtml(p1)}</td>
+                <td title="${escapeHtml(p2)}">${escapeHtml(p2)}</td>
               </tr>`;
             }).join('')}</tbody>
-          </table>${signHtml}
+          </table>
+          ${signHtml}
         </div>`;
-      showPrintPreviewArea(htmlOut);
+      const prevBox = document.getElementById('printPreviewContainer');
+      const prevArea = document.getElementById('printPreviewArea');
+      if (prevBox && prevArea) { prevArea.innerHTML = htmlOut; prevBox.classList.remove('hidden'); }
     }
-
-    window._seatPlanOrder = [];
-    window._seatDragFrom = null;
 
     function initSeatPlanForSelectedRoom() {
       const rid = document.getElementById('printSeatRoomSelect') ? document.getElementById('printSeatRoomSelect').value : '';
@@ -8958,7 +8951,7 @@
         <div style="background:#fff; color:#000; padding:24px; line-height:1.7; font-size:13px;">
           ${typeof renderDocumentLetterheadHtml === 'function' ? renderDocumentLetterheadHtml() : ''}
           <h3 style="text-align:center; margin:16px 0 12px; text-decoration:underline;">BERITA ACARA PELAKSANAAN UJIAN</h3>
-          <p>Pada hari ini tanggal <strong>${escapeHtml(ex.ExamDate || '................')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> Ruang <strong>${escapeHtml(rmName || '-')}</strong>, telah dilaksanakan ujian berbasis komputer:</p>
+          <p>Pada hari ini tanggal <strong>${escapeHtml(formatDateDmy(ex.ExamDate) || '................')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> Ruang <strong>${escapeHtml(rmName || '-')}</strong>, telah dilaksanakan ujian berbasis komputer:</p>
           <table style="width:100%; margin:12px 0;">
             <tr><td style="width:180px;">Nama Ujian</td><td>: <strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td></tr>
             <tr><td>Mata Pelajaran</td><td>: ${escapeHtml(ex.SubjectName || '-')}</td></tr>
@@ -9597,44 +9590,5 @@
       });
     });
   </script>
-<script>
-    function normalizeSchedulePrintLayout() {
-      const area = document.getElementById('printPreviewArea');
-      if (!area) return;
-      const txt = area.innerText || '';
-      if (/jadwal/i.test(txt)) {
-        area.classList.add('print-schedule-flat-wrap');
-        area.querySelectorAll('table tr').forEach(tr => {
-          const cells = Array.from(tr.children);
-          if (cells.length >= 2) {
-            cells.forEach(c => {
-              c.style.whiteSpace = 'nowrap';
-              c.style.borderLeft = 'none';
-              c.style.borderRight = 'none';
-              c.style.borderRadius = '0';
-              c.style.boxShadow = 'none';
-            });
-          }
-        });
-        area.querySelectorAll('div, section').forEach(el => {
-          const st = el.getAttribute('style') || '';
-          if (/border\s*:/i.test(st) && el !== area) {
-            el.style.border = 'none';
-            el.style.borderRadius = '0';
-            el.style.boxShadow = 'none';
-          }
-        });
-      }
-      area.innerHTML = area.innerHTML.replace(
-        /(Pada hari ini tanggal\s+)(\d{4})-(\d{2})-(\d{2})/g,
-        '$1$4-$3-$2'
-      );
-    }
-    const _origPrint = window.print.bind(window);
-    window.print = function() {
-      normalizeSchedulePrintLayout();
-      return _origPrint();
-    };
-</script>
 </body>
 </html>
