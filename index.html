@@ -2991,6 +2991,10 @@
             args[1].LOGIN_BANNER_IMAGE = await uploadBase64ToSupabase(args[1].loginBannerBase64, args[1].loginBannerMimeType || 'image/png', 'login_banner_');
             delete args[1].loginBannerBase64; delete args[1].loginBannerMimeType;
           }
+          if (args[1].sidebarLogoBase64) {
+            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
+            delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
+          }
         }
         if (funcName === 'saveQuestionItem' && args[1]) {
           if (args[1].questionImageBase64) {
@@ -3067,8 +3071,10 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
-      document.getElementById('sidebarLogo').src = sidebarLogoSrc;
+      const cachedSidebarLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || cachedSidebarLogo || logo;
+      const sidebarLogoEl = document.getElementById('sidebarLogo');
+      if (sidebarLogoEl) sidebarLogoEl.src = sidebarLogoSrc;
       try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
