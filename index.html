@@ -807,6 +807,7 @@
 
     .print-only-signature { display: none; }
 
+    @page { size: A4 portrait; }
     @media print {
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
@@ -8739,7 +8740,9 @@
             <tr><td>Waktu Pelaksanaan</td><td>: ${escapeHtml(ex.StartTime || '-')} s.d. ${escapeHtml(ex.EndTime || '-')}</td></tr>
             <tr><td>Jumlah Peserta Hadir</td><td>: ......... orang (Tidak Hadir: ......... orang)</td></tr>
           </table>
+          <p style="margin-bottom:10px;">Telah dilaksanakannya Ujian Madrasah dengan kode Mata Pelajaran  ………………………………*)</p>
           <p>Catatan selama pelaksanaan ujian: ................................................................................................</p>
+          <p style="margin-top:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk di pergunakan sebagai mana mestinya</p>
           <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:40px; text-align:center; page-break-inside:avoid;">
             ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Sekolah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
             <div style="min-width:200px;">Pengawas Ruang,<div style="height:64px;"></div>( ...................................... )<br>NIP. ..................................</div>
