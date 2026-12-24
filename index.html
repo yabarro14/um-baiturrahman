@@ -188,7 +188,9 @@
     }
     .sidebar-brand img {
       width: 100%;
-      max-height: 78px;
+      max-width: 100%;
+      max-height: 132px;
+      min-height: 68px;
       height: auto;
       border-radius: 0;
       background: transparent;
@@ -1137,8 +1139,8 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand" style="justify-content:center; padding:14px 16px;">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar">
+      <div class="sidebar-brand" style="justify-content:center; padding:10px 8px;">
+        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:132px; height:auto; object-fit:contain; display:block;">
         <div class="sidebar-brand-text" style="display:none;">
           <h2 id="sidebarSchoolName">CBT PRO</h2>
           <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
@@ -3067,6 +3069,7 @@
 
       const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
       document.getElementById('sidebarLogo').src = sidebarLogoSrc;
+      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3387,6 +3390,9 @@
       const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
       if (res.success) {
         STATE.settings = res.settings;
+        if (payload.SIDEBAR_LOGO && (!STATE.settings || !STATE.settings.SIDEBAR_LOGO)) {
+          STATE.settings.SIDEBAR_LOGO = payload.SIDEBAR_LOGO;
+        }
         applySchoolBranding();
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
@@ -9316,6 +9322,11 @@
   </div>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
+      const syncSidebarLogo = function(src) {
+        if (!src) return;
+        const sbImg = document.getElementById('sidebarLogo');
+        if (sbImg) sbImg.src = src;
+      };
       const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
       if (sbLogoInput) {
         sbLogoInput.addEventListener('change', function() {
@@ -9324,13 +9335,27 @@
           const reader = new FileReader();
           reader.onload = function(e) {
             const dataUrl = e.target.result;
-            const sbImg = document.getElementById('sidebarLogo');
-            if (sbImg) sbImg.src = dataUrl;
+            syncSidebarLogo(dataUrl);
             try { localStorage.setItem('cbt_sidebar_logo_custom', dataUrl); } catch(err) {}
           };
           reader.readAsDataURL(file);
         });
       }
+      const sbLogoUrl = document.getElementById('setSidebarLogoUrl');
+      if (sbLogoUrl) {
+        sbLogoUrl.addEventListener('input', function() {
+          const val = this.value.trim();
+          if (val) {
+            syncSidebarLogo(val);
+            try { localStorage.setItem('cbt_sidebar_logo_custom', val); } catch(err) {}
+          }
+        });
+      }
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'cbt_sidebar_logo_custom' && e.newValue) {
+          syncSidebarLogo(e.newValue);
+        }
+      });
     });
   </script>
 </body>
