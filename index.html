@@ -3026,8 +3026,6 @@
             args[1].SCHOOL_LOGO = await uploadBase64ToSupabase(args[1].logoBase64, args[1].logoMimeType || 'image/png', 'school_logo_');
             delete args[1].logoBase64; delete args[1].logoMimeType;
           }
-          // Logo sidebar harus diunggah ke Storage dan disimpan sebagai URL publik,
-          // bukan menyimpan data URL Base64 ke pengaturan sekolah.
           if (args[1].sidebarLogoBase64) {
             args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
             delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
@@ -3116,7 +3114,7 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || logo;
       document.getElementById('sidebarLogo').src = sidebarLogoSrc;
       try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
@@ -3203,6 +3201,26 @@
       document.getElementById('loginPassword').value = '';
     }
 
+    async function syncTeacherSidebarLogoFromServer() {
+      if (!STATE.session || STATE.session.Role !== 'GURU') return;
+      const logoEl = document.getElementById('sidebarLogo');
+      if (!logoEl) return;
+      try {
+        const settings = await callBackend('getPublicSettings', [], null);
+        if (!settings || typeof settings !== 'object') return;
+        const latestLogo = String(settings.SIDEBAR_LOGO || settings.SCHOOL_LOGO || '').trim();
+        if (latestLogo && logoEl.getAttribute('src') !== latestLogo) {
+          logoEl.src = latestLogo;
+        }
+        if (settings.SIDEBAR_LOGO) {
+          STATE.settings = Object.assign({}, STATE.settings || {}, { SIDEBAR_LOGO: settings.SIDEBAR_LOGO });
+          try { localStorage.setItem('cbt_sidebar_logo_custom', settings.SIDEBAR_LOGO); } catch (e) {}
+        }
+      } catch (e) {
+        // Gangguan jaringan sementara tidak boleh mengganggu dashboard guru.
+      }
+    }
+
     function routeByRole() {
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
@@ -3238,6 +3256,7 @@
         });
         switchTeacherTab(isProctor ? 'tabMonitoring' : 'tabDashboard');
         refreshTeacherData();
+        syncTeacherSidebarLogoFromServer();
       } else {
         document.getElementById('teacherAppView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
@@ -3414,7 +3433,8 @@
         const sbDataUrl = 'data:' + sbData.mimeType + ';base64,' + sbData.base64;
         payload.sidebarLogoBase64 = sbData.base64;
         payload.sidebarLogoMimeType = sbData.mimeType;
-        // Tampilkan pratinjau lokal; URL permanen akan dibuat oleh callBackend.
+        payload.SIDEBAR_LOGO = sbDataUrl;
+        try { localStorage.setItem('cbt_sidebar_logo_custom', sbDataUrl); } catch(e) {}
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = sbDataUrl;
       } else if (payload.SIDEBAR_LOGO) {
@@ -3445,7 +3465,6 @@
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
-        if (sbLogoInput) sbLogoInput.value = '';
         showToast(res.message, 'success');
       } else {
         showToast(res.message, 'error');
@@ -9883,6 +9902,12 @@
           syncSidebarLogo(e.newValue);
         }
       });
+      window.setInterval(function() {
+        const teacherView = document.getElementById('teacherAppView');
+        if (teacherView && !teacherView.classList.contains('hidden')) {
+          syncTeacherSidebarLogoFromServer();
+        }
+      }, 30000);
     });
   </script>
 </body>
