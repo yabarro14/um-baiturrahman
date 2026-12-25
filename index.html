@@ -9841,27 +9841,50 @@
       <i class="fa-solid fa-fill-drip"></i>
     </button>
   </div>
-  <script>
+ <script>
     (function() {
       const SIDEBAR_LOGO_KEY = 'cbt_sidebar_logo_custom';
+      const LOGO_SELECTOR = '#sidebarLogo, .sidebar-brand img, [data-sidebar-logo]';
 
       function getSharedSidebarLogo() {
         try {
-          if (window.STATE && STATE.settings && STATE.settings.SIDEBAR_LOGO) {
-            return STATE.settings.SIDEBAR_LOGO;
-          }
-          return localStorage.getItem(SIDEBAR_LOGO_KEY) || '';
+          const fromStorage = localStorage.getItem(SIDEBAR_LOGO_KEY) || '';
+          const fromState = (window.STATE && STATE.settings && STATE.settings.SIDEBAR_LOGO) || '';
+          return fromStorage || fromState || '';
         } catch (e) {
           return '';
         }
       }
 
+      function saveSharedSidebarLogo(value) {
+        try {
+          if (value) {
+            localStorage.setItem(SIDEBAR_LOGO_KEY, value);
+          } else {
+            localStorage.removeItem(SIDEBAR_LOGO_KEY);
+          }
+        } catch (err) {
+          console.warn('Gagal menyimpan logo ke localStorage:', err);
+        }
+        if (window.STATE && STATE.settings) {
+          STATE.settings.SIDEBAR_LOGO = value || '';
+        }
+      }
+
       window.applySidebarLogo = function(src) {
-        const finalSrc = src || getSharedSidebarLogo();
+        const finalSrc = (typeof src === 'string' ? src : '') || getSharedSidebarLogo();
         if (!finalSrc) return;
-        const targets = document.querySelectorAll('#sidebarLogo, .sidebar-brand img');
+
+        // Sinkronkan STATE agar tidak tertinggal dari localStorage
+        if (window.STATE && STATE.settings && !STATE.settings.SIDEBAR_LOGO) {
+          STATE.settings.SIDEBAR_LOGO = finalSrc;
+        }
+
+        const targets = document.querySelectorAll(LOGO_SELECTOR);
         targets.forEach(function(img) {
-          img.src = finalSrc;
+          if (img.getAttribute('src') !== finalSrc) {
+            img.src = finalSrc;
+          }
           img.style.width = '100%';
           img.style.maxWidth = '100%';
           img.style.maxHeight = '132px';
@@ -9873,19 +9896,17 @@
         });
       };
 
-      document.addEventListener('DOMContentLoaded', function() {
-        window.applySidebarLogo();
-
+      function bindInputs() {
         const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
-        if (sbLogoInput) {
+        if (sbLogoInput && !sbLogoInput.dataset.logoBound) {
+          sbLogoInput.dataset.logoBound = '1';
           sbLogoInput.addEventListener('change', function() {
             const file = this.files && this.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
               const dataUrl = e.target.result;
-              try { localStorage.setItem(SIDEBAR_LOGO_KEY, dataUrl); } catch (err) {}
-              if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = dataUrl;
+              saveSharedSidebarLogo(dataUrl);
               window.applySidebarLogo(dataUrl);
             };
             reader.readAsDataURL(file);
@@ -9893,21 +9914,50 @@
         }
 
         const sbLogoUrl = document.getElementById('setSidebarLogoUrl');
-        if (sbLogoUrl) {
+        if (sbLogoUrl && !sbLogoUrl.dataset.logoBound) {
+          sbLogoUrl.dataset.logoBound = '1';
           sbLogoUrl.addEventListener('input', function() {
             const val = this.value.trim();
             if (!val) return;
-            try { localStorage.setItem(SIDEBAR_LOGO_KEY, val); } catch (err) {}
-            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = val;
+            saveSharedSidebarLogo(val);
             window.applySidebarLogo(val);
           });
         }
+      }
 
-        window.addEventListener('storage', function(e) {
-          if (e.key === SIDEBAR_LOGO_KEY && e.newValue) {
-            window.applySidebarLogo(e.newValue);
-          }
+      document.addEventListener('DOMContentLoaded', function() {
+        bindInputs();
+        window.applySidebarLogo();
+
+        // Tangkap sidebar guru yang baru di-render setelah DOMContentLoaded
+        const observer = new MutationObserver(function() {
+          const current = getSharedSidebarLogo();
+          if (!current) return;
+          const imgs = document.querySelectorAll(LOGO_SELECTOR);
+          imgs.forEach(function(img) {
+            if (img.getAttribute('src') !== current) {
+              window.applySidebarLogo(current);
+            }
+          });
         });
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+
+      window.addEventListener('storage', function(e) {
+        if (e.key === SIDEBAR_LOGO_KEY) {
+          const nextVal = e.newValue || '';
+          if (window.STATE && STATE.settings) {
+            STATE.settings.SIDEBAR_LOGO = nextVal;
+          }
+          if (nextVal) {
+            window.applySidebarLogo(nextVal);
+          }
+        }
+      });
+
+      // Opsional: panggil event ini dari kode app saat switch role / render ulang sidebar
+      window.addEventListener('cbt:role-changed', function() {
+        window.applySidebarLogo();
       });
     })();
   </script>
