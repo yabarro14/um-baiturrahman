@@ -180,22 +180,18 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      box-sizing: border-box;
-      flex: 0 0 198px;
-      height: 198px;
-      padding: 8px;
+      padding: 20px 18px;
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .sidebar-brand img {
       width: 100%;
       max-width: 100%;
-      max-height: 180px;
+      max-height: 132px;
       min-height: 68px;
-      height: 180px;
+      height: auto;
       border-radius: 0;
       background: transparent;
       padding: 0;
@@ -1144,8 +1140,8 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:180px; height:180px; object-fit:contain; display:block;">
+      <div class="sidebar-brand" style="justify-content:center; padding:10px 8px;">
+        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:132px; height:auto; object-fit:contain; display:block;">
         <div class="sidebar-brand-text" style="display:none;">
           <h2 id="sidebarSchoolName">CBT PRO</h2>
           <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
@@ -3104,6 +3100,37 @@
       } catch (e) {}
     });
 
+    // Sinkronkan identitas/sidebar dari pengaturan backend secara berkala.
+    // Struktur, menu, CSS, dan dimensi sidebar tetap satu komponen bersama
+    // untuk Admin/Guru; fungsi ini tidak mengubah ukuran/layout sidebar.
+    let _sharedSidebarSyncBusy = false;
+    async function syncSharedSidebarSettings() {
+      if (_sharedSidebarSyncBusy || !STATE.token || !STATE.session || STATE.session.Role !== 'GURU') return;
+      const appView = document.getElementById('teacherAppView');
+      if (!appView || appView.classList.contains('hidden')) return;
+      _sharedSidebarSyncBusy = true;
+      try {
+        const latest = await callBackend('getPublicSettings', [], null);
+        if (latest && typeof latest === 'object') {
+          STATE.settings = { ...(STATE.settings || {}), ...latest };
+          const name = STATE.settings.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
+          const logo = STATE.settings.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+          const tp = 'TP ' + (STATE.settings.ACADEMIC_YEAR || '2026/2027') + ' - ' + (STATE.settings.SEMESTER || 'Ganjil');
+          const sidebarLogoEl = document.getElementById('sidebarLogo');
+          if (sidebarLogoEl) sidebarLogoEl.src = STATE.settings.SIDEBAR_LOGO || logo;
+          const sidebarNameEl = document.getElementById('sidebarSchoolName');
+          if (sidebarNameEl) sidebarNameEl.textContent = name;
+          const sidebarYearEl = document.getElementById('sidebarAcademicYear');
+          if (sidebarYearEl) sidebarYearEl.textContent = tp;
+        }
+      } catch (err) {
+        console.warn('Sinkronisasi sidebar bersama gagal:', err);
+      } finally {
+        _sharedSidebarSyncBusy = false;
+      }
+    }
+    setInterval(syncSharedSidebarSettings, 20000);
+
     function applySchoolBranding() {
       const s = STATE.settings || {};
       const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
@@ -3114,9 +3141,11 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
-      document.getElementById('sidebarLogo').src = sidebarLogoSrc;
-      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
+      // Sidebar Admin dan Guru memakai satu sumber konfigurasi bersama dari backend.
+      // Hindari fallback localStorage agar logo berbeda antar perangkat/akun.
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || logo;
+      const sidebarLogoEl = document.getElementById('sidebarLogo');
+      if (sidebarLogoEl && sidebarLogoEl.src !== sidebarLogoSrc) sidebarLogoEl.src = sidebarLogoSrc;
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3210,16 +3239,6 @@
         const proctorInfo = getCurrentProctorInfo();
         const isProctor = Boolean(proctorInfo);
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
-
-        // Logo sidebar mengikuti peran: SIAP-US untuk admin, logo madrasah untuk guru/pengawas.
-        const schoolLogo = (STATE.settings && STATE.settings.SCHOOL_LOGO) || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
-        const adminSidebarLogo = (STATE.settings && STATE.settings.SIDEBAR_LOGO) || (function () {
-          try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch (e) { return ''; }
-        })();
-        const roleSidebarLogo = isAdmin && adminSidebarLogo ? adminSidebarLogo : schoolLogo;
-        const roleSidebarLogoEl = document.getElementById('sidebarLogo');
-        if (roleSidebarLogoEl) roleSidebarLogoEl.src = roleSidebarLogo;
-
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
         const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
