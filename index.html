@@ -3026,6 +3026,18 @@
             args[1].SCHOOL_LOGO = await uploadBase64ToSupabase(args[1].logoBase64, args[1].logoMimeType || 'image/png', 'school_logo_');
             delete args[1].logoBase64; delete args[1].logoMimeType;
           }
+          // Logo sidebar wajib diunggah ke Supabase Storage terlebih dahulu.
+          // Simpan URL publiknya ke SIDEBAR_LOGO agar tetap tersedia setelah refresh
+          // dan dapat dibaca oleh akun Guru dari pengaturan pusat yang sama.
+          if (args[1].sidebarLogoBase64) {
+            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(
+              args[1].sidebarLogoBase64,
+              args[1].sidebarLogoMimeType || 'image/png',
+              'sidebar_logo_'
+            );
+            delete args[1].sidebarLogoBase64;
+            delete args[1].sidebarLogoMimeType;
+          }
           if (args[1].letterheadBase64) {
             args[1].SCHOOL_LETTERHEAD_IMAGE = await uploadBase64ToSupabase(args[1].letterheadBase64, args[1].letterheadMimeType || 'image/png', 'school_kop_');
             delete args[1].letterheadBase64; delete args[1].letterheadMimeType;
@@ -3437,11 +3449,9 @@
         payload.sidebarLogoBase64 = sbData.base64;
         payload.sidebarLogoMimeType = sbData.mimeType;
         payload.SIDEBAR_LOGO = sbDataUrl;
-        try { localStorage.setItem('cbt_sidebar_logo_custom', sbDataUrl); } catch(e) {}
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = sbDataUrl;
       } else if (payload.SIDEBAR_LOGO) {
-        try { localStorage.setItem('cbt_sidebar_logo_custom', payload.SIDEBAR_LOGO); } catch(e) {}
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = payload.SIDEBAR_LOGO;
       }
@@ -9885,7 +9895,6 @@
           reader.onload = function(e) {
             const dataUrl = e.target.result;
             syncSidebarLogo(dataUrl);
-            try { localStorage.setItem('cbt_sidebar_logo_custom', dataUrl); } catch(err) {}
           };
           reader.readAsDataURL(file);
         });
@@ -9896,7 +9905,6 @@
           const val = this.value.trim();
           if (val) {
             syncSidebarLogo(val);
-            try { localStorage.setItem('cbt_sidebar_logo_custom', val); } catch(err) {}
           }
         });
       }
