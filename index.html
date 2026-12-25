@@ -1674,6 +1674,9 @@
               <button class="btn btn-outline" onclick="switchTeacherTab('tabWordImport')">
                 <i class="fa-solid fa-file-word"></i> Impor dari Word
               </button>
+              <button class="btn btn-danger" onclick="confirmDeleteAllQuestions()" title="Hapus seluruh soal yang sedang tampil pada daftar">
+                <i class="fa-solid fa-trash-can"></i> Hapus Semua Soal
+              </button>
               <button class="btn btn-primary" onclick="openQuestionModal()">
                 <i class="fa-solid fa-plus"></i> Tambah Soal Baru
               </button>
@@ -4768,6 +4771,36 @@
       } else {
         showToast(res.message, 'error');
       }
+    }
+
+    async function confirmDeleteAllQuestions() {
+      // Menghapus seluruh soal yang sedang tampil sesuai filter daftar soal.
+      const questionIds = (STATE.questionsList || []).map(q => q.QuestionID).filter(Boolean);
+      if (!questionIds.length) {
+        showToast('Tidak ada soal pada daftar yang dapat dihapus.', 'warning');
+        return;
+      }
+      const filterBank = document.getElementById('filterQBank');
+      const bankLabel = filterBank && filterBank.value
+        ? (filterBank.options[filterBank.selectedIndex]?.text || 'Bank soal terpilih')
+        : 'semua bank soal';
+      const message = 'PERINGATAN: Anda akan menghapus ' + questionIds.length + ' soal yang sedang tampil (' + bankLabel + ').\n\n' +
+        'Penghapusan ini permanen dan tidak dapat dibatalkan. Lanjutkan?';
+      if (!confirm(message)) return;
+
+      let deleted = 0;
+      for (const questionId of questionIds) {
+        const res = await callBackend('deleteQuestionItem', [STATE.token, questionId], null);
+        if (!res || !res.success) {
+          showToast('Penghapusan dihentikan. Berhasil dihapus ' + deleted + ' dari ' + questionIds.length + ' soal. ' + (res && res.message ? res.message : ''), 'error');
+          await loadFilteredQuestions();
+          return;
+        }
+        deleted++;
+      }
+      showToast('Berhasil menghapus ' + deleted + ' soal.', 'success');
+      await refreshTeacherData();
+      await loadFilteredQuestions();
     }
 
     async function confirmDeleteQuestion(questionId) {
@@ -9915,8 +9948,8 @@
       <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Oranye Amber"></span>
       <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal'); document.getElementById('v60ThemeBar').classList.remove('open');" title="Tema Teal"></span>
     </div>
-    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Tema & Warna">
-      <i class="fa-solid fa-fill-drip"></i>
+    <button type="button" class="v60-theme-toggle-btn" onclick="document.getElementById('v60ThemeBar').classList.toggle('open')" title="Palet Tema & Warna">
+      <i class="fa-solid fa-palette"></i>
     </button>
   </div>
   <script>
