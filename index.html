@@ -1141,7 +1141,7 @@
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand" style="justify-content:center; padding:10px 8px;">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:132px; height:auto; object-fit:contain; display:block;">
+        <img id="sidebarLogo" src="" alt="Logo Sidebar Sekolah" style="width:100%; max-width:100%; max-height:132px; height:auto; object-fit:contain; display:none;">
         <div class="sidebar-brand-text" style="display:none;">
           <h2 id="sidebarSchoolName">CBT PRO</h2>
           <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
@@ -3123,10 +3123,10 @@
         try {
           const latest = await callBackend('getPublicSettings', [], null);
           if (!latest) return;
-          const previousLogo = (STATE.settings || {}).SIDEBAR_LOGO || '';
+          const previousLogo = String((STATE.settings || {}).SIDEBAR_LOGO || '').trim();
           STATE.settings = { ...(STATE.settings || {}), ...latest };
-          const latestLogo = STATE.settings.SIDEBAR_LOGO || '';
-          if (latestLogo && latestLogo !== previousLogo) applySchoolBranding();
+          const latestLogo = String(STATE.settings.SIDEBAR_LOGO || '').trim();
+          if (latestLogo !== previousLogo) applySchoolBranding();
         } catch (err) {
           // Gangguan jaringan sementara tidak mengganggu fungsi halaman Guru.
         }
@@ -3146,12 +3146,17 @@
       // Logo sidebar selalu mengikuti konfigurasi pusat yang disimpan Admin di backend.
       // Jangan memakai localStorage sebagai sumber utama karena data itu hanya berlaku
       // pada browser/perangkat masing-masing pengguna.
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || logo;
+      const sidebarLogoSrc = String(s.SIDEBAR_LOGO || '').trim();
       const sidebarLogoEl = document.getElementById('sidebarLogo');
-      if (sidebarLogoEl && sidebarLogoEl.src !== sidebarLogoSrc) sidebarLogoEl.src = sidebarLogoSrc;
-      try {
-        if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO);
-      } catch(e) {}
+      if (sidebarLogoEl) {
+        if (sidebarLogoSrc) {
+          if (sidebarLogoEl.getAttribute('src') !== sidebarLogoSrc) sidebarLogoEl.src = sidebarLogoSrc;
+          sidebarLogoEl.style.display = 'block';
+        } else {
+          sidebarLogoEl.removeAttribute('src');
+          sidebarLogoEl.style.display = 'none';
+        }
+      }
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3476,6 +3481,7 @@
         }
         applySchoolBranding();
         if (fileInput) fileInput.value = '';
+        if (sbLogoInput) sbLogoInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
         showToast(res.message, 'success');
@@ -9908,11 +9914,6 @@
           }
         });
       }
-      window.addEventListener('storage', function(e) {
-        if (e.key === 'cbt_sidebar_logo_custom' && e.newValue) {
-          syncSidebarLogo(e.newValue);
-        }
-      });
     });
   </script>
 </body>
