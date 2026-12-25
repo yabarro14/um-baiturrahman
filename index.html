@@ -9842,42 +9842,74 @@
     </button>
   </div>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const syncSidebarLogo = function(src) {
-        if (!src) return;
-        const sbImg = document.getElementById('sidebarLogo');
-        if (sbImg) sbImg.src = src;
-      };
-      const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
-      if (sbLogoInput) {
-        sbLogoInput.addEventListener('change', function() {
-          const file = this.files && this.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            const dataUrl = e.target.result;
-            syncSidebarLogo(dataUrl);
-            try { localStorage.setItem('cbt_sidebar_logo_custom', dataUrl); } catch(err) {}
-          };
-          reader.readAsDataURL(file);
-        });
+    (function() {
+      const SIDEBAR_LOGO_KEY = 'cbt_sidebar_logo_custom';
+
+      function getSharedSidebarLogo() {
+        try {
+          if (window.STATE && STATE.settings && STATE.settings.SIDEBAR_LOGO) {
+            return STATE.settings.SIDEBAR_LOGO;
+          }
+          return localStorage.getItem(SIDEBAR_LOGO_KEY) || '';
+        } catch (e) {
+          return '';
+        }
       }
-      const sbLogoUrl = document.getElementById('setSidebarLogoUrl');
-      if (sbLogoUrl) {
-        sbLogoUrl.addEventListener('input', function() {
-          const val = this.value.trim();
-          if (val) {
-            syncSidebarLogo(val);
-            try { localStorage.setItem('cbt_sidebar_logo_custom', val); } catch(err) {}
+
+      window.applySidebarLogo = function(src) {
+        const finalSrc = src || getSharedSidebarLogo();
+        if (!finalSrc) return;
+        const targets = document.querySelectorAll('#sidebarLogo, .sidebar-brand img');
+        targets.forEach(function(img) {
+          img.src = finalSrc;
+          img.style.width = '100%';
+          img.style.maxWidth = '100%';
+          img.style.maxHeight = '132px';
+          img.style.height = 'auto';
+          img.style.objectFit = 'contain';
+          img.style.background = 'transparent';
+          img.style.padding = '0';
+          img.style.display = 'block';
+        });
+      };
+
+      document.addEventListener('DOMContentLoaded', function() {
+        window.applySidebarLogo();
+
+        const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
+        if (sbLogoInput) {
+          sbLogoInput.addEventListener('change', function() {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+              const dataUrl = e.target.result;
+              try { localStorage.setItem(SIDEBAR_LOGO_KEY, dataUrl); } catch (err) {}
+              if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = dataUrl;
+              window.applySidebarLogo(dataUrl);
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const sbLogoUrl = document.getElementById('setSidebarLogoUrl');
+        if (sbLogoUrl) {
+          sbLogoUrl.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (!val) return;
+            try { localStorage.setItem(SIDEBAR_LOGO_KEY, val); } catch (err) {}
+            if (window.STATE && STATE.settings) STATE.settings.SIDEBAR_LOGO = val;
+            window.applySidebarLogo(val);
+          });
+        }
+
+        window.addEventListener('storage', function(e) {
+          if (e.key === SIDEBAR_LOGO_KEY && e.newValue) {
+            window.applySidebarLogo(e.newValue);
           }
         });
-      }
-      window.addEventListener('storage', function(e) {
-        if (e.key === 'cbt_sidebar_logo_custom' && e.newValue) {
-          syncSidebarLogo(e.newValue);
-        }
       });
-    });
+    })();
   </script>
 </body>
 </html>
