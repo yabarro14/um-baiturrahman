@@ -3034,6 +3034,10 @@
             args[1].LOGIN_BANNER_IMAGE = await uploadBase64ToSupabase(args[1].loginBannerBase64, args[1].loginBannerMimeType || 'image/png', 'login_banner_');
             delete args[1].loginBannerBase64; delete args[1].loginBannerMimeType;
           }
+          if (args[1].sidebarLogoBase64) {
+            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
+            delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
+          }
         }
         if (funcName === 'saveQuestionItem' && args[1]) {
           if (args[1].questionImageBase64) {
@@ -3110,9 +3114,13 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
+      const cachedSidebarLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || cachedSidebarLogo || logo;
       document.getElementById('sidebarLogo').src = sidebarLogoSrc;
-      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
+      try {
+        const toCache = s.SIDEBAR_LOGO || cachedSidebarLogo;
+        if (toCache) localStorage.setItem('cbt_sidebar_logo_custom', toCache);
+      } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3432,11 +3440,15 @@
 
       const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
       if (res.success) {
-        STATE.settings = res.settings;
-        if (payload.SIDEBAR_LOGO && (!STATE.settings || !STATE.settings.SIDEBAR_LOGO)) {
-          STATE.settings.SIDEBAR_LOGO = payload.SIDEBAR_LOGO;
+        const prevSidebarLogo = payload.SIDEBAR_LOGO || (STATE.settings && STATE.settings.SIDEBAR_LOGO) || '';
+        STATE.settings = res.settings || {};
+        if (!STATE.settings.SIDEBAR_LOGO && prevSidebarLogo) {
+          STATE.settings.SIDEBAR_LOGO = prevSidebarLogo;
         }
         applySchoolBranding();
+        if (window.applySidebarLogo && STATE.settings.SIDEBAR_LOGO) {
+          window.applySidebarLogo(STATE.settings.SIDEBAR_LOGO);
+        }
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
@@ -9841,10 +9853,10 @@
       <i class="fa-solid fa-fill-drip"></i>
     </button>
   </div>
- <script>
+  <script>
     (function() {
       const SIDEBAR_LOGO_KEY = 'cbt_sidebar_logo_custom';
-      const LOGO_SELECTOR = '#sidebarLogo, .sidebar-brand img, [data-sidebar-logo], #sidebarLogoGuru, .sidebar-guru img';';
+      const LOGO_SELECTOR = '#sidebarLogo, #teacherSidebar #sidebarLogo, .sidebar-brand img, [data-sidebar-logo]';
 
       function getSharedSidebarLogo() {
         try {
@@ -9871,29 +9883,32 @@
         }
       }
 
+      let isApplyingLogo = false;
       window.applySidebarLogo = function(src) {
         const finalSrc = (typeof src === 'string' ? src : '') || getSharedSidebarLogo();
-        if (!finalSrc) return;
-
-        // Sinkronkan STATE agar tidak tertinggal dari localStorage
-        if (window.STATE && STATE.settings && !STATE.settings.SIDEBAR_LOGO) {
-          STATE.settings.SIDEBAR_LOGO = finalSrc;
-        }
-
-        const targets = document.querySelectorAll(LOGO_SELECTOR);
-        targets.forEach(function(img) {
-          if (img.getAttribute('src') !== finalSrc) {
-            img.src = finalSrc;
+        if (!finalSrc || isApplyingLogo) return;
+        isApplyingLogo = true;
+        try {
+          if (window.STATE && STATE.settings && !STATE.settings.SIDEBAR_LOGO) {
+            STATE.settings.SIDEBAR_LOGO = finalSrc;
           }
-          img.style.width = '100%';
-          img.style.maxWidth = '100%';
-          img.style.maxHeight = '132px';
-          img.style.height = 'auto';
-          img.style.objectFit = 'contain';
-          img.style.background = 'transparent';
-          img.style.padding = '0';
-          img.style.display = 'block';
-        });
+          const targets = document.querySelectorAll(LOGO_SELECTOR);
+          targets.forEach(function(img) {
+            if (img.getAttribute('src') !== finalSrc) {
+              img.src = finalSrc;
+            }
+            img.style.width = '100%';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '132px';
+            img.style.height = 'auto';
+            img.style.objectFit = 'contain';
+            img.style.background = 'transparent';
+            img.style.padding = '0';
+            img.style.display = 'block';
+          });
+        } finally {
+          isApplyingLogo = false;
+        }
       };
 
       function bindInputs() {
@@ -9929,16 +9944,17 @@
         bindInputs();
         window.applySidebarLogo();
 
-        // Tangkap sidebar guru yang baru di-render setelah DOMContentLoaded
         const observer = new MutationObserver(function() {
+          if (isApplyingLogo) return;
           const current = getSharedSidebarLogo();
           if (!current) return;
           const imgs = document.querySelectorAll(LOGO_SELECTOR);
-          imgs.forEach(function(img) {
-            if (img.getAttribute('src') !== current) {
+          for (let i = 0; i < imgs.length; i++) {
+            if (imgs[i].getAttribute('src') !== current) {
               window.applySidebarLogo(current);
+              break;
             }
-          });
+          }
         });
         observer.observe(document.body, { childList: true, subtree: true });
       });
@@ -9955,7 +9971,6 @@
         }
       });
 
-      // Opsional: panggil event ini dari kode app saat switch role / render ulang sidebar
       window.addEventListener('cbt:role-changed', function() {
         window.applySidebarLogo();
       });
