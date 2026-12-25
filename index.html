@@ -3084,6 +3084,7 @@
             STATE.settings = res.settings || {};
             applySchoolBranding();
             routeByRole();
+            startTeacherSidebarBrandingSync();
             return;
           }
         } catch (e) {}
@@ -3100,36 +3101,25 @@
       } catch (e) {}
     });
 
-    // Sinkronkan identitas/sidebar dari pengaturan backend secara berkala.
-    // Struktur, menu, CSS, dan dimensi sidebar tetap satu komponen bersama
-    // untuk Admin/Guru; fungsi ini tidak mengubah ukuran/layout sidebar.
-    let _sharedSidebarSyncBusy = false;
-    async function syncSharedSidebarSettings() {
-      if (_sharedSidebarSyncBusy || !STATE.token || !STATE.session || STATE.session.Role !== 'GURU') return;
-      const appView = document.getElementById('teacherAppView');
-      if (!appView || appView.classList.contains('hidden')) return;
-      _sharedSidebarSyncBusy = true;
-      try {
-        const latest = await callBackend('getPublicSettings', [], null);
-        if (latest && typeof latest === 'object') {
+    // Sinkronisasi satu arah: Admin -> Guru.
+    // Guru membaca SIDEBAR_LOGO terbaru dari pengaturan publik backend secara berkala.
+    let _teacherSidebarSyncTimer = null;
+    function startTeacherSidebarBrandingSync() {
+      if (_teacherSidebarSyncTimer) return;
+      _teacherSidebarSyncTimer = setInterval(async () => {
+        if (!STATE.session || String(STATE.session.Role || '').toUpperCase() !== 'GURU') return;
+        try {
+          const latest = await callBackend('getPublicSettings', [], null);
+          if (!latest) return;
+          const previousLogo = (STATE.settings || {}).SIDEBAR_LOGO || '';
           STATE.settings = { ...(STATE.settings || {}), ...latest };
-          const name = STATE.settings.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
-          const logo = STATE.settings.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
-          const tp = 'TP ' + (STATE.settings.ACADEMIC_YEAR || '2026/2027') + ' - ' + (STATE.settings.SEMESTER || 'Ganjil');
-          const sidebarLogoEl = document.getElementById('sidebarLogo');
-          if (sidebarLogoEl) sidebarLogoEl.src = STATE.settings.SIDEBAR_LOGO || logo;
-          const sidebarNameEl = document.getElementById('sidebarSchoolName');
-          if (sidebarNameEl) sidebarNameEl.textContent = name;
-          const sidebarYearEl = document.getElementById('sidebarAcademicYear');
-          if (sidebarYearEl) sidebarYearEl.textContent = tp;
+          const latestLogo = STATE.settings.SIDEBAR_LOGO || '';
+          if (latestLogo && latestLogo !== previousLogo) applySchoolBranding();
+        } catch (err) {
+          // Gangguan jaringan sementara tidak mengganggu fungsi halaman Guru.
         }
-      } catch (err) {
-        console.warn('Sinkronisasi sidebar bersama gagal:', err);
-      } finally {
-        _sharedSidebarSyncBusy = false;
-      }
+      }, 15000);
     }
-    setInterval(syncSharedSidebarSettings, 20000);
 
     function applySchoolBranding() {
       const s = STATE.settings || {};
@@ -3141,11 +3131,15 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      // Sidebar Admin dan Guru memakai satu sumber konfigurasi bersama dari backend.
-      // Hindari fallback localStorage agar logo berbeda antar perangkat/akun.
+      // Logo sidebar selalu mengikuti konfigurasi pusat yang disimpan Admin di backend.
+      // Jangan memakai localStorage sebagai sumber utama karena data itu hanya berlaku
+      // pada browser/perangkat masing-masing pengguna.
       const sidebarLogoSrc = s.SIDEBAR_LOGO || logo;
       const sidebarLogoEl = document.getElementById('sidebarLogo');
       if (sidebarLogoEl && sidebarLogoEl.src !== sidebarLogoSrc) sidebarLogoEl.src = sidebarLogoSrc;
+      try {
+        if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO);
+      } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3209,6 +3203,7 @@
       applySchoolBranding();
       showToast('Selamat datang, ' + STATE.session.FullName + '!', 'success');
       routeByRole();
+      startTeacherSidebarBrandingSync();
     }
 
     async function handleLogout() {
