@@ -3026,8 +3026,8 @@
             args[1].SCHOOL_LOGO = await uploadBase64ToSupabase(args[1].logoBase64, args[1].logoMimeType || 'image/png', 'school_logo_');
             delete args[1].logoBase64; delete args[1].logoMimeType;
           }
-          // Simpan logo sidebar ke Supabase Storage dan kirim URL-nya ke pengaturan.
-          // Jangan menyimpan data URL/base64 langsung ke database.
+          // Logo sidebar harus diunggah ke Storage dan disimpan sebagai URL publik,
+          // bukan menyimpan data URL Base64 ke pengaturan sekolah.
           if (args[1].sidebarLogoBase64) {
             args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
             delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
@@ -3203,23 +3203,6 @@
       document.getElementById('loginPassword').value = '';
     }
 
-    async function syncTeacherSidebarLogoFromServer() {
-      if (!STATE.session || STATE.session.Role !== 'GURU') return;
-      const sidebar = document.getElementById('teacherSidebar');
-      const logo = document.getElementById('sidebarLogo');
-      if (!sidebar || !logo) return;
-      try {
-        const settings = await callBackend('getPublicSettings', [], null);
-        const latestLogo = settings && settings.SIDEBAR_LOGO;
-        if (latestLogo && logo.getAttribute('src') !== latestLogo) {
-          logo.src = latestLogo;
-          try { localStorage.setItem('cbt_sidebar_logo_custom', latestLogo); } catch (e) {}
-        }
-      } catch (e) {
-        // Kegagalan jaringan sementara tidak boleh mengganggu halaman guru.
-      }
-    }
-
     function routeByRole() {
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
@@ -3255,8 +3238,6 @@
         });
         switchTeacherTab(isProctor ? 'tabMonitoring' : 'tabDashboard');
         refreshTeacherData();
-        // Ambil logo sidebar terbaru dari pengaturan publik saat guru masuk.
-        syncTeacherSidebarLogoFromServer();
       } else {
         document.getElementById('teacherAppView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
@@ -3433,8 +3414,7 @@
         const sbDataUrl = 'data:' + sbData.mimeType + ';base64,' + sbData.base64;
         payload.sidebarLogoBase64 = sbData.base64;
         payload.sidebarLogoMimeType = sbData.mimeType;
-        payload.SIDEBAR_LOGO = sbDataUrl;
-        try { localStorage.setItem('cbt_sidebar_logo_custom', sbDataUrl); } catch(e) {}
+        // Tampilkan pratinjau lokal; URL permanen akan dibuat oleh callBackend.
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = sbDataUrl;
       } else if (payload.SIDEBAR_LOGO) {
@@ -3465,6 +3445,7 @@
         if (fileInput) fileInput.value = '';
         if (lhFileInput) lhFileInput.value = '';
         if (lbFileInput) lbFileInput.value = '';
+        if (sbLogoInput) sbLogoInput.value = '';
         showToast(res.message, 'success');
       } else {
         showToast(res.message, 'error');
@@ -9902,13 +9883,6 @@
           syncSidebarLogo(e.newValue);
         }
       });
-      // Periksa perubahan logo admin secara berkala untuk guru yang sedang login.
-      window.setInterval(function() {
-        const teacherView = document.getElementById('teacherAppView');
-        if (teacherView && !teacherView.classList.contains('hidden')) {
-          syncTeacherSidebarLogoFromServer();
-        }
-      }, 30000);
     });
   </script>
 </body>
