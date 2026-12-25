@@ -3026,6 +3026,12 @@
             args[1].SCHOOL_LOGO = await uploadBase64ToSupabase(args[1].logoBase64, args[1].logoMimeType || 'image/png', 'school_logo_');
             delete args[1].logoBase64; delete args[1].logoMimeType;
           }
+          // Simpan logo sidebar ke Supabase Storage dan kirim URL-nya ke pengaturan.
+          // Jangan menyimpan data URL/base64 langsung ke database.
+          if (args[1].sidebarLogoBase64) {
+            args[1].SIDEBAR_LOGO = await uploadBase64ToSupabase(args[1].sidebarLogoBase64, args[1].sidebarLogoMimeType || 'image/png', 'sidebar_logo_');
+            delete args[1].sidebarLogoBase64; delete args[1].sidebarLogoMimeType;
+          }
           if (args[1].letterheadBase64) {
             args[1].SCHOOL_LETTERHEAD_IMAGE = await uploadBase64ToSupabase(args[1].letterheadBase64, args[1].letterheadMimeType || 'image/png', 'school_kop_');
             delete args[1].letterheadBase64; delete args[1].letterheadMimeType;
@@ -3197,6 +3203,23 @@
       document.getElementById('loginPassword').value = '';
     }
 
+    async function syncTeacherSidebarLogoFromServer() {
+      if (!STATE.session || STATE.session.Role !== 'GURU') return;
+      const sidebar = document.getElementById('teacherSidebar');
+      const logo = document.getElementById('sidebarLogo');
+      if (!sidebar || !logo) return;
+      try {
+        const settings = await callBackend('getPublicSettings', [], null);
+        const latestLogo = settings && settings.SIDEBAR_LOGO;
+        if (latestLogo && logo.getAttribute('src') !== latestLogo) {
+          logo.src = latestLogo;
+          try { localStorage.setItem('cbt_sidebar_logo_custom', latestLogo); } catch (e) {}
+        }
+      } catch (e) {
+        // Kegagalan jaringan sementara tidak boleh mengganggu halaman guru.
+      }
+    }
+
     function routeByRole() {
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
@@ -3232,6 +3255,8 @@
         });
         switchTeacherTab(isProctor ? 'tabMonitoring' : 'tabDashboard');
         refreshTeacherData();
+        // Ambil logo sidebar terbaru dari pengaturan publik saat guru masuk.
+        syncTeacherSidebarLogoFromServer();
       } else {
         document.getElementById('teacherAppView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
@@ -9877,35 +9902,13 @@
           syncSidebarLogo(e.newValue);
         }
       });
-
-      // Sinkronkan logo sidebar guru dengan pengaturan terbaru yang tersimpan di server.
-      // Hanya memperbarui gambar sidebar agar tidak mengubah form atau pengaturan lain.
-      let sidebarLogoSyncRunning = false;
-      const refreshTeacherSidebarLogo = async function() {
-        if (sidebarLogoSyncRunning || document.hidden) return;
+      // Periksa perubahan logo admin secara berkala untuk guru yang sedang login.
+      window.setInterval(function() {
         const teacherView = document.getElementById('teacherAppView');
-        if (!teacherView || teacherView.classList.contains('hidden')) return;
-        sidebarLogoSyncRunning = true;
-        try {
-          const latestSettings = await callBackend('getPublicSettings', [], null);
-          if (latestSettings) {
-            const latestLogo = latestSettings.SIDEBAR_LOGO || latestSettings.SCHOOL_LOGO || '';
-            if (latestLogo) {
-              syncSidebarLogo(latestLogo);
-              try { localStorage.setItem('cbt_sidebar_logo_custom', latestLogo); } catch(err) {}
-            }
-          }
-        } catch(err) {
-          // Abaikan kegagalan sementara; sinkronisasi akan dicoba kembali.
-        } finally {
-          sidebarLogoSyncRunning = false;
+        if (teacherView && !teacherView.classList.contains('hidden')) {
+          syncTeacherSidebarLogoFromServer();
         }
-      };
-      window.addEventListener('focus', refreshTeacherSidebarLogo);
-      document.addEventListener('visibilitychange', function() {
-        if (!document.hidden) refreshTeacherSidebarLogo();
-      });
-      window.setInterval(refreshTeacherSidebarLogo, 10000);
+      }, 30000);
     });
   </script>
 </body>
