@@ -180,7 +180,7 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 20px 18px;
+      padding: 9px 8px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -189,8 +189,8 @@
     .sidebar-brand img {
       width: 100%;
       max-width: 100%;
-      max-height: 132px;
-      min-height: 68px;
+      max-height: 84px;
+      min-height: 0;
       height: auto;
       border-radius: 0;
       background: transparent;
@@ -1141,7 +1141,7 @@
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand" style="justify-content:center; padding:10px 8px;">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:132px; height:auto; object-fit:contain; display:block;">
+        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Sidebar" style="width:100%; max-width:100%; max-height:84px; height:auto; object-fit:contain; display:block;">
         <div class="sidebar-brand-text" style="display:none;">
           <h2 id="sidebarSchoolName">CBT PRO</h2>
           <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
@@ -3399,6 +3399,59 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
+    }
+
+    /* ================= SIMPAN OTOMATIS LOGO SIDEBAR ================= */
+    let sidebarLogoAutoSaveBusy = false;
+    async function autoSaveSidebarLogo(file) {
+      if (!file || sidebarLogoAutoSaveBusy) return;
+      if (!STATE.session || !STATE.token || !STATE.session.Role || STATE.session.Role !== 'GURU') {
+        showToast('Silakan masuk sebagai admin untuk mengganti logo sidebar.', 'error');
+        return;
+      }
+      sidebarLogoAutoSaveBusy = true;
+      const logoEl = document.getElementById('sidebarLogo');
+      const previousSrc = logoEl ? logoEl.src : '';
+      try {
+        const data = await readFileAsBase64(file);
+        const res = await callBackend('saveSchoolSettings', [STATE.token, {
+          sidebarLogoBase64: data.base64,
+          sidebarLogoMimeType: data.mimeType
+        }], 'Mengunggah dan menyimpan logo sidebar...');
+        if (!res || !res.success) throw new Error((res && res.message) || 'Logo sidebar gagal disimpan.');
+        const savedUrl = String((res.settings && res.settings.SIDEBAR_LOGO) || '').trim();
+        if (!savedUrl) throw new Error('Logo terunggah, tetapi alamat logo dari server tidak diterima.');
+        STATE.settings = Object.assign({}, STATE.settings || {}, res.settings || {}, { SIDEBAR_LOGO: savedUrl });
+        const urlInput = document.getElementById('setSidebarLogoUrl');
+        if (urlInput) urlInput.value = savedUrl;
+        if (logoEl) logoEl.src = savedUrl;
+        try { localStorage.setItem('cbt_sidebar_logo_custom', savedUrl); } catch (e) {}
+        const picker = document.getElementById('setSidebarLogoFileInput');
+        if (picker) picker.value = '';
+        showToast('Logo sidebar berhasil diunggah dan disimpan otomatis.', 'success');
+      } catch (err) {
+        if (logoEl && previousSrc) logoEl.src = previousSrc;
+        showToast(err.message || 'Gagal menyimpan logo sidebar.', 'error');
+      } finally {
+        sidebarLogoAutoSaveBusy = false;
+      }
+    }
+
+    async function autoSaveSidebarLogoUrl() {
+      const urlInput = document.getElementById('setSidebarLogoUrl');
+      if (!urlInput || !STATE.token || !STATE.session || STATE.session.Role !== 'GURU') return;
+      const url = urlInput.value.trim();
+      try {
+        const res = await callBackend('saveSchoolSettings', [STATE.token, { SIDEBAR_LOGO: url }], 'Menyimpan URL logo sidebar...');
+        if (!res || !res.success) throw new Error((res && res.message) || 'URL logo gagal disimpan.');
+        STATE.settings = Object.assign({}, STATE.settings || {}, res.settings || {}, { SIDEBAR_LOGO: url });
+        const logoEl = document.getElementById('sidebarLogo');
+        if (logoEl) logoEl.src = url || (STATE.settings.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png');
+        try { if (url) localStorage.setItem('cbt_sidebar_logo_custom', url); else localStorage.removeItem('cbt_sidebar_logo_custom'); } catch (e) {}
+        showToast('URL logo sidebar berhasil disimpan otomatis.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal menyimpan URL logo sidebar.', 'error');
+      }
     }
 
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
@@ -9876,6 +9929,8 @@
       const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
       if (sbLogoInput) {
         sbLogoInput.addEventListener('change', function() {
+          const selectedFile = this.files && this.files[0];
+          if (selectedFile) autoSaveSidebarLogo(selectedFile);
           const file = this.files && this.files[0];
           if (!file) return;
           const reader = new FileReader();
@@ -9889,6 +9944,7 @@
       }
       const sbLogoUrl = document.getElementById('setSidebarLogoUrl');
       if (sbLogoUrl) {
+        sbLogoUrl.addEventListener('change', function() { autoSaveSidebarLogoUrl(); });
         sbLogoUrl.addEventListener('input', function() {
           const val = this.value.trim();
           if (val) {
@@ -9907,7 +9963,7 @@
         if (teacherView && !teacherView.classList.contains('hidden')) {
           syncTeacherSidebarLogoFromServer();
         }
-      }, 30000);
+      }, 5000);
     });
   </script>
 </body>
