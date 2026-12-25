@@ -9856,22 +9856,26 @@
   <script>
     (function() {
       const SIDEBAR_LOGO_KEY = 'cbt_sidebar_logo_custom';
+      const DEFAULT_SIDEBAR_LOGO = 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const LOGO_SELECTOR = '#sidebarLogo, #teacherSidebar #sidebarLogo, .sidebar-brand img, [data-sidebar-logo]';
+      const logoChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('cbt_sidebar_logo_sync') : null;
 
       function getSharedSidebarLogo() {
         try {
-          const fromStorage = localStorage.getItem(SIDEBAR_LOGO_KEY) || '';
+          const fromStorage = localStorage.getItem(SIDEBAR_LOGO_KEY);
+          if (fromStorage !== null && fromStorage !== '') return fromStorage;
           const fromState = (window.STATE && STATE.settings && STATE.settings.SIDEBAR_LOGO) || '';
-          return fromStorage || fromState || '';
+          return fromState || '';
         } catch (e) {
           return '';
         }
       }
 
       function saveSharedSidebarLogo(value) {
+        const cleanVal = typeof value === 'string' ? value.trim() : '';
         try {
-          if (value) {
-            localStorage.setItem(SIDEBAR_LOGO_KEY, value);
+          if (cleanVal) {
+            localStorage.setItem(SIDEBAR_LOGO_KEY, cleanVal);
           } else {
             localStorage.removeItem(SIDEBAR_LOGO_KEY);
           }
@@ -9879,18 +9883,26 @@
           console.warn('Gagal menyimpan logo ke localStorage:', err);
         }
         if (window.STATE && STATE.settings) {
-          STATE.settings.SIDEBAR_LOGO = value || '';
+          STATE.settings.SIDEBAR_LOGO = cleanVal;
+        }
+        try {
+          window.dispatchEvent(new CustomEvent('cbt:sidebar-logo-changed', { detail: { src: cleanVal } }));
+        } catch (e) {}
+        if (logoChannel) {
+          try { logoChannel.postMessage({ type: 'sidebar-logo', src: cleanVal }); } catch (e) {}
         }
       }
 
       let isApplyingLogo = false;
       window.applySidebarLogo = function(src) {
-        const finalSrc = (typeof src === 'string' ? src : '') || getSharedSidebarLogo();
-        if (!finalSrc || isApplyingLogo) return;
+        if (isApplyingLogo) return;
+        const hasExplicitSrc = (typeof src === 'string');
+        const resolved = hasExplicitSrc ? src.trim() : getSharedSidebarLogo();
+        const finalSrc = resolved || DEFAULT_SIDEBAR_LOGO;
         isApplyingLogo = true;
         try {
-          if (window.STATE && STATE.settings && !STATE.settings.SIDEBAR_LOGO) {
-            STATE.settings.SIDEBAR_LOGO = finalSrc;
+          if (window.STATE && STATE.settings) {
+            STATE.settings.SIDEBAR_LOGO = resolved || '';
           }
           const targets = document.querySelectorAll(LOGO_SELECTOR);
           targets.forEach(function(img) {
@@ -9933,7 +9945,6 @@
           sbLogoUrl.dataset.logoBound = '1';
           sbLogoUrl.addEventListener('input', function() {
             const val = this.value.trim();
-            if (!val) return;
             saveSharedSidebarLogo(val);
             window.applySidebarLogo(val);
           });
@@ -9946,12 +9957,11 @@
 
         const observer = new MutationObserver(function() {
           if (isApplyingLogo) return;
-          const current = getSharedSidebarLogo();
-          if (!current) return;
+          const current = getSharedSidebarLogo() || DEFAULT_SIDEBAR_LOGO;
           const imgs = document.querySelectorAll(LOGO_SELECTOR);
           for (let i = 0; i < imgs.length; i++) {
             if (imgs[i].getAttribute('src') !== current) {
-              window.applySidebarLogo(current);
+              window.applySidebarLogo(current === DEFAULT_SIDEBAR_LOGO ? '' : current);
               break;
             }
           }
@@ -9965,10 +9975,25 @@
           if (window.STATE && STATE.settings) {
             STATE.settings.SIDEBAR_LOGO = nextVal;
           }
-          if (nextVal) {
+          window.applySidebarLogo(nextVal);
+        }
+      });
+
+      if (logoChannel) {
+        logoChannel.addEventListener('message', function(e) {
+          if (e.data && e.data.type === 'sidebar-logo') {
+            const nextVal = e.data.src || '';
+            if (window.STATE && STATE.settings) {
+              STATE.settings.SIDEBAR_LOGO = nextVal;
+            }
             window.applySidebarLogo(nextVal);
           }
-        }
+        });
+      }
+
+      window.addEventListener('cbt:sidebar-logo-changed', function(e) {
+        const nextVal = (e.detail && typeof e.detail.src === 'string') ? e.detail.src : getSharedSidebarLogo();
+        window.applySidebarLogo(nextVal);
       });
 
       window.addEventListener('cbt:role-changed', function() {
