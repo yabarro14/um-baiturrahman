@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CBT Pro v6.0 — — Sistem Ujian Berbasis Komputer</title>
+  <title>SIAP-US — Sistem Ujian Berbasis Komputer</title>
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1095,7 +1095,7 @@
       </div>
 
       <div class="login-right-panel">
-        <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" class="login-logo">
+        <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" class="login-logo">
         <div id="loginSchoolName" class="login-title">CBT PRO NUSANTARA</div>
         <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
 
@@ -1128,7 +1128,7 @@
 
         <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
           Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
-          <div style="margin-top:6px; font-weight:700; color:var(--primary);">CBT Pro v6.0 &bull; Mode Supabase + GitHub Pages</div>
+          <div style="margin-top:6px; font-weight:700; color:var(--primary);">SIAP-US v6.0 &bull; Mode Supabase + GitHub Pages</div>
         </div>
       </div>
     </div>
@@ -1208,7 +1208,7 @@
 
       <div class="sidebar-footer">
         <div class="sidebar-version-box">
-          <i class="fa-solid fa-code-branch"></i> <strong>CBT Pro v6.0</strong> &bull; Supabase Cloud
+          <i class="fa-solid fa-code-branch"></i> <strong>SIAP-US v6.0</strong> &bull; Supabase Cloud
         </div>
         <button class="btn btn-danger btn-block" onclick="handleLogout()">
           <i class="fa-solid fa-power-off"></i> Keluar Sesi
@@ -1223,8 +1223,8 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <img id="topbarSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" style="width:32px; height:32px; border-radius:6px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
-          <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
+          <img id="topbarSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Madrasah" style="width:32px; height:32px; border-radius:6px; background:#fff; padding:2px; object-fit:contain; flex-shrink:0;">
+          <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Madrasah</div>
           <span class="app-version-pill">v6.0</span>
         </div>
         <div class="topbar-user">
@@ -1242,7 +1242,7 @@
           <div class="page-header">
             <div class="page-title">
               <h1>Dashboard Eksekutif CBT</h1>
-              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian sekolah.</p>
+              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian Madrasah.</p>
             </div>
             <div style="display:flex; gap:10px;">
               <button class="btn btn-primary" onclick="switchTeacherTab('tabWordImport')">
@@ -1314,26 +1314,26 @@
           <div class="page-header">
             <div class="page-title">
               <h1>Pengaturan Umum</h1>
-              <p>Kelola identitas sekolah &amp; logo, kop surat dokumen cetak, serta tampilan &amp; keamanan halaman login.</p>
+              <p>Kelola identitas madrasah &amp; logo, kop surat dokumen cetak, serta tampilan &amp; keamanan halaman login.</p>
             </div>
           </div>
 
           <div class="card">
             <form id="schoolSettingsForm" onsubmit="handleSaveSchoolSettings(event)">
               <div class="settings-group-box">
-                <div class="settings-group-title"><i class="fa-solid fa-school"></i> 1. Identitas Sekolah &amp; Logo</div>
+                <div class="settings-group-title"><i class="fa-solid fa-school"></i> 1. Identitas Madrasah &amp; Logo</div>
                 <div class="form-grid">
-                  <div class="form-group"><label>Nama Sekolah *</label><input type="text" id="setSchoolName" class="form-control" required></div>
+                  <div class="form-group"><label>Nama Madrasah *</label><input type="text" id="setSchoolName" class="form-control" required></div>
                   <div class="form-group"><label>Tahun Pelajaran *</label><input type="text" id="setAcademicYear" class="form-control" placeholder="2026/2027" required></div>
                   <div class="form-group"><label>Semester *</label><select id="setSemester" class="form-control"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
-                  <div class="form-group"><label>Zona Waktu Sekolah *</label><select id="setTimezone" class="form-control"><option value="WIB">WIB (Asia/Jakarta - UTC+7)</option><option value="WITA">WITA (Asia/Makassar - UTC+8)</option><option value="WIT">WIT (Asia/Jayapura - UTC+9)</option></select></div>
-                  <div class="form-group"><label>Nama Kepala Sekolah *</label><input type="text" id="setPrincipalName" class="form-control" required></div>
-                  <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="setPrincipalNip" class="form-control"></div>
-                  <div class="form-group"><label>Alamat Lengkap Sekolah</label><input type="text" id="setSchoolAddress" class="form-control"></div>
+                  <div class="form-group"><label>Zona Waktu Madrasah *</label><select id="setTimezone" class="form-control"><option value="WIB">WIB (Asia/Jakarta - UTC+7)</option><option value="WITA">WITA (Asia/Makassar - UTC+8)</option><option value="WIT">WIT (Asia/Jayapura - UTC+9)</option></select></div>
+                  <div class="form-group"><label>Nama Kepala Madrasah *</label><input type="text" id="setPrincipalName" class="form-control" required></div>
+                  <div class="form-group"><label>NIP Kepala Madrasah</label><input type="text" id="setPrincipalNip" class="form-control"></div>
+                  <div class="form-group"><label>Alamat Lengkap Madrasah</label><input type="text" id="setSchoolAddress" class="form-control"></div>
                   <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
-                  <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
-                  <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
-                  <div class="form-group"><label>URL Logo Menu Sidebar (atau Unggah File di Samping)</label><input type="text" id="setSidebarLogoUrl" class="form-control" placeholder="Kosongkan untuk pakai Logo Sekolah"></div>
+                  <div class="form-group"><label>URL Logo Madrasah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
+                  <div class="form-group"><label>Unggah Logo Madrasah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
+                  <div class="form-group"><label>URL Logo Menu Sidebar (atau Unggah File di Samping)</label><input type="text" id="setSidebarLogoUrl" class="form-control" placeholder="Kosongkan untuk pakai Logo Madrasah"></div>
                   <div class="form-group"><label>Unggah Logo Menu Sidebar Baru (PNG/JPG)</label><input type="file" id="setSidebarLogoFileInput" class="form-control" accept="image/*"></div>
                 </div>
               </div>
@@ -1341,7 +1341,7 @@
               <div class="settings-group-box">
                 <div class="settings-group-title"><i class="fa-solid fa-file-lines"></i> 2. KOP Surat Dokumen Cetak</div>
                 <div class="form-grid">
-                  <div class="form-group" style="margin-bottom:0;"><label>Mode Kop Surat Dokumen Cetak</label><select id="setLetterheadMode" class="form-control"><option value="STANDARD">Standar (Logo + Teks Identitas Sekolah)</option><option value="CUSTOM_IMAGE">Kop Surat Custom (Gambar Kop Full-Width)</option></select></div>
+                  <div class="form-group" style="margin-bottom:0;"><label>Mode Kop Surat Dokumen Cetak</label><select id="setLetterheadMode" class="form-control"><option value="STANDARD">Standar (Logo + Teks Identitas Madrasah)</option><option value="CUSTOM_IMAGE">Kop Surat Custom (Gambar Kop Full-Width)</option></select></div>
                   <div class="form-group" style="margin-bottom:0;"><label>URL Gambar Kop Surat Custom (Opsional)</label><input type="text" id="setLetterheadUrl" class="form-control" placeholder="uploads/... atau https://..."></div>
                   <div class="form-group" style="margin-bottom:0;"><label>Upload Gambar Kop Surat Custom (PNG/JPG)</label><input type="file" id="setLetterheadFileInput" class="form-control" accept="image/*"></div>
                 </div>
@@ -1944,7 +1944,7 @@
               <div id="repSignatureBlock" class="print-only-signature">
                 <div id="repSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Kepala Madrasah</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printRepPrincipalName">-</strong></div>
                   <div id="printRepPrincipalNip">NIP. -</div>
@@ -2075,7 +2075,7 @@
               <div id="anlSignatureBlock" class="print-only-signature">
                 <div id="anlSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Kepala Madrasah</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printAnlPrincipalName">-</strong></div>
                   <div id="printAnlPrincipalNip">NIP. -</div>
@@ -2204,7 +2204,7 @@
               <p>Pilih salah satu fitur cetak di bawah ini untuk membuka pengaturan dan pratinjau dokumen siap cetak (A4).</p>
             </div>
             <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:13px; background:var(--bg-card); padding:8px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
-              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat TTD Kepala Sekolah
+              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat TTD Kepala Madrasah
             </label>
           </div>
 
@@ -2254,8 +2254,8 @@
                 <input type="text" id="printCardHeaderLine1" class="form-control" value="KARTU PESERTA UJIAN CBT" placeholder="KARTU PESERTA UJIAN CBT">
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label>Kop Kartu — Baris 2 (Kosongkan = Nama Sekolah)</label>
-                <input type="text" id="printCardHeaderLine2" class="form-control" placeholder="Otomatis Nama Sekolah">
+                <label>Kop Kartu — Baris 2 (Kosongkan = Nama Madrasah)</label>
+                <input type="text" id="printCardHeaderLine2" class="form-control" placeholder="Otomatis Nama Madrasah">
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label>Kop Kartu — Subjudul / Nama Kegiatan (Opsional)</label>
@@ -2410,7 +2410,7 @@
       <div style="display:flex; align-items:center; gap:12px;">
         <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo" style="width:38px; height:38px; border-radius:8px; background:#fff; padding:3px;">
         <div>
-          <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO SEKOLAH</div>
+          <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO MADRASAH</div>
           <div id="studentTopSub" style="font-size:11.5px; color:rgba(255,255,255,0.82);">Portal Peserta Ujian &bull; CBT Pro v6.0</div>
         </div>
       </div>
@@ -2468,7 +2468,7 @@
   <div id="examRunnerView" class="exam-runner-wrapper hidden">
     <header class="exam-header">
       <div>
-        <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN SEKOLAH</div>
+        <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN MADRASAH</div>
         <div id="runnerStudentIdentity" style="font-size:12px; color:rgba(255,255,255,0.85);">Peserta: -</div>
       </div>
       <div style="display:flex; align-items:center; gap:14px;">
@@ -3511,7 +3511,7 @@
         payload.letterheadMimeType = lhData.mimeType;
       }
 
-      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
+      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas madrasah...');
       if (res.success) {
         STATE.settings = res.settings;
         if (payload.SIDEBAR_LOGO && (!STATE.settings || !STATE.settings.SIDEBAR_LOGO)) {
@@ -3592,7 +3592,7 @@
       (STATE.master.subjects || []).forEach(s => { subjMap[s.SubjectID] = s.SubjectName; });
       const pwCache = getTeacherPasswordCache();
       const s = STATE.settings || {};
-      const schoolName = s.SCHOOL_NAME || 'Sistem CBT Sekolah';
+      const schoolName = s.SCHOOL_NAME || 'Sistem CBT Madrasah';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
       const rowsHtml = list.map((t, i) => {
@@ -7202,7 +7202,7 @@
       }
       const pwCache = getSupervisorPasswordCache();
       const s = STATE.settings || {};
-      const schoolName = s.SCHOOL_NAME || 'Sistem CBT Sekolah';
+      const schoolName = s.SCHOOL_NAME || 'Sistem CBT Madrasah';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
       const rowsHtml = list.map((sup, i) => {
@@ -7806,7 +7806,7 @@
     function openForgotAdminPasswordModal() {
       const body = `
         <div style="font-size:12.5px; color:var(--text-muted); background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
-          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Sekolah (atau <strong>NIP Kepala Sekolah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
+          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Madrasah (atau <strong>NIP Kepala Madrasah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
         </div>
         <div class="form-group">
           <label>Username Admin *</label>
@@ -8014,7 +8014,7 @@
             ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
           </table>
           ${showSign ? `<div style="margin-top:10px; text-align:right; font-size:10.5px;">
-            <div>Kepala Sekolah,</div>
+            <div>Kepala Madrasah,</div>
             <div style="height:28px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8087,7 +8087,7 @@
         </div>
         ${showSign ? `<div style="text-align:center; margin-top:26px; font-size:12px; page-break-inside:avoid;">
           <div>Mengetahui,</div>
-          <div>Kepala Sekolah</div>
+          <div>Kepala Madrasah</div>
           <div style="height:54px;"></div>
           <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
           <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8151,7 +8151,7 @@
             <div>( ________________________ )</div>
           </div>
           ${showSign ? `<div style="text-align:center; width:240px;">
-            <div>Kepala Sekolah,</div>
+            <div>Kepala Madrasah,</div>
             <div style="height:55px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8984,7 +8984,7 @@
         <div style="display:flex; justify-content:flex-end; margin-top:24px; font-size:11.5px; page-break-inside:avoid;">
           <div style="text-align:center; min-width:210px;">
             <div>${escapeHtml(cleanCity)}${cleanCity ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
-            <div>Kepala Sekolah,</div><div style="height:54px;"></div>
+            <div>Kepala Madrasah,</div><div style="height:54px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>
@@ -9175,7 +9175,7 @@
       const signHtml = includeSign ? `
         <div style="display:flex; justify-content:flex-end; margin-top:28px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
-            <div>Kepala Sekolah,</div><div style="height:60px;"></div>
+            <div>Kepala Madrasah,</div><div style="height:60px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>
@@ -9221,7 +9221,7 @@
       (overrideCreds || []).forEach(c => { credMap[c.StudentID] = c.Password; });
       const s = STATE.settings || {};
       const kop1 = (document.getElementById('printCardHeaderLine1') ? document.getElementById('printCardHeaderLine1').value.trim() : '') || 'KARTU PESERTA UJIAN CBT';
-      const kop2 = (document.getElementById('printCardHeaderLine2') ? document.getElementById('printCardHeaderLine2').value.trim() : '') || (s.SCHOOL_NAME || 'SEKOLAH');
+      const kop2 = (document.getElementById('printCardHeaderLine2') ? document.getElementById('printCardHeaderLine2').value.trim() : '') || (s.SCHOOL_NAME || 'MADRASAH');
       const kopSub = document.getElementById('printCardHeaderSub') ? document.getElementById('printCardHeaderSub').value.trim() : '';
       const defLogo = 'https:/' + '/cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
@@ -9258,7 +9258,7 @@
                 </div>
                 ${showSign ? `<div style="text-align:center; font-size:10px; line-height:1.3; min-width:130px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Kepala Madrasah</div>
                   <div style="height:30px;"></div>
                   <div style="font-weight:800; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
                   ${s.PRINCIPAL_NIP ? `<div style="font-size:9px; color:#334155;">NIP. ${escapeHtml(s.PRINCIPAL_NIP)}</div>` : ''}
@@ -9297,7 +9297,7 @@
           ${includePrincipal ? `
           <div style="text-align:center; min-width:220px;">
             <div>Mengetahui,</div>
-            <div>Kepala Sekolah,</div>
+            <div>Kepala Madrasah,</div>
             <div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -9362,7 +9362,7 @@
           <p>Catatan selama pelaksanaan ujian: ................................................................................................</p>
           <p style="margin-top:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk di pergunakan sebagai mana mestinya</p>
           <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:40px; text-align:center; page-break-inside:avoid;">
-            ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Sekolah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
+            ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Madrasah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
             <div style="min-width:200px;">Pengawas Ruang,<div style="height:64px;"></div>( ...................................... )<br>NIP. ..................................</div>
           </div>
         </div>`;
