@@ -3110,14 +3110,9 @@
       document.getElementById('loginSchoolName').innerHTML = escapeHtml(name).replace(/\s+(BAGIK\s+PAPAN)/i, '<br>$1');
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const v51Cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
-      const cachedSidebarLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
-      const sidebarLogoSrc = s.SIDEBAR_LOGO || v51Cfg.sbLogo || cachedSidebarLogo || logo;
+      const sidebarLogoSrc = s.SIDEBAR_LOGO || (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })() || logo;
       document.getElementById('sidebarLogo').src = sidebarLogoSrc;
-      try {
-        const toCache = s.SIDEBAR_LOGO || v51Cfg.sbLogo || cachedSidebarLogo;
-        if (toCache) localStorage.setItem('cbt_sidebar_logo_custom', toCache);
-      } catch(e) {}
+      try { if (s.SIDEBAR_LOGO) localStorage.setItem('cbt_sidebar_logo_custom', s.SIDEBAR_LOGO); } catch(e) {}
       document.getElementById('sidebarSchoolName').textContent = name;
       document.getElementById('sidebarAcademicYear').textContent = tp;
       const topbarLogoEl = document.getElementById('topbarSchoolLogo');
@@ -3437,15 +3432,9 @@
 
       const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
       if (res.success) {
-        const prevSidebarLogo = (res.settings && res.settings.SIDEBAR_LOGO) || payload.SIDEBAR_LOGO || (STATE.settings && STATE.settings.SIDEBAR_LOGO) || '';
-        STATE.settings = res.settings || {};
-        if (prevSidebarLogo && !STATE.settings.SIDEBAR_LOGO) {
-          STATE.settings.SIDEBAR_LOGO = prevSidebarLogo;
-        }
-        if (prevSidebarLogo && !/^data:/i.test(prevSidebarLogo)) {
-          const cfg = parseV51Config();
-          cfg.sbLogo = prevSidebarLogo;
-          await persistV51Config(cfg, null);
+        STATE.settings = res.settings;
+        if (payload.SIDEBAR_LOGO && (!STATE.settings || !STATE.settings.SIDEBAR_LOGO)) {
+          STATE.settings.SIDEBAR_LOGO = payload.SIDEBAR_LOGO;
         }
         applySchoolBranding();
         if (fileInput) fileInput.value = '';
@@ -9859,6 +9848,8 @@
         const sbImg = document.getElementById('sidebarLogo');
         if (sbImg) sbImg.src = src;
       };
+      const savedLogo = (function(){ try { return localStorage.getItem('cbt_sidebar_logo_custom') || ''; } catch(e) { return ''; } })();
+      if (savedLogo) syncSidebarLogo(savedLogo);
       const sbLogoInput = document.getElementById('setSidebarLogoFileInput');
       if (sbLogoInput) {
         sbLogoInput.addEventListener('change', function() {
