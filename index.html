@@ -1703,11 +1703,19 @@
                 <div id="geminiLockStatus" style="font-size:13px;color:var(--text-muted);">Memeriksa status akses...</div>
               </div>
               <button type="button" class="btn btn-primary hidden" id="geminiLockToggleBtn" onclick="toggleGeminiFeatureLock()">
-                <i class="fa-solid fa-lock"></i> Buka Kunci untuk Guru
+                <i class="fa-solid fa-lock-open"></i> Buka Kunci untuk Guru
               </button>
             </div>
+            <div id="geminiAdminPasswordPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+              <label for="geminiAdminPassword" style="display:block;font-weight:700;margin-bottom:6px;">Password khusus Gemini AI (Administrator)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="geminiAdminPassword" type="password" autocomplete="new-password" class="form-control" style="flex:1;min-width:220px;" placeholder="Minimal 8 karakter">
+                <button type="button" class="btn btn-outline" id="geminiSetPasswordBtn" onclick="setGeminiAdminPassword()">Buat / Ubah Password</button>
+              </div>
+              <small style="display:block;margin-top:6px;color:var(--text-muted);">Password ini berbeda dari password login. Hanya Administrator yang mengatur dan memasukkannya untuk membuka akses Guru.</small>
+            </div>
             <p id="geminiAdminLockHelp" class="hidden" style="font-size:12px;color:var(--text-muted);margin:10px 0 0;">
-              Hanya Administrator yang dapat mengubah kunci. Saat terkunci, akun Guru Mapel tidak dapat menggunakan Generate maupun Import Gemini AI.
+              Saat akses dibuka, Guru dapat menggunakan Gemini AI. Administrator dapat mengunci kembali kapan saja.
             </p>
           </div>
 
@@ -3414,6 +3422,7 @@
       const modal = document.getElementById('geminiGeneratorModal');
       if (!modal) return;
       updateGeminiFeatureAccess();
+      refreshGeminiServerAccess();
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -3479,9 +3488,38 @@
       return STATE.session.IsAdmin !== false;
     }
 
+    let _geminiServerAccess = { loaded:false, unlocked:false, passwordSet:false };
+
     function isGeminiUnlocked() {
-      try { return parseV51Config().geminiUnlocked === true; }
-      catch (e) { return false; }
+      return _geminiServerAccess.loaded && _geminiServerAccess.unlocked === true;
+    }
+
+    async function callGeminiAccessApi(action, extra = {}) {
+      const supabaseCfg = getSupabaseConfig();
+      const response = await fetch(`${supabaseCfg.url}/functions/v1/gemini-generate`, {
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'apikey':supabaseCfg.key,
+          'Authorization':`Bearer ${supabaseCfg.key}`,
+          'x-siap-session':(STATE.token || localStorage.getItem('CBT_PRO_SESSION_TOKEN') || '').trim()
+        },
+        body:JSON.stringify({ action, ...extra })
+      });
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(data.error || data.message || `HTTP ${response.status}`);
+      return data;
+    }
+
+    async function refreshGeminiServerAccess() {
+      try {
+        const result = await callGeminiAccessApi('status');
+        _geminiServerAccess = { loaded:true, unlocked:result.unlocked === true, passwordSet:result.passwordSet === true };
+      } catch (e) {
+        _geminiServerAccess = { loaded:true, unlocked:false, passwordSet:false };
+      }
+      updateGeminiFeatureAccess();
     }
 
     function updateGeminiFeatureAccess() {
@@ -3492,47 +3530,63 @@
       const btn = document.getElementById('geminiLockToggleBtn');
       const status = document.getElementById('geminiLockStatus');
       const help = document.getElementById('geminiAdminLockHelp');
+      const passwordPanel = document.getElementById('geminiAdminPasswordPanel');
       const notice = document.getElementById('geminiLockedNotice');
       const workspace = document.getElementById('geminiFeatureWorkspace');
-
       if (btn) {
         btn.classList.toggle('hidden', !admin);
         btn.innerHTML = unlocked
           ? '<i class="fa-solid fa-lock"></i> Kunci Akses Guru'
           : '<i class="fa-solid fa-lock-open"></i> Buka Kunci untuk Guru';
+        btn.disabled = !_geminiServerAccess.loaded;
       }
       if (status) {
-        status.textContent = unlocked
-          ? 'Status: TERBUKA — Guru Mapel dapat menggunakan Gemini AI.'
-          : 'Status: TERKUNCI — hanya Administrator yang dapat membuka akses.';
+        status.textContent = !_geminiServerAccess.loaded
+          ? 'Memeriksa status akses di server...'
+          : (unlocked ? 'Status: TERBUKA — Guru Mapel dapat menggunakan Gemini AI.' : 'Status: TERKUNCI — hanya Administrator yang dapat membuka akses.');
       }
       if (help) help.classList.toggle('hidden', !admin);
+      if (passwordPanel) passwordPanel.classList.toggle('hidden', !admin);
       if (notice) notice.classList.toggle('hidden', admin || unlocked);
-      // Admin tetap dapat menguji fitur saat terkunci; akun guru hanya dapat memakai saat dibuka admin.
       if (workspace) workspace.classList.toggle('hidden', !(admin || unlocked));
-      if (lockCard) lockCard.classList.remove('hidden');
+      lockCard.classList.remove('hidden');
+    }
+
+    async function setGeminiAdminPassword() {
+      if (!isGeminiAdmin()) return showToast('Hanya Administrator yang dapat mengatur password Gemini AI.', 'error');
+      const input = document.getElementById('geminiAdminPassword');
+      const password = String(input?.value || '');
+      if (password.length < 8) return showToast('Password khusus Gemini AI minimal 8 karakter.', 'warning');
+      const btn = document.getElementById('geminiSetPasswordBtn');
+      if (btn) btn.disabled = true;
+      try {
+        await callGeminiAccessApi('set_password', { password });
+        input.value = '';
+        await refreshGeminiServerAccess();
+        showToast('Password khusus Gemini AI berhasil disimpan di server.', 'success');
+      } catch (e) { showToast('Gagal menyimpan password: ' + e.message, 'error'); }
+      finally { if (btn) btn.disabled = false; }
     }
 
     async function toggleGeminiFeatureLock() {
-      if (!isGeminiAdmin()) {
-        showToast('Hanya Administrator yang dapat mengubah kunci Gemini AI.', 'error');
-        return;
-      }
-      const cfg = parseV51Config();
-      const nextState = cfg.geminiUnlocked !== true;
-      cfg.geminiUnlocked = nextState;
+      if (!isGeminiAdmin()) return showToast('Hanya Administrator yang dapat mengubah kunci Gemini AI.', 'error');
+      const input = document.getElementById('geminiAdminPassword');
+      const password = String(input?.value || '');
       const btn = document.getElementById('geminiLockToggleBtn');
       if (btn) btn.disabled = true;
       try {
-        const res = await persistV51Config(cfg, nextState ? 'Membuka akses Gemini AI untuk Guru...' : 'Mengunci akses Gemini AI untuk Guru...');
-        if (!res || !res.success) throw new Error((res && res.message) || 'Pengaturan kunci gagal disimpan.');
-        updateGeminiFeatureAccess();
-        showToast(nextState ? 'Akses Gemini AI berhasil dibuka untuk Guru.' : 'Akses Gemini AI berhasil dikunci untuk Guru.', 'success');
-      } catch (e) {
-        showToast('Gagal menyimpan kunci Gemini AI: ' + (e.message || e), 'error');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+        if (isGeminiUnlocked()) {
+          await callGeminiAccessApi('lock');
+          showToast('Akses Gemini AI untuk Guru berhasil dikunci.', 'success');
+        } else {
+          if (!password) throw new Error('Masukkan password khusus Gemini AI terlebih dahulu.');
+          await callGeminiAccessApi('unlock', { password });
+          if (input) input.value = '';
+          showToast('Akses Gemini AI berhasil dibuka untuk Guru.', 'success');
+        }
+        await refreshGeminiServerAccess();
+      } catch (e) { showToast('Pengaturan akses gagal: ' + e.message, 'error'); }
+      finally { if (btn) btn.disabled = false; }
     }
 
     function populateGeminiBanks() {
@@ -3681,6 +3735,23 @@
       renderGeminiPreview();
     }
 
+    function resetGeminiGeneratorForm() {
+      ['geminiBank','geminiSubject','geminiTopic','geminiGrade','geminiCustomCounts'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      const count = document.getElementById('geminiCount'); if (count) count.value = '10';
+      const difficulty = document.getElementById('geminiDifficulty'); if (difficulty) difficulty.value = 'Sedang';
+      const types = document.getElementById('geminiTypes'); if (types) types.value = 'PG';
+      const options = document.getElementById('geminiOptionCount'); if (options) options.value = '4';
+      const file = document.getElementById('geminiMaterialFile'); if (file) file.value = '';
+      const status = document.getElementById('geminiMaterialStatus');
+      if (status) status.textContent = 'Opsional: unggah file materi. Jika tidak, isi Materi Pokok / Topik di bawah.';
+      const generateStatus = document.getElementById('geminiGenerateStatus'); if (generateStatus) generateStatus.textContent = '';
+      const importText = document.getElementById('geminiImportText'); if (importText) importText.value = '';
+      _geminiMaterialText = '';
+      clearGeminiPreview();
+    }
+
     function parseGeminiCustomCounts(raw) {
       const text = String(raw || '').toLowerCase().trim();
       // Kosong berarti gunakan pengaturan Jumlah Soal dan Jenis Soal di atas.
@@ -3731,16 +3802,16 @@
       const optionCount = document.getElementById('geminiOptionCount').value === '5' ? 5 : 4;
       const optionLabels = optionCount === 5 ? 'A, B, C, D, E' : 'A, B, C, D';
       const typeInstruction = customCounts
-        ? `Jumlah wajib per jenis: ${Object.entries(customCounts).map(([k,v])=>`${k} ${v}`).join(', ')}. Total tepat ${Object.values(customCounts).reduce((a,b)=>a+b,0)} soal.`
+        ? `Jumlah wajib per jenis berdasarkan NOMOR SOAL UTAMA: ${Object.entries(customCounts).map(([k,v])=>`${k} ${v}`).join(', ')}. Total tepat ${Object.values(customCounts).reduce((a,b)=>a+b,0)} objek soal utama. Untuk Benar/Salah, satu objek/nomor dapat berisi beberapa pernyataan dalam array statements; jangan membuat satu objek terpisah untuk setiap pernyataan.`
         : type === 'ALL'
           ? `Campurkan PG (${optionCount} opsi ${optionLabels}, satu benar), PGK (${optionCount} opsi, lebih dari satu benar), Essay, dan Benar/Salah.`
           : type === 'PG' ? `Semua soal PG dengan ${optionCount} opsi ${optionLabels} dan tepat satu jawaban benar.`
           : type === 'PGK' ? `Semua soal PGK dengan ${optionCount} opsi ${optionLabels} dan minimal dua jawaban benar.`
           : type === 'ESSAY' ? 'Semua soal Essay dengan jawaban acuan.'
-          : 'Semua soal Benar/Salah. Setiap soal memiliki statements berupa array objek {text,answer}; answer hanya BENAR atau SALAH.';
+          : 'Semua soal Benar/Salah. Setiap nomor soal utama adalah SATU soal, walaupun di dalamnya ada beberapa pernyataan. Setiap soal memiliki statements berupa array objek {text,answer}; answer hanya BENAR atau SALAH.';
       const requestedTotal = customCounts ? Object.values(customCounts).reduce((a,b)=>a+b,0) : count;
       const prompt = `Buat tepat ${requestedTotal} soal penilaian berbahasa Indonesia. Mata pelajaran: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi pokok/topik: ${topic || 'Gunakan isi dokumen yang diunggah sebagai dasar.'}. ${_geminiMaterialText ? `Gunakan isi dokumen sebagai sumber utama: ${_geminiMaterialText}` : 'Gunakan topik/catatan yang diberikan.'} ${typeInstruction}
-Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY dan BENAR_SALAH), answer, explanation, difficulty, weight. Untuk PG tepat satu correct:true; PGK minimal dua correct:true; label opsi berurutan A sampai ${optionCount===5?'E':'D'}. Untuk BENAR_SALAH, gunakan statements berupa array objek {text,answer} dengan answer BENAR atau SALAH. Untuk ESSAY, answer adalah jawaban acuan. Jangan sertakan markdown.`;
+Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY dan BENAR_SALAH), answer, explanation, difficulty, weight. Untuk PG tepat satu correct:true; PGK minimal dua correct:true; label opsi berurutan A sampai ${optionCount===5?'E':'D'}. Untuk BENAR_SALAH, setiap SATU nomor soal harus berupa tepat SATU objek JSON dengan question/instruction sebagai perintah dan statements berupa array berisi 3-5 objek {text,answer}; setiap pernyataan memiliki jawaban BENAR atau SALAH. JANGAN membuat satu objek soal untuk tiap pernyataan. Jumlah soal Benar/Salah dihitung dari jumlah objek utama, bukan jumlah isi statements. Untuk ESSAY, answer adalah jawaban acuan. Jangan sertakan markdown.`;
       const btn = document.getElementById('geminiGenerateBtn');
       const status = document.getElementById('geminiGenerateStatus');
       btn.disabled = true;
@@ -3760,7 +3831,7 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
             'Authorization':`Bearer ${supabaseCfg.key}`,
             'x-siap-session': (STATE.token || localStorage.getItem('CBT_PRO_SESSION_TOKEN') || '').trim()
           },
-          body:JSON.stringify({ prompt, subject, bankId:bank, requestedCount:requestedTotal, sourceText:_geminiMaterialText || '', requestedTypes:customCounts || type })
+          body:JSON.stringify({ action:'generate', prompt, subject, bankId:bank, requestedCount:requestedTotal, sourceText:_geminiMaterialText || '', requestedTypes:customCounts || type })
         });
         let payload = {};
         try { payload = await response.json(); }
@@ -3856,7 +3927,12 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
         await loadFilteredQuestions();
       }
       if (failed.length) alert('Sebagian soal tidak tersimpan:\n' + failed.join('\n'));
-      if (!failed.length) clearGeminiPreview();
+      if (!failed.length && saved === questions.length) {
+        closeGeminiGeneratorModal();
+        switchTeacherTab('tabQuestions');
+        resetGeminiGeneratorForm();
+        showToast('Kembali ke menu Bank Soal. Form Gemini AI sudah dibersihkan.', 'success');
+      }
     }
 
     function toggleMobileSidebar() {
