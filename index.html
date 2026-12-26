@@ -3752,8 +3752,7 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
           headers:{
             'Content-Type':'application/json',
             'apikey':supabaseCfg.key,
-            'Authorization':`Bearer ${supabaseCfg.key}`,
-            'X-SIAP-SESSION': STATE.token || ''
+            'Authorization':`Bearer ${supabaseCfg.key}`
           },
           body:JSON.stringify({ prompt, subject, bankId:bank, requestedCount:requestedTotal, sourceText:_geminiMaterialText || '', requestedTypes:customCounts || type })
         });
