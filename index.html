@@ -1706,14 +1706,24 @@
                 <i class="fa-solid fa-lock-open"></i> Buka Kunci untuk Guru
               </button>
             </div>
-            <div id="geminiAdminPasswordPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-              <label for="geminiAdminPassword" style="display:block;font-weight:700;margin-bottom:6px;">Password khusus Gemini AI (Administrator)</label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="geminiAdminPassword" type="password" autocomplete="new-password" class="form-control" style="flex:1;min-width:220px;" placeholder="Minimal 8 karakter">
-                <button type="button" class="btn btn-outline" id="geminiSetPasswordBtn" onclick="setGeminiAdminPassword()">Buat / Ubah Password</button>
-              </div>
-              <small style="display:block;margin-top:6px;color:var(--text-muted);">Password ini berbeda dari password login. Hanya Administrator yang mengatur dan memasukkannya untuk membuka akses Guru.</small>
-            </div>
+            
+<div id="geminiAdminPasswordPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+  <label for="geminiAdminPassword" style="display:block;font-weight:700;margin-bottom:6px;">Password khusus Gemini AI (Administrator)</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="geminiAdminPassword" type="password" autocomplete="new-password" class="form-control" style="flex:1;min-width:220px;" placeholder="Minimal 8 karakter">
+
+    <button type="button" class="btn btn-outline" id="geminiSetPasswordBtn" onclick="setGeminiAdminPassword()">
+      Buat Password
+    </button>
+
+    <button type="button" class="btn btn-danger" id="geminiResetPasswordBtn" onclick="resetGeminiAdminPassword()">
+      Reset Password
+    </button>
+  </div>
+  <small style="display:block;margin-top:6px;color:var(--text-muted);">
+    Password ini berbeda dari password login. Hanya Administrator yang dapat membuat atau mereset password Gemini AI.
+  </small>
+</div>
             <p id="geminiAdminLockHelp" class="hidden" style="font-size:12px;color:var(--text-muted);margin:10px 0 0;">
               Saat akses dibuka, Guru dapat menggunakan Gemini AI. Administrator dapat mengunci kembali kapan saja.
             </p>
@@ -3567,7 +3577,42 @@
       } catch (e) { showToast('Gagal menyimpan password: ' + e.message, 'error'); }
       finally { if (btn) btn.disabled = false; }
     }
+	  
+async function resetGeminiAdminPassword() {
+  if (!isGeminiAdmin()) {
+    return showToast('Hanya Administrator yang dapat mereset password Gemini AI.', 'error');
+  }
 
+  const input = document.getElementById('geminiAdminPassword');
+  const password = String(input?.value || '');
+
+  if (password.length < 8 || password.length > 256) {
+    return showToast('Masukkan password baru minimal 8 karakter.', 'warning');
+  }
+
+  const konfirmasi = confirm(
+    'Apakah Bapak yakin ingin mereset password Gemini AI? Password lama akan diganti dan akses Guru akan dikunci.'
+  );
+
+  if (!konfirmasi) return;
+
+  const btn = document.getElementById('geminiResetPasswordBtn');
+  if (btn) btn.disabled = true;
+
+  try {
+    await callGeminiAccessApi('reset_password', { password });
+
+    if (input) input.value = '';
+
+    await refreshGeminiServerAccess();
+
+    showToast('Password Gemini AI berhasil direset. Akses Guru sekarang terkunci.', 'success');
+  } catch (e) {
+    showToast('Gagal mereset password: ' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
     async function toggleGeminiFeatureLock() {
       if (!isGeminiAdmin()) return showToast('Hanya Administrator yang dapat mengubah kunci Gemini AI.', 'error');
       const input = document.getElementById('geminiAdminPassword');
