@@ -1693,7 +1693,7 @@
             <div style="max-width:1050px;margin:20px auto;background:var(--card-bg,#fff);color:var(--text);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;"> 
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#172554;color:#fff;position:sticky;top:0;z-index:2;">
                 <h3 id="geminiModalTitle" style="margin:0;"><i class="fa-solid fa-wand-magic-sparkles"></i> Generator & Import Soal Gemini AI</h3>
-                <button type="button" class="btn btn-outline" style="color:#fff;border-color:#94a3b8;" onclick="closeGeminiGeneratorModal()" aria-label="Tutup"> <i class="fa-solid fa-xmark"></i> Tutup</button>
+                <button type="button" onclick="closeGeminiGeneratorModal()" aria-label="Tutup" title="Tutup" style="background:transparent;border:0;color:#fff;padding:2px 6px;font-size:28px;line-height:1;cursor:pointer;box-shadow:none;">&times;</button>
               </div>
               <div style="padding:18px;">
           <div class="card" id="geminiAdminLockCard" style="margin-bottom:16px;border:1px solid var(--border);">
@@ -1760,6 +1760,11 @@
                     <option value="BENAR_SALAH">Benar / Salah</option>
                     <option value="ALL">Campuran Semua Jenis</option>
                   </select>
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label>Rincian Jumlah Jenis Soal (Opsional)</label>
+                  <input id="geminiCustomCounts" class="form-control" type="text" placeholder="Contoh: buatkan PG 10, Essay 5, Benar/Salah 10">
+                  <small style="color:var(--text-muted);">Tulis jumlah tiap jenis soal. Jika diisi, rincian ini menjadi acuan jumlah soal AI.</small>
                 </div>
                 <div class="form-group" id="geminiOptionCountWrap">
                   <label>Jumlah Opsi Pilihan Ganda</label>
@@ -3676,62 +3681,89 @@
       renderGeminiPreview();
     }
 
+    function parseGeminiCustomCounts(raw) {
+      const text = String(raw || '').toLowerCase();
+      if (!text.trim()) return null;
+      const rules = [
+        { key:'PG', names:/\b(pg|pilihan\s*ganda)\b/g },
+        { key:'PGK', names:/\b(pgk|pilihan\s*ganda\s*kompleks)\b/g },
+        { key:'ESSAY', names:/\b(essay|esai|uraian)\b/g },
+        { key:'BENAR_SALAH', names:/\b(benar\s*\/?\s*salah|salah\s*benar|b\/s)\b/g }
+      ];
+      const result = {};
+      rules.forEach(rule => {
+        const re = new RegExp(String.raw`(?:${rule.names.source})\s*[:= -]?\s*(\d+)|(\d+)\s*(?:${rule.names.source})`, 'gi');
+        let m;
+        while ((m = re.exec(text))) {
+          const n = Number(m[1] || m[2]);
+          if (n > 0) result[rule.key] = Math.min(50, n);
+        }
+      });
+      if (!Object.keys(result).length) throw new Error('Format jumlah jenis soal belum terbaca. Contoh: PG 10, Essay 5, Benar/Salah 10.');
+      const total = Object.values(result).reduce((a,b)=>a+b,0);
+      if (total > 50) throw new Error('Jumlah keseluruhan soal maksimal 50.');
+      return result;
+    }
+
     async function generateQuestionsWithGemini() {
       if (!isGeminiAdmin() && !isGeminiUnlocked()) {
         showToast('Fitur Gemini AI masih dikunci oleh Administrator.', 'warning');
         updateGeminiFeatureAccess();
         return;
       }
-      let key = sessionStorage.getItem('SIAP_GEMINI_API_KEY') || '';
-      if (!key) { key = (window.prompt('Masukkan Gemini API Key untuk sesi ini (tidak disimpan ke server):') || '').trim(); if (!key) return showToast('Generate dibatalkan: API Key belum diisi.', 'warning'); sessionStorage.setItem('SIAP_GEMINI_API_KEY', key); }
       const bank = document.getElementById('geminiBank').value;
       const subjectId = document.getElementById('geminiSubject').value;
       const subjectRecord = (STATE.master.subjects || []).find(x => String(x.SubjectID) === String(subjectId));
       const subject = subjectRecord ? subjectRecord.SubjectName : '';
+      const topic = document.getElementById('geminiTopic').value.trim();
+      const customCounts = parseGeminiCustomCounts(document.getElementById('geminiCustomCounts')?.value);
       const count = Math.max(1, Math.min(50, parseInt(document.getElementById('geminiCount').value, 10) || 10));
-      if (!key) return showToast('Masukkan Gemini API Key terlebih dahulu.', 'warning');
       if (!bank) return showToast('Pilih Bank Soal tujuan terlebih dahulu.', 'warning');
       if (!subject) return showToast('Pilih mata pelajaran terlebih dahulu.', 'warning');
-      if (!_geminiMaterialText && !document.getElementById('geminiTopic').value.trim()) return showToast('Isi Materi Pokok atau unggah file materi terlebih dahulu.', 'warning');
+      if (!_geminiMaterialText && !topic) return showToast('Isi Materi Pokok atau unggah file materi terlebih dahulu.', 'warning');
 
       const type = document.getElementById('geminiTypes').value;
       const optionCount = document.getElementById('geminiOptionCount').value === '5' ? 5 : 4;
       const optionLabels = optionCount === 5 ? 'A, B, C, D, E' : 'A, B, C, D';
-      const typeInstruction = type === 'ALL'
-        ? `Campurkan PG (${optionCount} opsi ${optionLabels}, satu benar), PGK (${optionCount} opsi, lebih dari satu benar), Essay, dan Benar/Salah berupa beberapa pernyataan.`
-        : type === 'PG' ? `Semua soal PG dengan ${optionCount} opsi ${optionLabels} dan tepat satu jawaban benar.`
-        : type === 'PGK' ? `Semua soal PGK dengan ${optionCount} opsi ${optionLabels} dan minimal dua jawaban benar.`
-        : type === 'ESSAY' ? 'Semua soal Essay dengan jawaban acuan.'
-        : 'Semua soal Benar/Salah. Setiap soal memiliki question berisi instruksi dan statements berupa array objek {text,answer}; answer tiap pernyataan hanya BENAR atau SALAH.';
-
-      const prompt = `Buat tepat ${count} soal penilaian berbahasa Indonesia. Mata pelajaran/topik: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi pokok/topik: ${document.getElementById('geminiTopic').value || 'Gunakan isi dokumen yang diunggah sebagai dasar.'}. ${_geminiMaterialText ? `Gunakan isi dokumen yang diunggah sebagai sumber utama dan jangan menyimpang dari materi berikut: ${_geminiMaterialText}` : 'Tidak ada dokumen yang diunggah; gunakan topik/catatan yang diberikan.'} ${typeInstruction}
-Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki: type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY), answer, explanation, difficulty, weight. Untuk PG, tepat satu opsi correct:true. Untuk PGK, minimal dua opsi correct:true. Untuk PG dan PGK gunakan label opsi berurutan sesuai jumlah opsi yang diminta. Untuk Benar/Salah, gunakan statements berupa array objek {text,answer} dengan answer BENAR atau SALAH. Untuk Essay, answer berisi jawaban acuan. Jangan sertakan markdown atau teks di luar JSON.`;
-
+      const typeInstruction = customCounts
+        ? `Jumlah wajib per jenis: ${Object.entries(customCounts).map(([k,v])=>`${k} ${v}`).join(', ')}. Total tepat ${Object.values(customCounts).reduce((a,b)=>a+b,0)} soal.`
+        : type === 'ALL'
+          ? `Campurkan PG (${optionCount} opsi ${optionLabels}, satu benar), PGK (${optionCount} opsi, lebih dari satu benar), Essay, dan Benar/Salah.`
+          : type === 'PG' ? `Semua soal PG dengan ${optionCount} opsi ${optionLabels} dan tepat satu jawaban benar.`
+          : type === 'PGK' ? `Semua soal PGK dengan ${optionCount} opsi ${optionLabels} dan minimal dua jawaban benar.`
+          : type === 'ESSAY' ? 'Semua soal Essay dengan jawaban acuan.'
+          : 'Semua soal Benar/Salah. Setiap soal memiliki statements berupa array objek {text,answer}; answer hanya BENAR atau SALAH.';
+      const requestedTotal = customCounts ? Object.values(customCounts).reduce((a,b)=>a+b,0) : count;
+      const prompt = `Buat tepat ${requestedTotal} soal penilaian berbahasa Indonesia. Mata pelajaran: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi pokok/topik: ${topic || 'Gunakan isi dokumen yang diunggah sebagai dasar.'}. ${_geminiMaterialText ? `Gunakan isi dokumen sebagai sumber utama: ${_geminiMaterialText}` : 'Gunakan topik/catatan yang diberikan.'} ${typeInstruction}
+Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY dan BENAR_SALAH), answer, explanation, difficulty, weight. Untuk PG tepat satu correct:true; PGK minimal dua correct:true; label opsi berurutan A sampai ${optionCount===5?'E':'D'}. Untuk BENAR_SALAH, gunakan statements berupa array objek {text,answer} dengan answer BENAR atau SALAH. Untuk ESSAY, answer adalah jawaban acuan. Jangan sertakan markdown.`;
       const btn = document.getElementById('geminiGenerateBtn');
       const status = document.getElementById('geminiGenerateStatus');
       btn.disabled = true;
-      status.textContent = 'Menghubungi Gemini...';
+      const oldLabel = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sedang Generate...';
+      status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI sedang menyusun soal. Mohon tunggu, jangan tutup jendela ini.';
       try {
-        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+        // API key tidak diminta di browser. Perlu endpoint server/proxy yang menyimpan secret Gemini secara aman.
+        const proxyUrl = window.SIAP_GEMINI_PROXY_URL || '';
+        if (!proxyUrl) throw new Error('Layanan Gemini belum dikonfigurasi di server. Agar tanpa API Key di halaman ini, administrator perlu memasang endpoint/proxy Gemini di server terlebih dahulu.');
+        const response = await fetch(proxyUrl, {
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({
-            contents:[{parts:[{text:prompt}]}],
-            generationConfig:{responseMimeType:'application/json',temperature:0.7}
-          })
+          body:JSON.stringify({ prompt, subject, bankId:bank, requestedCount:requestedTotal, sourceText:_geminiMaterialText || '', requestedTypes:customCounts || type })
         });
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error?.message || `HTTP ${response.status}`);
-        const output = payload.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('');
-        if (!output) throw new Error('Gemini tidak mengembalikan teks soal.');
+        if (!response.ok) throw new Error(payload.error?.message || payload.message || `HTTP ${response.status}`);
+        const output = typeof payload === 'string' ? payload : (payload.text || payload.output || payload.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join(''));
+        if (!output) throw new Error('Server AI tidak mengembalikan hasil soal.');
         document.getElementById('geminiImportText').value = output;
         parseGeminiImport();
-        status.textContent = 'Selesai. Periksa pratinjau sebelum disimpan.';
+        status.textContent = 'Selesai. Silakan periksa pratinjau sebelum disimpan.';
       } catch (e) {
-        status.textContent = 'Gagal.';
+        status.textContent = 'Generate belum berhasil.';
         showToast('Gemini AI: ' + e.message, 'error');
       } finally {
         btn.disabled = false;
+        btn.innerHTML = oldLabel;
       }
     }
 
