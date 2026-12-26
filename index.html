@@ -6920,10 +6920,20 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
                 <button type="button" class="btn btn-outline btn-sm" onclick="setEssayScriptMode('regional')">Aksara Daerah</button>
               </div>
             </div>
-            <textarea id="runnerEssayTextarea" class="form-control ${scrCls}" dir="${isAr ? 'rtl' : 'auto'}" rows="7" style="font-size:15px; line-height:1.7;"
+            <textarea id="runnerEssayTextarea" class="form-control ${scrCls}" dir="${isAr ? 'rtl' : 'auto'}" lang="${isAr ? 'ar' : 'id'}" rows="7" style="font-size:18px; line-height:1.9;"
               placeholder="Ketik jawaban essay Anda di sini (mendukung Latin, Arab RTL, &amp; Aksara Daerah)..."
               oninput="handleInputEssayAnswer('${q.QuestionID}', this.value)"
               onblur="flushEssayAutoSave('${q.QuestionID}')">${escapeHtml(curText)}</textarea>
+            <div id="runnerArabicKeyboard" style="display:none; margin-top:10px; padding:10px; border:1px solid var(--border); border-radius:10px; background:#eef2ff;">
+              <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:#3730a3;">KEYBOARD ARAB — tekan huruf untuk memasukkan ke jawaban</div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; direction:rtl;">
+                ${['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط','ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','د','ذ'].map(ch => `<button type="button" class="btn btn-outline btn-sm" style="min-width:36px; min-height:40px; font-size:21px; padding:4px 7px; background:#fff;" onclick="insertArabicEssayText('${ch}')">${ch}</button>`).join('')}
+                ${['َ','ِ','ُ','ّ','ْ','ً','ٍ','ٌ','ٰ'].map(ch => `<button type="button" class="btn btn-outline btn-sm" style="min-width:36px; min-height:40px; font-size:21px; padding:4px 7px; background:#fff;" onclick="insertArabicEssayText('${ch}')">${ch}</button>`).join('')}
+                <button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" onclick="insertArabicEssayText(' ')">Spasi</button>
+                <button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" onclick="insertArabicEssayText('\n')">Baris baru</button>
+                <button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" onclick="deleteArabicEssayText()">⌫ Hapus</button>
+              </div>
+            </div>
             <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
               * Jawaban Anda tersimpan otomatis ke server beberapa saat setelah Anda mengetik.
             </div>
@@ -8867,10 +8877,44 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
       const ta = document.getElementById('runnerEssayTextarea');
       if (!ta) return;
       ta.classList.remove('arabic-text', 'regional-script');
-      if (mode === 'arabic') { ta.dir = 'rtl'; ta.classList.add('arabic-text'); }
-      else if (mode === 'regional') { ta.dir = 'ltr'; ta.classList.add('regional-script'); }
-      else { ta.dir = 'auto'; }
+      const keyboard = document.getElementById('runnerArabicKeyboard');
+      if (mode === 'arabic') {
+        ta.dir = 'rtl'; ta.lang = 'ar'; ta.classList.add('arabic-text');
+        if (keyboard) keyboard.style.display = 'block';
+      } else {
+        ta.lang = 'id';
+        if (keyboard) keyboard.style.display = 'none';
+        if (mode === 'regional') { ta.dir = 'ltr'; ta.classList.add('regional-script'); }
+        else { ta.dir = 'auto'; }
+      }
       ta.focus();
+    }
+
+    function insertArabicEssayText(value) {
+      const ta = document.getElementById('runnerEssayTextarea');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? start;
+      const insert = value === '\n' ? '\n' : value;
+      ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+      const pos = start + insert.length;
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+      const qid = ta.getAttribute('oninput')?.match(/handleInputEssayAnswer\('([^']+)'/)?.[1];
+      if (qid) handleInputEssayAnswer(qid, ta.value);
+    }
+
+    function deleteArabicEssayText() {
+      const ta = document.getElementById('runnerEssayTextarea');
+      if (!ta) return;
+      let start = ta.selectionStart ?? ta.value.length;
+      let end = ta.selectionEnd ?? start;
+      if (start === end && start > 0) start -= 1;
+      ta.value = ta.value.slice(0, start) + ta.value.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start, start);
+      const qid = ta.getAttribute('oninput')?.match(/handleInputEssayAnswer\('([^']+)'/)?.[1];
+      if (qid) handleInputEssayAnswer(qid, ta.value);
     }
 
     function handleInputEssayAnswer(questionId, textVal) {
