@@ -3632,21 +3632,22 @@
       if (type === 'BENAR_SALAH') {
         const statements = Array.isArray(q.statements) ? q.statements
           : (Array.isArray(q.options) ? q.options : (Array.isArray(q.Options) ? q.Options : []));
+        // Satu objek soal Benar/Salah hanya boleh menyimpan SATU pernyataan.
         if (statements.length) {
-          question = String(q.instruction || q.question || q.QuestionText || 'Tentukan apakah setiap pernyataan berikut BENAR atau SALAH.').trim();
-          opts = statements.map((o, i) => {
-            const text = String(o.text || o.statement || o.OptionText || o.pernyataan || '').trim();
-            const rawAnswer = o.answer ?? o.correctAnswer ?? o.status ?? o.PairText ?? o.kunci ?? o.correct;
-            const answer = typeof rawAnswer === 'boolean' ? (rawAnswer ? 'BENAR' : 'SALAH') : String(rawAnswer || '').trim().toUpperCase();
-            return {label:String(i + 1), text, pairText:answer, correct:false};
-          }).filter(o => o.text);
+          const o = statements[0];
+          const statementText = String(o.text || o.statement || o.OptionText || o.pernyataan || '').trim();
+          const rawAnswer = o.answer ?? o.correctAnswer ?? o.status ?? o.PairText ?? o.kunci ?? o.correct;
+          const answer = typeof rawAnswer === 'boolean' ? (rawAnswer ? 'BENAR' : 'SALAH') : String(rawAnswer || '').trim().toUpperCase();
+          question = 'Tentukan apakah pernyataan berikut BENAR atau SALAH.';
+          opts = statementText ? [{label:'1', text:statementText, pairText:answer, correct:false}] : [];
         } else if (question) {
+          const statementText = question;
           const answer = String(answerRaw).trim().toUpperCase();
-          opts = [{label:'1', text:question, pairText:['BENAR','TRUE','YA','A'].includes(answer) ? 'BENAR' : 'SALAH', correct:false}];
+          opts = [{label:'1', text:statementText, pairText:['BENAR','TRUE','YA','A'].includes(answer) ? 'BENAR' : 'SALAH', correct:false}];
           question = 'Tentukan apakah pernyataan berikut BENAR atau SALAH.';
         }
-        if (!question || !opts.length || opts.some(o => !['BENAR','SALAH'].includes(o.pairText))) {
-          throw new Error(`Soal nomor ${index + 1}: soal Benar/Salah harus memiliki pernyataan dan jawaban BENAR/SALAH.`);
+        if (!question || opts.length !== 1 || !opts[0].text || !['BENAR','SALAH'].includes(opts[0].pairText)) {
+          throw new Error(`Soal nomor ${index + 1}: Benar/Salah wajib tepat satu pernyataan dengan jawaban BENAR atau SALAH.`);
         }
       } else if (type !== 'ESSAY') {
         if (!question) throw new Error(`Soal nomor ${index + 1} tidak memiliki teks pertanyaan.`);
@@ -3802,16 +3803,16 @@
       const optionCount = document.getElementById('geminiOptionCount').value === '5' ? 5 : 4;
       const optionLabels = optionCount === 5 ? 'A, B, C, D, E' : 'A, B, C, D';
       const typeInstruction = customCounts
-        ? `Jumlah wajib per jenis berdasarkan NOMOR SOAL UTAMA: ${Object.entries(customCounts).map(([k,v])=>`${k} ${v}`).join(', ')}. Total tepat ${Object.values(customCounts).reduce((a,b)=>a+b,0)} objek soal utama. Untuk Benar/Salah, satu objek/nomor dapat berisi beberapa pernyataan dalam array statements; jangan membuat satu objek terpisah untuk setiap pernyataan.`
+        ? `Jumlah wajib per jenis berdasarkan NOMOR SOAL UTAMA: ${Object.entries(customCounts).map(([k,v])=>`${k} ${v}`).join(', ')}. Total tepat ${Object.values(customCounts).reduce((a,b)=>a+b,0)} objek soal utama. Untuk Benar/Salah, setiap objek/nomor wajib berisi TEPAT SATU pernyataan dan satu jawaban BENAR atau SALAH. Jangan membuat beberapa pernyataan dalam satu objek.`
         : type === 'ALL'
           ? `Campurkan PG (${optionCount} opsi ${optionLabels}, satu benar), PGK (${optionCount} opsi, lebih dari satu benar), Essay, dan Benar/Salah.`
           : type === 'PG' ? `Semua soal PG dengan ${optionCount} opsi ${optionLabels} dan tepat satu jawaban benar.`
           : type === 'PGK' ? `Semua soal PGK dengan ${optionCount} opsi ${optionLabels} dan minimal dua jawaban benar.`
           : type === 'ESSAY' ? 'Semua soal Essay dengan jawaban acuan.'
-          : 'Semua soal Benar/Salah. Setiap nomor soal utama adalah SATU soal, walaupun di dalamnya ada beberapa pernyataan. Setiap soal memiliki statements berupa array objek {text,answer}; answer hanya BENAR atau SALAH.';
+          : 'Semua soal Benar/Salah. Setiap nomor soal hanya memiliki TEPAT SATU pernyataan dan satu jawaban BENAR atau SALAH. Satu objek JSON untuk satu nomor soal.';
       const requestedTotal = customCounts ? Object.values(customCounts).reduce((a,b)=>a+b,0) : count;
       const prompt = `Buat tepat ${requestedTotal} soal penilaian berbahasa Indonesia. Mata pelajaran: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi pokok/topik: ${topic || 'Gunakan isi dokumen yang diunggah sebagai dasar.'}. ${_geminiMaterialText ? `Gunakan isi dokumen sebagai sumber utama: ${_geminiMaterialText}` : 'Gunakan topik/catatan yang diberikan.'} ${typeInstruction}
-Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY dan BENAR_SALAH), answer, explanation, difficulty, weight. Untuk PG tepat satu correct:true; PGK minimal dua correct:true; label opsi berurutan A sampai ${optionCount===5?'E':'D'}. Untuk BENAR_SALAH, setiap SATU nomor soal harus berupa tepat SATU objek JSON dengan question/instruction sebagai perintah dan statements berupa array berisi 3-5 objek {text,answer}; setiap pernyataan memiliki jawaban BENAR atau SALAH. JANGAN membuat satu objek soal untuk tiap pernyataan. Jumlah soal Benar/Salah dihitung dari jumlah objek utama, bukan jumlah isi statements. Untuk ESSAY, answer adalah jawaban acuan. Jangan sertakan markdown.`;
+Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY dan BENAR_SALAH), answer, explanation, difficulty, weight. Untuk PG tepat satu correct:true; PGK minimal dua correct:true; label opsi berurutan A sampai ${optionCount===5?'E':'D'}. Untuk BENAR_SALAH, setiap nomor soal harus berupa tepat SATU objek JSON yang memiliki SATU pernyataan saja dan SATU jawaban BENAR atau SALAH. Letakkan teks pernyataan pada field question, dan jawaban pada field answer. DILARANG memakai array statements, DILARANG memasukkan 2 atau lebih pernyataan dalam satu nomor. Jika diminta 3 soal, hasilkan 3 objek JSON terpisah, masing-masing hanya satu pernyataan. Untuk ESSAY, answer adalah jawaban acuan. Jangan sertakan markdown.`;
       const btn = document.getElementById('geminiGenerateBtn');
       const status = document.getElementById('geminiGenerateStatus');
       btn.disabled = true;
@@ -5027,7 +5028,7 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
               <option value="PG" ${q.QuestionType === 'PG' ? 'selected' : ''}>Pilihan Ganda (PG - 1 Jawaban Benar)</option>
               <option value="PGK" ${q.QuestionType === 'PGK' ? 'selected' : ''}>Pilihan Ganda Kompleks (PGK - Lebih dari 1 Benar)</option>
               <option value="MENJODOHKAN" ${q.QuestionType === 'MENJODOHKAN' ? 'selected' : ''}>Menjodohkan (Pasangan Pernyataan & Jawaban)</option>
-              <option value="BENAR_SALAH" ${q.QuestionType === 'BENAR_SALAH' ? 'selected' : ''}>Benar atau Salah (Multi Pernyataan)</option>
+              <option value="BENAR_SALAH" ${q.QuestionType === 'BENAR_SALAH' ? 'selected' : ''}>Benar atau Salah (1 Pernyataan per Nomor)</option>
               <option value="ESSAY" ${q.QuestionType === 'ESSAY' ? 'selected' : ''}>Essay / Uraian (Tidak Diperiksa Otomatis)</option>
             </select>
           </div>
