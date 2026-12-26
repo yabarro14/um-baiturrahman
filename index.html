@@ -3743,23 +3743,34 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sedang Generate...';
       status.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI sedang menyusun soal. Mohon tunggu, jangan tutup jendela ini.';
       try {
-        // API key tidak diminta di browser. Perlu endpoint server/proxy yang menyimpan secret Gemini secara aman.
-        const proxyUrl = window.SIAP_GEMINI_PROXY_URL || '';
-        if (!proxyUrl) throw new Error('Layanan Gemini belum dikonfigurasi di server. Agar tanpa API Key di halaman ini, administrator perlu memasang endpoint/proxy Gemini di server terlebih dahulu.');
+        // Memanggil Supabase Edge Function. API Key Gemini disimpan sebagai Secret di server,
+        // bukan di HTML dan bukan dimasukkan oleh Guru.
+        const supabaseCfg = getSupabaseConfig();
+        const proxyUrl = `${supabaseCfg.url}/functions/v1/gemini-generate`;
         const response = await fetch(proxyUrl, {
           method:'POST',
-          headers:{'Content-Type':'application/json'},
+          headers:{
+            'Content-Type':'application/json',
+            'apikey':supabaseCfg.key,
+            'Authorization':`Bearer ${supabaseCfg.key}`,
+            'X-SIAP-SESSION': STATE.token || ''
+          },
           body:JSON.stringify({ prompt, subject, bankId:bank, requestedCount:requestedTotal, sourceText:_geminiMaterialText || '', requestedTypes:customCounts || type })
         });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error?.message || payload.message || `HTTP ${response.status}`);
+        let payload = {};
+        try { payload = await response.json(); }
+        catch (_) { throw new Error(`Respons server bukan JSON (HTTP ${response.status}). Periksa deployment Edge Function.`); }
+        if (!response.ok) {
+          const serverMessage = payload.error?.message || payload.error || payload.message || `HTTP ${response.status}`;
+          throw new Error(String(serverMessage));
+        }
         const output = typeof payload === 'string' ? payload : (payload.text || payload.output || payload.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join(''));
         if (!output) throw new Error('Server AI tidak mengembalikan hasil soal.');
         document.getElementById('geminiImportText').value = output;
         parseGeminiImport();
         status.textContent = 'Selesai. Silakan periksa pratinjau sebelum disimpan.';
       } catch (e) {
-        status.textContent = 'Generate belum berhasil.';
+        status.textContent = 'Generate belum berhasil. Periksa konfigurasi layanan AI di server.';
         showToast('Gemini AI: ' + e.message, 'error');
       } finally {
         btn.disabled = false;
