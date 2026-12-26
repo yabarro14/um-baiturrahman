@@ -14,6 +14,8 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <!-- JSZip untuk Impor/Template Word (.docx) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- PDF.js untuk membaca materi PDF yang diunggah -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <!-- MathJax 3 untuk Render Math Equation (LaTeX) dari Word & Editor -->
   <script>
     window.MathJax = {
@@ -1680,10 +1682,20 @@
               <button class="btn btn-primary" onclick="openQuestionModal()">
                 <i class="fa-solid fa-plus"></i> Tambah Soal Baru
               </button>
+              <button class="btn btn-outline" id="openGeminiModalBtn" type="button" onclick="openGeminiGeneratorModal()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gemini AI
+              </button>
             </div>
           </div>
 
-          <!-- GEMINI AI: FITUR DI DALAM EDITOR & DAFTAR SOAL -->
+          <!-- GEMINI AI: DIBUKA DALAM JENDELA AGAR HALAMAN EDITOR TETAP RINGKAS -->
+          <div id="geminiGeneratorModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="geminiModalTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.68);padding:18px;overflow-y:auto;">
+            <div style="max-width:1050px;margin:20px auto;background:var(--card-bg,#fff);color:var(--text);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;"> 
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#172554;color:#fff;position:sticky;top:0;z-index:2;">
+                <h3 id="geminiModalTitle" style="margin:0;"><i class="fa-solid fa-wand-magic-sparkles"></i> Generator & Import Soal Gemini AI</h3>
+                <button type="button" class="btn btn-outline" style="color:#fff;border-color:#94a3b8;" onclick="closeGeminiGeneratorModal()" aria-label="Tutup"> <i class="fa-solid fa-xmark"></i> Tutup</button>
+              </div>
+              <div style="padding:18px;">
           <div class="card" id="geminiAdminLockCard" style="margin-bottom:16px;border:1px solid var(--border);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
               <div>
@@ -1715,6 +1727,11 @@
                 <div class="form-group">
                   <label>Mata Pelajaran / Topik *</label>
                   <input id="geminiSubject" class="form-control" placeholder="Contoh: IPA — Sistem Pencernaan">
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label>Unggah File Materi: PDF / Word (.docx) / TXT — (Opsional, Maks 5 MB)</label>
+                  <input id="geminiMaterialFile" type="file" class="form-control" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onchange="readGeminiMaterialFile(this)">
+                  <small id="geminiMaterialStatus" style="display:block;margin-top:7px;color:var(--text-muted);">Opsional: unggah modul PDF/Word sebagai sumber soal, atau kosongkan jika hanya memakai topik di bawah.</small>
                 </div>
                 <div class="form-group">
                   <label>Tingkat Kelas</label>
@@ -1789,6 +1806,9 @@
             </div>
           </div>
 
+              </div>
+            </div>
+          </div>
           <div class="card">
             <div class="toolbar-filter">
               <select id="filterQBank" class="form-control" onchange="loadFilteredQuestions()">
@@ -3398,6 +3418,71 @@
     /* ================= GEMINI AI GENERATOR & IMPORT (DI DALAM EDITOR SOAL) ================= */
     window._geminiDraftQuestions = window._geminiDraftQuestions || [];
 
+    let _geminiMaterialText = '';
+
+    function openGeminiGeneratorModal() {
+      const modal = document.getElementById('geminiGeneratorModal');
+      if (!modal) return;
+      updateGeminiFeatureAccess();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGeminiGeneratorModal() {
+      const modal = document.getElementById('geminiGeneratorModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeGeminiGeneratorModal(); });
+
+    async function readGeminiMaterialFile(input) {
+      const file = input && input.files && input.files[0];
+      const status = document.getElementById('geminiMaterialStatus');
+      _geminiMaterialText = '';
+      if (!file) { if (status) status.textContent = 'Opsional: unggah modul PDF/Word sebagai sumber soal, atau kosongkan jika hanya memakai topik di bawah.'; return; }
+      if (file.size > 5 * 1024 * 1024) { input.value = ''; if (status) status.textContent = 'Ukuran file melebihi batas 5 MB.'; showToast('Ukuran materi maksimal 5 MB.', 'warning'); return; }
+      const ext = file.name.split('.').pop().toLowerCase();
+      try {
+        if (status) status.textContent = 'Membaca isi dokumen...';
+        if (ext === 'txt') {
+          _geminiMaterialText = await file.text();
+        } else if (ext === 'docx') {
+          if (!window.JSZip) throw new Error('Modul pembaca Word belum tersedia. Periksa koneksi internet.');
+          const zip = await JSZip.loadAsync(file);
+          const xmlFile = zip.file('word/document.xml');
+          if (!xmlFile) throw new Error('Isi dokumen Word tidak ditemukan. Pastikan file berformat .docx.');
+          const xml = await xmlFile.async('text');
+          const doc = new DOMParser().parseFromString(xml, 'application/xml');
+          _geminiMaterialText = Array.from(doc.getElementsByTagName('w:p')).map(p => Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent || '').join('')).filter(Boolean).join('\n');
+        } else if (ext === 'pdf') {
+          if (!window.pdfjsLib) throw new Error('Modul pembaca PDF belum tersedia. Periksa koneksi internet.');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const data = new Uint8Array(await file.arrayBuffer());
+          const pdf = await pdfjsLib.getDocument({data}).promise;
+          const pages = [];
+          for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+            const page = await pdf.getPage(pageNo);
+            const content = await page.getTextContent();
+            pages.push(content.items.map(item => item.str || '').join(' '));
+          }
+          _geminiMaterialText = pages.join('\n');
+        } else {
+          throw new Error('Format file tidak didukung. Gunakan PDF, DOCX, atau TXT.');
+        }
+        _geminiMaterialText = _geminiMaterialText.replace(/\s+/g, ' ').trim();
+        if (!_geminiMaterialText) throw new Error('Teks tidak berhasil dibaca. Jika PDF berupa hasil scan/foto, lakukan OCR terlebih dahulu atau gunakan PDF berbasis teks.');
+        // Batasi konteks agar permintaan API tetap terkendali.
+        _geminiMaterialText = _geminiMaterialText.slice(0, 45000);
+        if (status) status.textContent = `Berhasil membaca ${file.name} (${_geminiMaterialText.length.toLocaleString('id-ID')} karakter). Materi akan menjadi sumber pembuatan soal.`;
+        showToast('Materi berhasil dibaca dan siap digunakan.', 'success');
+      } catch (err) {
+        _geminiMaterialText = '';
+        if (status) status.textContent = 'Gagal membaca file: ' + (err.message || err);
+        showToast('Gagal membaca materi: ' + (err.message || err), 'error');
+      }
+    }
+
     function isGeminiAdmin() {
       if (!STATE.session || STATE.session.Role !== 'GURU') return false;
       if (typeof getCurrentProctorInfo === 'function' && getCurrentProctorInfo()) return false;
@@ -3625,7 +3710,7 @@
         : type === 'ESSAY' ? 'Semua soal Essay dengan jawaban acuan.'
         : 'Semua soal Benar/Salah. Setiap soal memiliki question berisi instruksi dan statements berupa array objek {text,answer}; answer tiap pernyataan hanya BENAR atau SALAH.';
 
-      const prompt = `Buat tepat ${count} soal penilaian berbahasa Indonesia. Mata pelajaran/topik: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi/instruksi: ${document.getElementById('geminiTopic').value || 'Gunakan cakupan materi umum yang relevan.'}. ${typeInstruction}
+      const prompt = `Buat tepat ${count} soal penilaian berbahasa Indonesia. Mata pelajaran/topik: ${subject}. Tingkat kelas: ${document.getElementById('geminiGrade').value || 'sesuai materi'}. Kesulitan: ${document.getElementById('geminiDifficulty').value}. Materi/instruksi: ${document.getElementById('geminiTopic').value || 'Gunakan cakupan materi umum yang relevan.'}. ${_geminiMaterialText ? `Gunakan isi dokumen yang diunggah sebagai sumber utama dan jangan menyimpang dari materi berikut: ${_geminiMaterialText}` : 'Tidak ada dokumen yang diunggah; gunakan topik/catatan yang diberikan.'} ${typeInstruction}
 Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki: type (PG, PGK, ESSAY, atau BENAR_SALAH), question, options (array objek {label,text,correct}; kosong untuk ESSAY), answer, explanation, difficulty, weight. Untuk PG, tepat satu opsi correct:true. Untuk PGK, minimal dua opsi correct:true. Untuk PG dan PGK gunakan label opsi berurutan sesuai jumlah opsi yang diminta. Untuk Benar/Salah, gunakan statements berupa array objek {text,answer} dengan answer BENAR atau SALAH. Untuk Essay, answer berisi jawaban acuan. Jangan sertakan markdown atau teks di luar JSON.`;
 
       const btn = document.getElementById('geminiGenerateBtn');
