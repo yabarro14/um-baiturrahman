@@ -3682,24 +3682,29 @@
     }
 
     function parseGeminiCustomCounts(raw) {
-      const text = String(raw || '').toLowerCase();
-      if (!text.trim()) return null;
+      const text = String(raw || '').toLowerCase().trim();
+      // Kosong berarti gunakan pengaturan Jumlah Soal dan Jenis Soal di atas.
+      if (!text) return null;
+      // Gunakan grup non-capturing agar angka selalu terbaca pada grup 1 atau 2.
       const rules = [
-        { key:'PG', names:/\b(pg|pilihan\s*ganda)\b/g },
-        { key:'PGK', names:/\b(pgk|pilihan\s*ganda\s*kompleks)\b/g },
-        { key:'ESSAY', names:/\b(essay|esai|uraian)\b/g },
-        { key:'BENAR_SALAH', names:/\b(benar\s*\/?\s*salah|salah\s*benar|b\/s)\b/g }
+        { key:'PGK', names:String.raw`\b(?:pgk|pilihan\s*ganda\s*kompleks)\b` },
+        { key:'PG', names:String.raw`\b(?:pg|pilihan\s*ganda)\b` },
+        { key:'ESSAY', names:String.raw`\b(?:essay|esai|uraian)\b` },
+        { key:'BENAR_SALAH', names:String.raw`(?:\bbenar\s*\/?\s*salah\b|\bsalah\s*benar\b|\bb\s*\/\s*s\b)` }
       ];
       const result = {};
       rules.forEach(rule => {
-        const re = new RegExp(String.raw`(?:${rule.names.source})\s*[:= -]?\s*(\d+)|(\d+)\s*(?:${rule.names.source})`, 'gi');
+        const re = new RegExp(String.raw`(?:${rule.names})\s*[:= -]?\s*(\d+)|(\d+)\s*(?:${rule.names})`, 'gi');
         let m;
         while ((m = re.exec(text))) {
           const n = Number(m[1] || m[2]);
-          if (n > 0) result[rule.key] = Math.min(50, n);
+          if (Number.isInteger(n) && n > 0) result[rule.key] = n;
         }
       });
-      if (!Object.keys(result).length) throw new Error('Format jumlah jenis soal belum terbaca. Contoh: PG 10, Essay 5, Benar/Salah 10.');
+      if (!Object.keys(result).length) {
+        throw new Error('Format jumlah jenis soal belum terbaca. Contoh: PG 10, Essay 5, Benar/Salah 10.');
+      }
+      if (Object.values(result).some(n => n > 50)) throw new Error('Jumlah tiap jenis soal maksimal 50.');
       const total = Object.values(result).reduce((a,b)=>a+b,0);
       if (total > 50) throw new Error('Jumlah keseluruhan soal maksimal 50.');
       return result;
