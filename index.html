@@ -9730,8 +9730,8 @@ Keluarkan HANYA JSON valid berupa array. Setiap objek wajib memiliki type (PG, P
             </thead>
             <tbody>${exams.map((ex, i) => {
               const savedEntry = savedMap[String(ex.ExamID)] || {};
-              const p1 = savedEntry.room1Proctor || defaultR1 || '-';
-              const p2 = savedEntry.room2Proctor || defaultR2 || '-';
+              const p1 = savedEntry.proctorR01 || savedEntry.room1Proctor || defaultR1 || '-';
+	      const p2 = savedEntry.proctorR02 || savedEntry.room2Proctor || defaultR2 || '-';
               const tglStr = formatDateDmy(ex.ExamDate);
               const hariStr = (function(d){
                 if (!d) return '';
