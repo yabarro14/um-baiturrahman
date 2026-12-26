@@ -1747,7 +1747,7 @@
                 </div>
                 <div class="form-group">
                   <label>Tingkat Kelas</label>
-                  <input id="geminiGrade" class="form-control" placeholder="Contoh: Kelas 8">
+                  <select id="geminiGrade" class="form-control" required><option value="">-- Pilih Tingkat Kelas --</option></select>
                 </div>
                 <div class="form-group">
                   <label>Jumlah Soal</label>
@@ -3589,7 +3589,22 @@
       finally { if (btn) btn.disabled = false; }
     }
 
+    function populateGeminiGradeOptions() {
+      const gradeEl = document.getElementById('geminiGrade');
+      if (!gradeEl) return;
+      const previous = String(gradeEl.value || '');
+      const classes = Array.isArray(STATE.master.classes) ? STATE.master.classes : [];
+      const grades = [...new Set(classes
+        .map(c => String(c.GradeLevel ?? '').trim())
+        .filter(Boolean))]
+        .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b, 'id'));
+      gradeEl.innerHTML = '<option value="">-- Pilih Tingkat Kelas --</option>' +
+        grades.map(level => `<option value="${escapeHtml(level)}">Kelas ${escapeHtml(level)}</option>`).join('');
+      if (previous && grades.includes(previous)) gradeEl.value = previous;
+    }
+
     function populateGeminiBanks() {
+      populateGeminiGradeOptions();
       const el = document.getElementById('geminiBank');
       const subjectEl = document.getElementById('geminiSubject');
       const banks = Array.isArray(STATE.master.banks) ? STATE.master.banks : [];
@@ -3797,6 +3812,7 @@
       const count = Math.max(1, Math.min(50, parseInt(document.getElementById('geminiCount').value, 10) || 10));
       if (!bank) return showToast('Pilih Bank Soal tujuan terlebih dahulu.', 'warning');
       if (!subject) return showToast('Pilih mata pelajaran terlebih dahulu.', 'warning');
+      if (!document.getElementById('geminiGrade').value) return showToast('Pilih tingkat kelas terlebih dahulu.', 'warning');
       if (!_geminiMaterialText && !topic) return showToast('Isi Materi Pokok atau unggah file materi terlebih dahulu.', 'warning');
 
       const type = document.getElementById('geminiTypes').value;
