@@ -1771,7 +1771,7 @@
                 </div>
                 <div class="form-group" style="grid-column:1/-1;">
                   <label>Rincian Jumlah Jenis Soal (Opsional)</label>
-                  <input id="geminiCustomCounts" class="form-control" type="text" placeholder="Contoh: buatkan PG 10, Essay 5, Benar/Salah 10">
+                  <input id="geminiCustomCounts" class="form-control" type="text" placeholder="Contoh: buatkan PG 10, Benar/Salah 10, Essay 5">
                   <small style="color:var(--text-muted);">Tulis jumlah tiap jenis soal. Jika diisi, rincian ini menjadi acuan jumlah soal AI.</small>
                 </div>
                 <div class="form-group" id="geminiOptionCountWrap">
@@ -3774,10 +3774,10 @@
       if (!text) return null;
       // Gunakan grup non-capturing agar angka selalu terbaca pada grup 1 atau 2.
       const rules = [
-        { key:'PGK', names:String.raw`\b(?:pgk|pilihan\s*ganda\s*kompleks)\b` },
         { key:'PG', names:String.raw`\b(?:pg|pilihan\s*ganda)\b` },
+        { key:'BENAR_SALAH', names:String.raw`(?:\bbenar\s*\/?\s*salah\b|\bsalah\s*benar\b|\bb\s*\/\s*s\b)` },
         { key:'ESSAY', names:String.raw`\b(?:essay|esai|uraian)\b` },
-        { key:'BENAR_SALAH', names:String.raw`(?:\bbenar\s*\/?\s*salah\b|\bsalah\s*benar\b|\bb\s*\/\s*s\b)` }
+        { key:'PGK', names:String.raw`\b(?:pgk|pilihan\s*ganda\s*kompleks)\b` }
       ];
       const result = {};
       rules.forEach(rule => {
@@ -3789,7 +3789,7 @@
         }
       });
       if (!Object.keys(result).length) {
-        throw new Error('Format jumlah jenis soal belum terbaca. Contoh: PG 10, Essay 5, Benar/Salah 10.');
+        throw new Error('Format jumlah jenis soal belum terbaca. Contoh: PG 10, Benar/Salah 10, Essay 5.');
       }
       if (Object.values(result).some(n => n > 50)) throw new Error('Jumlah tiap jenis soal maksimal 50.');
       const total = Object.values(result).reduce((a,b)=>a+b,0);
